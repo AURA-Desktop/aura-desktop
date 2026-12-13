@@ -37,30 +37,58 @@
         - hicolor-icon-theme
         - arc-theme
     - name: "KDE Plasma 6 Personalizado"
-      description: "Sesión Plasma 6 (X11) con Breeze Dark y LightDM."
+      description: "Sesión Plasma 6 Wayland con tema Golden Gate Liquid KDE."
       selected: false
       packages:
         - plasma-desktop
         - plasma-workspace
-        - kwin-x11
+        - kwin-wayland
         - plasma-nm
         - plasma-pa
         - xdg-desktop-portal-kde
         - dolphin
         - ark
         - systemsettings
-        - breeze
-        - breeze-gtk-theme
-        - breeze-icon-theme
-        - konsole
-        - gwenview
+        - qt6-style-kvantum
         - qdbus-qt6
         - libkf6config-bin
         - qml6-module-qtquick-layouts
         - qml6-module-org-kde-kirigami
 
-- name: "Navegadores Adicionales"
-  description: "Brave viene preinstalado por defecto. Puedes sumar otros navegadores si lo deseas."
+- name: "Lenguajes y Runtimes de Programación"
+  description: "Elige los lenguajes y herramientas de desarrollo que Aura Desktop instalará en tu equipo (Go, Rust, C/C++, Python)."
+  critical: false
+  hidden: false
+  selected: false
+  expanded: true
+  subgroups:
+    - name: "Go (Golang)"
+      description: "Compilador y herramientas estándar del lenguaje Go."
+      selected: true
+      packages:
+        - golang-go
+    - name: "Rust (rustc + cargo)"
+      description: "Compilador Rust y gestor de paquetes Cargo."
+      selected: true
+      packages:
+        - rustc
+        - cargo
+    - name: "Python Desarrollo"
+      description: "Entornos virtuales (venv) y gestor de paquetes pip para Python 3."
+      selected: false
+      packages:
+        - python3-pip
+        - python3-venv
+    - name: "C / C++ y Compilación"
+      description: "GCC, G++, Make, CMake y cabeceras esenciales."
+      selected: false
+      packages:
+        - build-essential
+        - cmake
+        - pkg-config
+
+- name: "Navegadores Web"
+  description: "Selecciona el navegador web que deseas instalar junto a Aura Desktop."
   critical: false
   hidden: false
   selected: false
@@ -91,7 +119,7 @@
     - evince
 
 - name: "Contenedores y Cloud (Opcional)"
-  description: "Herramientas de contenedores (Podman) para desarrollo moderno. Bun, Rust, Go, Python y Git ya vienen preinstalados."
+  description: "Herramientas de contenedores (Podman) para desarrollo moderno."
   critical: false
   hidden: false
   selected: false

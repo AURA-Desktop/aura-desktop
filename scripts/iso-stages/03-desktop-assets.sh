@@ -223,33 +223,24 @@ mkdir -p "$CHROOT_DIR/usr/share/backgrounds/ankora"
 cp "$ROOT_DIR/assets/wallpaper-mountain.jpg" "$CHROOT_DIR/usr/share/backgrounds/ankora/wallpaper-mountain.jpg" 2>/dev/null || true
 
 if [ "$ANKORA_WORKSHOP" = "1" ]; then
-    mkdir -p "$CHROOT_DIR/home/ankora/Masaüstü" "$CHROOT_DIR/etc/skel/Masaüstü"
+    mkdir -p "$CHROOT_DIR/home/ankora/Escritorio" "$CHROOT_DIR/etc/skel/Escritorio"
     mkdir -p "$CHROOT_DIR/var/lib/ankora"
     chroot "$CHROOT_DIR" dpkg-query -W -f='${Package}\n' | sort -u > "$CHROOT_DIR/var/lib/ankora/base-packages.txt" || true
-    cat << 'WSXFCE' > "$CHROOT_DIR/home/ankora/Masaüstü/Xfce-Ayarlarini-Kaydet.desktop"
+    cat << 'WSKDE' > "$CHROOT_DIR/home/ankora/Escritorio/Guardar-Config-KDE.desktop"
 [Desktop Entry]
-Name=Xfce Ayarlarını Kaydet
-Comment=Yaptığınız Xfce özelleştirmelerini ankora-xfce-ayarlar.tar.gz olarak kaydeder
-Exec=/usr/local/bin/ankora-export-xfce
-Icon=document-save
-Terminal=true
-Type=Application
-Categories=Utility;
-WSXFCE
-    cat << 'WSKDE' > "$CHROOT_DIR/home/ankora/Masaüstü/KDE-Ayarlarini-Kaydet.desktop"
-[Desktop Entry]
-Name=KDE Ayarlarını Kaydet
-Comment=Yaptığınız KDE Plasma özelleştirmelerini ankora-kde-ayarlar.tar.gz olarak kaydeder
+Name=Guardar configuración KDE
+Comment=Exporta tus ajustes de KDE Plasma a ankora-kde-ayarlar.tar.gz
 Exec=/usr/local/bin/ankora-export-kde
 Icon=document-save
 Terminal=true
 Type=Application
 Categories=Utility;
 WSKDE
-    chmod 0755 "$CHROOT_DIR/home/ankora/Masaüstü/"*.desktop
-    cp "$CHROOT_DIR/home/ankora/Masaüstü/"*.desktop "$CHROOT_DIR/etc/skel/Masaüstü/" 2>/dev/null || true
-    chown -R 1000:1000 "$CHROOT_DIR/home/ankora/Masaüstü" 2>/dev/null || true
+    chmod 0755 "$CHROOT_DIR/home/ankora/Escritorio/Guardar-Config-KDE.desktop"
+    cp "$CHROOT_DIR/home/ankora/Escritorio/Guardar-Config-KDE.desktop" "$CHROOT_DIR/etc/skel/Escritorio/" 2>/dev/null || true
+    chown -R 1000:1000 "$CHROOT_DIR/home/ankora/Escritorio" 2>/dev/null || true
 fi
+rm -rf "$CHROOT_DIR/home/ankora/Masaüstü" "$CHROOT_DIR/etc/skel/Masaüstü" 2>/dev/null || true
 
 cp "$ROOT_DIR/scripts/ankora-updater-sudoers" "$CHROOT_DIR/etc/sudoers.d/ankora-updater" || true
 sed -i 's/\r$//' "$CHROOT_DIR/etc/sudoers.d/ankora-updater" 2>/dev/null || true
@@ -500,7 +491,7 @@ if chroot "$CHROOT_DIR" id lightdm >/dev/null 2>&1; then
     chroot "$CHROOT_DIR" chown -R lightdm:lightdm "${LDM_HOME}/.config" 2>/dev/null || true
 fi
 
-if [ -d "$ROOT_DIR/scripts/ankora-xfce" ]; then
+if [ -d "$ROOT_DIR/scripts/ankora-xfce" ] && [ "${ANKORA_DE:-kde}" != "kde" ]; then
     echo "[DE] Modern Ankora Xfce varsayılan yapılandırması yerleştiriliyor (scripts/ankora-xfce/, Tema: ${GTK_DARK_THEME}, İkon: ${ICON_THEME})..."
     mkdir -p "$CHROOT_DIR/usr/share/ankora/xfce"
     for _xf_xml in xfce4-panel.xml xsettings.xml xfwm4.xml xfce4-desktop.xml whiskermenu-1.rc; do
@@ -555,14 +546,58 @@ XFFBD
 fi
 
 if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
-    echo "[DE] Modern Ankora KDE Plasma 6 varsayılan yapılandırması yerleştiriliyor (scripts/ankora-kde/, Breeze Dark + Compact Dock + ${ICON_THEME})..."
+    echo "[DE] Instalando tema Golden Gate Liquid KDE (AURA-Desktop/macos-golden-gate-liquid-kde) y eliminando Brisa..."
+    _gg_tmp="$(mktemp -d)"
+    if git clone --depth 1 https://github.com/AURA-Desktop/macos-tahoe-liquid-kde.git "$_gg_tmp/tahoe" 2>/dev/null; then
+        _off="$_gg_tmp/tahoe/src/offline"
+        mkdir -p \
+            "$CHROOT_DIR/usr/share/aurorae/themes" \
+            "$CHROOT_DIR/usr/share/color-schemes" \
+            "$CHROOT_DIR/usr/share/Kvantum" \
+            "$CHROOT_DIR/usr/share/plasma/look-and-feel" \
+            "$CHROOT_DIR/usr/share/plasma/desktoptheme" \
+            "$CHROOT_DIR/usr/share/plasma/plasmoids" \
+            "$CHROOT_DIR/usr/share/icons" \
+            "$CHROOT_DIR/usr/share/wallpapers" \
+            "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde"
+        [ -d "$_off/aurorae" ] && cp -rf "$_off/aurorae/"* "$CHROOT_DIR/usr/share/aurorae/themes/" 2>/dev/null || true
+        [ -d "$_off/color-schemes" ] && cp -rf "$_off/color-schemes/"* "$CHROOT_DIR/usr/share/color-schemes/" 2>/dev/null || true
+        [ -d "$_off/kvantum" ] && cp -rf "$_off/kvantum/"* "$CHROOT_DIR/usr/share/Kvantum/" 2>/dev/null || true
+        [ -d "$_off/look-and-feel" ] && cp -rf "$_off/look-and-feel/"* "$CHROOT_DIR/usr/share/plasma/look-and-feel/" 2>/dev/null || true
+        [ -d "$_off/plasma-theme" ] && cp -rf "$_off/plasma-theme/"* "$CHROOT_DIR/usr/share/plasma/desktoptheme/" 2>/dev/null || true
+        [ -d "$_off/plasmoids" ] && cp -rf "$_off/plasmoids/"* "$CHROOT_DIR/usr/share/plasma/plasmoids/" 2>/dev/null || true
+        [ -d "$_off/icons" ] && cp -rf "$_off/icons/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
+        [ -d "$_off/cursors" ] && cp -rf "$_off/cursors/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
+        [ -d "$_off/wallpapers" ] && cp -rf "$_off/wallpapers/"* "$CHROOT_DIR/usr/share/wallpapers/" 2>/dev/null || true
+        for _lic in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+            [ -f "$_gg_tmp/tahoe/$_lic" ] && cp -f "$_gg_tmp/tahoe/$_lic" "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde/" 2>/dev/null || true
+        done
+    else
+        echo "[ADVERTENCIA] No se pudo clonar macos-tahoe-liquid-kde; usando configuración base." >&2
+    fi
+    rm -rf "$_gg_tmp"
+    unset _gg_tmp _off _lic
+
+    # Eliminar temas Breeze / Brisa residuales para dejar solo Golden Gate
+    rm -rf \
+        "$CHROOT_DIR/usr/share/plasma/look-and-feel/org.kde.breeze"* \
+        "$CHROOT_DIR/usr/share/plasma/desktoptheme/breeze"* \
+        "$CHROOT_DIR/usr/share/color-schemes/Breeze"* \
+        "$CHROOT_DIR/usr/share/icons/breeze"* \
+        "$CHROOT_DIR/home/ankora/.cache/openbox" \
+        "$CHROOT_DIR/etc/skel/.cache/openbox" 2>/dev/null || true
+
     for _cfg_root in "$CHROOT_DIR/etc/skel/.config" "$CHROOT_DIR/home/ankora/.config"; do
-        mkdir -p "$_cfg_root"
-        for _kde_rc in kdeglobals plasmarc kwinrc breezerc; do
+        mkdir -p "$_cfg_root/Kvantum"
+        for _kde_rc in kdeglobals plasmarc kwinrc; do
             if [ -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" ]; then
                 cp -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" "$_cfg_root/${_kde_rc}"
             fi
         done
+        printf '[General]\ntheme=mac-tahoe-liquid-kdeDark\n' > "$_cfg_root/Kvantum/kvantum.kvconfig"
+        printf '[Mouse]\ncursorTheme=MacTahoeLiquidKde-Dark\n' > "$_cfg_root/kcminputrc"
+        printf '[Basic Settings]\nIndexing-Enabled=false\n' > "$_cfg_root/baloofilerc"
+        printf '[Plugins]\nbalooEnabled=false\n' > "$_cfg_root/krunnerrc"
     done
     unset _kde_rc
     mkdir -p "$CHROOT_DIR/etc/ankora" "$CHROOT_DIR/usr/share/ayaz" "$CHROOT_DIR/usr/share/plasma/plasmoids"
@@ -579,7 +614,7 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
     cat << 'KDEFBD' > "$CHROOT_DIR/etc/xdg/autostart/ankora-kde-firstboot.desktop"
 [Desktop Entry]
 Type=Application
-Name=Ankora KDE İlk Kurulum
+Name=Aura KDE Configuración Inicial
 Exec=/usr/local/bin/ankora-kde-firstboot
 OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true

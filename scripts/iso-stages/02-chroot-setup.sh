@@ -264,9 +264,11 @@ apt-get install -y --no-install-recommends \
     bubblewrap \
     xdg-dbus-proxy \
     alsa-utils \
-    pulseaudio \
-    pulseaudio-utils \
-    pavucontrol \
+    libmtp-runtime \
+    pipewire \
+    pipewire-pulse \
+    wireplumber \
+    libspa-0.2-bluetooth \
     network-manager \
     bluez \
     udisks2 \
@@ -347,9 +349,6 @@ apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
     libssl-dev \
-    rustc \
-    cargo \
-    golang-go \
     python3-pip \
     python3-venv \
     ripgrep \
@@ -384,15 +383,6 @@ if curl -fsSL --retry 3 -o "$TERAX_DEB" "https://github.com/crynta/terax-ai/rele
 else
     echo "[ADVERTENCIA] No se pudo descargar Terax v0.9.0; se conserva terminal de respaldo." >&2
     rm -f "$TERAX_DEB"
-fi
-
-# Runtime moderno JS/TS para Aura Desktop: Bun (reemplaza Node.js; sin neovim/tmux)
-if ! command -v bun >/dev/null 2>&1; then
-    echo "[AURA] Instalando Bun runtime en /usr/local..."
-    curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash || echo "[ADVERTENCIA] No se pudo descargar Bun durante chroot." >&2
-    if [ -x /usr/local/bin/bun ] && [ ! -e /usr/local/bin/bunx ]; then
-        ln -sf /usr/local/bin/bun /usr/local/bin/bunx
-    fi
 fi
 
 # Calamares QML slayt gösterisi ve isteğe bağlı dosya sistemi araçları
@@ -581,8 +571,8 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
         dolphin \
         ark \
         systemsettings \
-        breeze-gtk-theme
-    for _kde_opt in breeze-icon-theme qt6-style-kvantum qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
+        qt6-style-kvantum
+    for _kde_opt in qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
         if apt-cache show "$_kde_opt" >/dev/null 2>&1; then
             apt-get install -y --no-install-recommends "$_kde_opt" || true
         fi
@@ -591,6 +581,14 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
     # Desactivar indexador Baloo para ahorrar RAM/CPU al arranque (se hereda vía /etc/skel al crear usuario)
     mkdir -p /etc/skel/.config
     printf '[Basic Settings]\nIndexing-Enabled=false\n' > /etc/skel/.config/baloofilerc
+    printf '[Plugins]\nbalooEnabled=false\n' > /etc/skel/.config/krunnerrc
+    if [ -f /etc/xdg/autostart/baloo_file.desktop ]; then
+        if grep -q '^Hidden=' /etc/xdg/autostart/baloo_file.desktop 2>/dev/null; then
+            sed -i 's|^Hidden=.*|Hidden=true|' /etc/xdg/autostart/baloo_file.desktop
+        else
+            echo 'Hidden=true' >> /etc/xdg/autostart/baloo_file.desktop
+        fi
+    fi
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
@@ -1033,13 +1031,22 @@ if [ -f /etc/init.d/network-manager ]; then
     update-rc.d network-manager defaults 2>/dev/null || true
 fi
 if [ -f /etc/init.d/cups ]; then
-    update-rc.d cups defaults 2>/dev/null || true
+    update-rc.d -f cups disable 2>/dev/null || update-rc.d -f cups remove 2>/dev/null || true
 fi
 if [ -f /etc/init.d/cups-browsed ]; then
     update-rc.d -f cups-browsed remove 2>/dev/null || true
 fi
+if [ -f /etc/init.d/saned ]; then
+    update-rc.d -f saned disable 2>/dev/null || update-rc.d -f saned remove 2>/dev/null || true
+fi
 if [ -f /etc/init.d/bluetooth ]; then
-    update-rc.d bluetooth defaults 2>/dev/null || true
+    update-rc.d -f bluetooth disable 2>/dev/null || update-rc.d -f bluetooth remove 2>/dev/null || true
+fi
+# Corregir regla udev de ALSA si falta LABEL="alsa_restore_std"
+if [ -f /usr/lib/udev/rules.d/90-alsa-restore.rules ] \
+   && grep -q 'GOTO="alsa_restore_std"' /usr/lib/udev/rules.d/90-alsa-restore.rules \
+   && ! grep -q 'LABEL="alsa_restore_std"' /usr/lib/udev/rules.d/90-alsa-restore.rules; then
+    echo 'LABEL="alsa_restore_std"' >> /usr/lib/udev/rules.d/90-alsa-restore.rules
 fi
 
 # -----------------------------------------------------------------------
@@ -1074,7 +1081,7 @@ case "$1" in
       echo "$DISKSIZE" > /sys/block/zram0/disksize 2>/dev/null || true
       mkswap /dev/zram0 >/dev/null 2>&1 || true
       swapon -p 100 /dev/zram0 2>/dev/null || true
-      echo "[ZRAM] Sıkıştırılmış bellek takas alanı aktif: $(( DISKSIZE / 1024 / 1024 )) MB"
+      echo "[ZRAM] Memoria swap comprimida activa: $(( DISKSIZE / 1024 / 1024 )) MB"
     fi
     ;;
   stop)
@@ -1154,7 +1161,12 @@ if [ -z "$DISPLAY" ] && [ "$(tty 2>/dev/null)" = "/dev/tty1" ]; then
         export QT_QPA_PLATFORM=wayland
         export GDK_BACKEND=wayland,x11
         export MOZ_ENABLE_WAYLAND=1
-        exec dbus-run-session startplasma-wayland > ~/.wayland-errors 2>&1
+        # Iniciar PipeWire + WirePlumber en sesión Wayland (evita bucle de kpipewire cada 5s)
+        if command -v pipewire >/dev/null 2>&1; then
+            exec dbus-run-session sh -c 'pipewire & sleep 0.2; pipewire-pulse & wireplumber & exec startplasma-wayland' > ~/.wayland-errors 2>&1
+        else
+            exec dbus-run-session startplasma-wayland > ~/.wayland-errors 2>&1
+        fi
     elif [ -e /tmp/ankora-desktop-failed ]; then
         echo "Masaüstü önceki denemede başlatılamadı. Günlük: /tmp/ayaz.log"
         echo "Yeniden denemek için: rm /tmp/ankora-desktop-failed && startx"
@@ -1303,36 +1315,26 @@ chmod 0644 "$CHROOT_DIR/usr/share/xsessions/ayaz.desktop"
 chroot "$CHROOT_DIR" env ANKORA_DE="$ANKORA_DE" ANKORA_WORKSHOP="$ANKORA_WORKSHOP" /chroot-setup.sh
 rm -f "$CHROOT_DIR/chroot-setup.sh" "$CHROOT_DIR/.ankora-xinitrc"
 
-# 6.b Örnek belgeler: canlı oturum ankora ile çalışır, /root/Belgeler'e
-# erişemez. Ofis ve Dosyalar GERÇEK açılan belgeler (PDF, MD, TXT) sunar;
-# aynı örnek belgeler /etc/skel/Belgeler altına da kopyalanır.
-BDIR="$CHROOT_DIR/home/ankora/Belgeler"
+# 6.b Documentos de ejemplo en español en /home/ankora/Documentos
+BDIR="$CHROOT_DIR/home/ankora/Documentos"
 mkdir -p "$BDIR"
 if command -v python3 >/dev/null 2>&1; then
-    python3 - "$BDIR/ankora-sistem-rehberi.pdf" "$AYAZ_VERSION" <<'PYPDF'
+    python3 - "$BDIR/aura-guia-sistema.pdf" "$AYAZ_VERSION" <<'PYPDF'
 import sys
 out_path, ver = sys.argv[1], sys.argv[2]
 lines = [
-    f"Ankora Linux {ver} 'Bora' - Sistem Rehberi",
+    f"Aura Desktop {ver} - Guia del Sistema",
     "================================================",
     "",
-    "Taban Sistem   : Ankora Linux 5.0 (Bora)",
-    "Init Sistemi   : SysVinit (systemd-free)",
-    "Cekirdek       : Linux 6.12 LTS",
-    "Masaustu       : Ayaz DE / KDE Plasma 6 / Xfce",
-    "Paket Sistemi  : APT 3.0 (Signed-By) + Flathub",
-    "Varsayilan Web : Brave Browser",
-    "Akilli Tahta   : Fatih Kalem + ETA Dokunmatik Surucu",
-    "Yazici/Tarayici: CUPS + Gutenprint + SANE",
+    "Sistema Base   : Aura Desktop (Devuan Excalibur)",
+    "Init           : SysVinit (sin systemd)",
+    "Kernel         : Linux 6.12 LTS",
+    "Escritorio     : KDE Plasma 6 Wayland + Golden Gate",
+    "Terminal       : Terax v0.9.0",
+    "Audio          : PipeWire + WirePlumber",
+    "Hardware       : Deteccion dinamica y On-Plugin en Rust",
     "",
-    "Hizli Kisayollar:",
-    "  Super / Ctrl+Space : Baslat Menusu",
-    "  Alt+Space          : Evrensel Hizli Arama (Spotlight)",
-    "  Ctrl+Alt+T         : Terminal",
-    "  Super+L            : Ekrani Kilitle",
-    "  Super+Sol/Sag/Ust  : Pencere Hizalama (Snap)",
-    "",
-    "Resmi Depo: https://github.com/Ankora-Linux/Ankora",
+    "Repositorio: https://github.com/AURA-Desktop/aura-desktop",
 ]
 def esc(s):
     return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
@@ -1363,43 +1365,36 @@ with open(out_path, "wb") as f:
     f.write(buf)
 PYPDF
 fi
-if grep -q '%PDF' "$BDIR/ankora-sistem-rehberi.pdf" 2>/dev/null; then
-    echo "[BELGE] ankora-sistem-rehberi.pdf yazildi ($(stat -c%s "$BDIR/ankora-sistem-rehberi.pdf") bayt)"
+if grep -q '%PDF' "$BDIR/aura-guia-sistema.pdf" 2>/dev/null; then
+    echo "[DOCS] aura-guia-sistema.pdf generado ($(stat -c%s "$BDIR/aura-guia-sistema.pdf") bytes)"
 else
-    echo "[BELGE] UYARI: PDF olusturulamadi"
-    rm -f "$BDIR/ankora-sistem-rehberi.pdf"
+    rm -f "$BDIR/aura-guia-sistema.pdf"
 fi
-cat << 'KIOSKTXT' > "$BDIR/kiosk-ayarlari.txt"
-Ankora Linux 5.0 (Bora) - Kiosk Yapılandırma Raporu
-=============================================
+cat << 'KIOSKTXT' > "$BDIR/aura-resumen.txt"
+Aura Desktop - Resumen del Sistema
+==================================
 
-Sistem           : Ankora Linux 5.0 (Bora)
-Init sistemi     : SysVinit (systemd yok)
-Çekirdek         : Linux 6.12 LTS
-Masaüstü         : Ayaz DE (Ayaz · Ankora Linux)
-Pencere motoru   : Tauri 2 + WebKitGTK 4.1
-Otomatik giriş   : tty1 getty --autologin ankora -> startx
-Ekran düzeltmesi : Yalnızca çözünürlük çok düşükse xrandr -s 1280x800
-Paket yöneticisi : Yazılım Mağazası (apt tabanlı)
-
-Bu dosya Ayaz Dosyalar ve Ofis uygulamalarından açılabilir.
-Kiosk kilit ekranı ve widget ayarları Ayarlar penceresinden yönetilir.
+Sistema        : Aura Desktop (Devuan Excalibur)
+Init           : SysVinit (sin systemd)
+Kernel         : Linux 6.12 LTS
+Escritorio     : KDE Plasma 6 Wayland + Golden Gate Liquid KDE
+Terminal       : Terax v0.9.0
+Audio          : PipeWire + WirePlumber
+Hardware       : Deteccion dinamica y On-Plugin en Rust
 KIOSKTXT
-cat << 'KIOSKMD' > "$BDIR/kiosk-ayarlari.md"
-# Ankora Linux 5.0 (Bora) - Kiosk Yapılandırma Raporu
+cat << 'KIOSKMD' > "$BDIR/aura-resumen.md"
+# Aura Desktop - Resumen del Sistema
 
-- Sistem: Ankora Linux 5.0 Bora (SysVinit, systemd-free)
-- Çekirdek: Linux 6.12 LTS
-- Pencere motoru: Tauri 2 + WebKitGTK 4.1
-- Otomatik giriş: tty1 getty --autologin ankora -> startx
-- Ekran: xrandr donanım kontrolü, yalnız düşük çözünürlükte düzeltme
-- Bellek: ZRAM + disk swap hiyerarşisi
-
-Bu belge Ayaz Ofis yerel belge işleyicisi tarafından render edilir.
+- **Sistema:** Aura Desktop (Devuan Excalibur, SysVinit)
+- **Kernel:** Linux 6.12 LTS
+- **Escritorio:** KDE Plasma 6 Wayland + Golden Gate Liquid KDE
+- **Terminal:** Terax v0.9.0
+- **Audio:** PipeWire + WirePlumber
+- **Hardware:** Detección dinámica y On-Plugin en Rust
 KIOSKMD
-# Sayısal chown: betik host'ta koşuyor, canlı sistemde ankora = uid/gid 1000.
 chown -R 1000:1000 "$BDIR"
-echo "[BELGE] Belgeler/ icerigi: $(ls "$BDIR" | tr '\n' ' ')"
+rm -rf "$CHROOT_DIR/home/ankora/Belgeler" "$CHROOT_DIR/etc/skel/Belgeler" 2>/dev/null || true
+echo "[DOCS] Documentos/ contenido: $(ls "$BDIR" | tr '\n' ' ')"
 
 # 6.c Carpetas XDG en español
 XDG_HOME="$CHROOT_DIR/home/ankora"

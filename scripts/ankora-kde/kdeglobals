@@ -1,5 +1,5 @@
 [General]
-ColorScheme=BreezeDark
+ColorScheme=MacTahoeLiquidKdeDark
 TerminalApplication=terax
 TerminalService=Terax.desktop
 font=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -9,10 +9,10 @@ toolBarFont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 smallestReadableFont=Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
-Theme=FairyWren_Dark
+Theme=MacTahoeLiquidKde-Icons-dark
 
 [KDE]
-LookAndFeelPackage=org.kde.breezedark.desktop
+LookAndFeelPackage=org.kde.mac-tahoe-liquid-kde.dark
 SingleClick=false
 AnimationDurationFactor=0.75
-widgetStyle=breeze
+widgetStyle=kvantum-dark
