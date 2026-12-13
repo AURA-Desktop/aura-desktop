@@ -11,18 +11,18 @@ sidebar: widget
 navigation: widget
 
 strings:
-    productName:         "Ankora Linux"
-    shortProductName:    "Ankora"
-    version:             "5.0.2 Bora"
-    shortVersion:        "5.0.2"
-    versionedName:       "Ankora Linux 5.0.2 (Bora)"
-    shortVersionedName:  "Ankora 5.0.2"
-    bootloaderEntryName: "Ankora"
-    productUrl:          "https://github.com/Ankora-Linux/Ankora"
-    supportUrl:          "https://github.com/Ankora-Linux/Ankora/issues"
-    knownIssuesUrl:      "https://github.com/Ankora-Linux/Ankora/issues"
-    releaseNotesUrl:     "https://github.com/Ankora-Linux/Ankora/releases"
-    donateUrl:           "https://github.com/Ankora-Linux/Ankora"
+    productName:         "AuraOS"
+    shortProductName:    "AuraOS"
+    version:             "1.0 Patagonia"
+    shortVersion:        "1.0"
+    versionedName:       "AuraOS 1.0 (Patagonia · Austrions OS)"
+    shortVersionedName:  "AuraOS 1.0"
+    bootloaderEntryName: "AuraOS"
+    productUrl:          "https://github.com/AURA-Desktop/aura-desktop"
+    supportUrl:          "https://github.com/AURA-Desktop/aura-desktop/issues"
+    knownIssuesUrl:      "https://github.com/AURA-Desktop/aura-desktop/issues"
+    releaseNotesUrl:     "https://github.com/AURA-Desktop/aura-desktop/releases"
+    donateUrl:           "https://github.com/AURA-Desktop/aura-desktop"
 
 images:
     productLogo:         "logo.png"

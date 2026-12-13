@@ -599,6 +599,13 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         printf '[Mouse]\ncursorTheme=MacTahoeLiquidKde-Dark\n' > "$_cfg_root/kcminputrc"
         printf '[Basic Settings]\nIndexing-Enabled=false\n' > "$_cfg_root/baloofilerc"
         printf '[Plugins]\nbalooEnabled=false\n' > "$_cfg_root/krunnerrc"
+        cat << 'ABOUTDISTRO' > "$_cfg_root/kcm-about-distrorc"
+[General]
+LogoPath=/usr/share/pixmaps/ankora-logo.png
+Website=https://github.com/AURA-Desktop/aura-desktop
+Variant=Austrions OS · Inspirado en la Patagonia Chilena
+UseOSReleaseVersion=true
+ABOUTDISTRO
         cat << 'GTKINI' > "$_cfg_root/gtk-3.0/settings.ini"
 [Settings]
 gtk-theme-name=MacTahoeLiquidKde-Dark
@@ -620,6 +627,31 @@ GTK2RC
     done
     unset _home_root
     unset _kde_rc
+    mkdir -p "$CHROOT_DIR/etc/xdg"
+    cp -f "$CHROOT_DIR/etc/skel/.config/kcm-about-distrorc" "$CHROOT_DIR/etc/xdg/kcm-about-distrorc" 2>/dev/null || true
+
+    # Rebrand visible .desktop titles so Settings/menus show AuraOS instead of KDE/Plasma
+    if [ -f "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" ]; then
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "Name" "Ajustes de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "Name[es]" "Ajustes de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "GenericName" "Configuración de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "GenericName[es]" "Configuración de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "Comment" "Configura hardware, red, audio y apariencia de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/systemsettings.desktop" "Comment[es]" "Configura hardware, red, audio y apariencia de AuraOS"
+    fi
+    if [ -f "$CHROOT_DIR/usr/share/applications/org.kde.kinfocenter.desktop" ]; then
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.kinfocenter.desktop" "Name" "Información de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.kinfocenter.desktop" "Name[es]" "Información de AuraOS"
+    fi
+    if [ -f "$CHROOT_DIR/usr/share/applications/org.kde.dolphin.desktop" ]; then
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.dolphin.desktop" "Name" "Archivos"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.dolphin.desktop" "Name[es]" "Archivos"
+    fi
+    if [ -f "$CHROOT_DIR/usr/share/applications/org.kde.plasma-systemmonitor.desktop" ]; then
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.plasma-systemmonitor.desktop" "Name" "Monitor de AuraOS"
+        _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.plasma-systemmonitor.desktop" "Name[es]" "Monitor de AuraOS"
+    fi
+
     mkdir -p "$CHROOT_DIR/etc/ankora" "$CHROOT_DIR/usr/share/ayaz" "$CHROOT_DIR/usr/share/plasma/plasmoids"
     cp -f "$ROOT_DIR/scripts/ankora-kde/kde-widgets.conf" "$CHROOT_DIR/etc/ankora/kde-widgets.conf"
     chmod 0644 "$CHROOT_DIR/etc/ankora/kde-widgets.conf"

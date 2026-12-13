@@ -94,23 +94,25 @@ printf '%s\n' "${AYAZ_VERSION}" > "$CHROOT_DIR/etc/ankora/version"
 
 # Canlı sistem tamamen Ankora Linux 5.0 (Bora) kimliğini taşısın (Devuan markası görünmez)
 cat << OSREL > "$CHROOT_DIR/etc/os-release"
-PRETTY_NAME="Ankora Linux ${AYAZ_VERSION} (Bora)"
-NAME="Ankora Linux"
-VERSION_ID="${AYAZ_VERSION}"
-VERSION="${AYAZ_VERSION} (Bora)"
-VERSION_CODENAME=bora
-ID=ankora
+PRETTY_NAME="AuraOS 1.0 (Patagonia)"
+NAME="AuraOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Patagonia)"
+VERSION_CODENAME=patagonia
+ID=auraos
 ID_LIKE=debian
-HOME_URL="https://github.com/Ankora-Linux/Ankora"
-SUPPORT_URL="https://github.com/Ankora-Linux/Ankora/issues"
-BUG_REPORT_URL="https://github.com/Ankora-Linux/Ankora/issues"
+VARIANT="Austrions OS — Inspirado en la Patagonia Chilena"
+VARIANT_ID=austrions
+HOME_URL="https://github.com/AURA-Desktop/aura-desktop"
+SUPPORT_URL="https://github.com/AURA-Desktop/aura-desktop/issues"
+BUG_REPORT_URL="https://github.com/AURA-Desktop/aura-desktop/issues"
 OSREL
 chmod 0644 "$CHROOT_DIR/etc/os-release"
 if [ -d "$CHROOT_DIR/usr/lib" ]; then
     cp -f "$CHROOT_DIR/etc/os-release" "$CHROOT_DIR/usr/lib/os-release" 2>/dev/null || true
 fi
-printf 'Ankora Linux %s (Bora) \\n \\l\n\n' "${AYAZ_VERSION}" > "$CHROOT_DIR/etc/issue"
-printf 'Ankora Linux %s (Bora)\n' "${AYAZ_VERSION}" > "$CHROOT_DIR/etc/issue.net"
+printf 'AuraOS 1.0 (Patagonia) - Austrions OS \\n \\l\n\n' > "$CHROOT_DIR/etc/issue"
+printf 'AuraOS 1.0 (Patagonia) - Austrions OS\n' > "$CHROOT_DIR/etc/issue.net"
 chmod 0644 "$CHROOT_DIR/etc/issue" "$CHROOT_DIR/etc/issue.net"
 
 # desktop-base varsayılan duvar kağıtları/simgeleri Ankora ile değiştirilir (Devuan arka planı sızmasın)
@@ -123,9 +125,9 @@ fi
 
 cat > "$CHROOT_DIR/usr/share/ayaz/manifest.json" <<MANIFEST_JSON
 {
-  "product": "Ankora Linux (Ayaz DE)",
-  "version": "${AYAZ_VERSION}",
-  "codename": "Bora",
+  "product": "AuraOS (Austrions OS — Patagonia Chilena)",
+  "version": "1.0",
+  "codename": "Patagonia",
   "build_date": "${BUILD_DATE}",
   "git_revision": "${GIT_REV}",
   "architecture": "amd64",

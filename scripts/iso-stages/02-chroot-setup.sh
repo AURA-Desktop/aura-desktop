@@ -825,7 +825,10 @@ chown ankora:ankora /var/lib/ankora 2>/dev/null || true
 chmod 0750 /var/lib/ankora
 
 # Hostname
-echo "ankora-live" > /etc/hostname
+echo "auraos-live" > /etc/hostname
+if [ -f /etc/hosts ]; then
+    sed -i 's/ankora-live/auraos-live/g' /etc/hosts 2>/dev/null || true
+fi
 
 # Xorg Kullanıcı Hakları (xserver-xorg-legacy ile ankora kullanıcısının startx çalıştırma izni)
 mkdir -p /etc/X11

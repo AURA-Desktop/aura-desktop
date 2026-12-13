@@ -36,8 +36,8 @@
         - adwaita-icon-theme
         - hicolor-icon-theme
         - arc-theme
-    - name: "KDE Plasma 6 Personalizado"
-      description: "Sesión Plasma 6 Wayland con tema Golden Gate Liquid KDE."
+    - name: "Escritorio AuraOS (Wayland)"
+      description: "Sesión gráfica AuraOS Wayland con tema Golden Gate."
       selected: false
       packages:
         - plasma-desktop
