@@ -2,6 +2,7 @@
 
 mod common;
 mod files;
+mod hardware;
 mod installer;
 mod security;
 mod store;
@@ -207,6 +208,9 @@ fn main() {
             webapps::phone_connect_setup,
             webapps::phone_connect_action,
             webapps::gaming_hub_status,
+            hardware::get_hardware_profile,
+            hardware::scan_hotplug_hardware,
+            hardware::apply_hardware_optimization,
             wm::get_standalone_app,
             wm::is_standalone_bubble,
             wm::launch_standalone_app,

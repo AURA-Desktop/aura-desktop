@@ -407,3 +407,28 @@ fn test_xrandr_output_parsing() {
         Some((1366, 768))
     );
 }
+
+#[test]
+fn test_hardware_engine_classification_and_allowlists() {
+    use crate::hardware::{
+        classify_form_factor, is_allowed_hardware_install, is_allowed_hardware_prune,
+        map_pci_vendor,
+    };
+
+    assert_eq!(map_pci_vendor("0x1002"), "AMD");
+    assert_eq!(map_pci_vendor("0x8086"), "Intel");
+    assert_eq!(map_pci_vendor("0x10de"), "NVIDIA");
+
+    assert_eq!(classify_form_factor(10, true, false), "laptop");
+    assert_eq!(classify_form_factor(3, false, false), "desktop");
+    assert_eq!(classify_form_factor(3, false, true), "vm");
+
+    assert!(is_allowed_hardware_prune("intel-microcode"));
+    assert!(is_allowed_hardware_prune("firmware-amd-graphics"));
+    assert!(!is_allowed_hardware_prune("linux-image-amd64"));
+    assert!(!is_allowed_hardware_prune("bash"));
+
+    assert!(is_allowed_hardware_install("cups"));
+    assert!(is_allowed_hardware_install("bluez"));
+    assert!(!is_allowed_hardware_install("curl"));
+}
