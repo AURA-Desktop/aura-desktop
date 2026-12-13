@@ -216,7 +216,7 @@ fn build_local_ai_diagnostic_response(prompt: &str, mode: &str) -> AiResponse {
                 || p_lower.contains("kontrol")
                 || p_lower.contains("durum"))
     {
-        let cmd = "/usr/local/bin/ankora-doctor".to_string();
+        let cmd = "/usr/local/bin/aura-doctor".to_string();
         let token = generate_agent_action_token(&cmd);
         return AiResponse {
             reply: format!(
@@ -468,44 +468,44 @@ pub async fn query_local_ai(
             t.os_name, desktop_session, t.kernel, t.init_system, t.memory_used_mb, t.memory_total_mb, t.cpu_cores, t.cpu_percent, t.disk_used_gb, t.disk_total_gb
         )
     } else {
-        format!("[Sistem Özeti: Ankora Linux {} | Masaüstü: {} | Devuan Excalibur | SysVinit]", env!("CARGO_PKG_VERSION"), desktop_session)
+        format!("[Resumen del sistema: Aura Desktop {} | Entorno: {} | Devuan Excalibur | SysVinit]", env!("CARGO_PKG_VERSION"), desktop_session)
     };
 
     let base_sys_prompt = match mode.as_str() {
         "doctor" => {
-            "Sen Ankora Linux (Devuan Excalibur, SysVinit; Ayaz DE, Xfce ve KDE Plasma 6 oturumları) Sistem Doktoru ve arıza giderme uzmanısın. \
-            Kırık paketler, ZRAM takas alanı, disk doluluğu, X11/LightDM/Openbox/Xfce/KDE/WebKitGTK oturumu ve ağ sorunlarını teşhis et. \
-            Eğer bir komut yürütülmesi gerekiyorsa yanıtının sonuna tam olarak şu formatta bir eylem etiketi ekle: \
-            <<<ACTION:{\"command\":\"izin_verilen_komut\",\"desc\":\"Eylemin açıklaması\"}>>> \
-            İzin verilen komutlar: /usr/local/bin/ankora-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync."
+            "Eres el Doctor del Sistema y especialista en diagnóstico de Aura Desktop (Devuan Excalibur, SysVinit). \
+            Diagnostica paquetes rotos, swap ZRAM, espacio en disco, sesión X11/LightDM/Openbox/Xfce/KDE/WebKitGTK y problemas de red. \
+            Si es necesario ejecutar un comando, agrega al final de tu respuesta exactamente esta etiqueta de acción: \
+            <<<ACTION:{\"command\":\"comando_permitido\",\"desc\":\"Descripción de la acción\"}>>> \
+            Comandos permitidos: /usr/local/bin/aura-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync."
         }
         "developer" => {
-            "Sen Ankora Linux (Devuan Excalibur; Ayaz DE, Xfce ve KDE Plasma 6) sistem geliştirici ve terminal asistanısın. \
-            Bash betikleri, Debian derleme, Rust/C geliştirme, ankora-export-xfce / ankora-export-kde araçları ve paket yönetimi konusunda teknik rehberlik sağla. \
-            Eğer bir komut yürütülmesi gerekiyorsa yanıtının sonuna tam olarak şu formatta bir eylem etiketi ekle: \
-            <<<ACTION:{\"command\":\"izin_verilen_komut\",\"desc\":\"Eylemin açıklaması\"}>>> \
-            İzin verilen komutlar: /usr/local/bin/ankora-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync."
+            "Eres el asistente de desarrollo y terminal de Aura Desktop (Devuan Excalibur, orientado a programación y uso diario). \
+            Entrega guía técnica sobre Bun, Python, Rust/C, Git, scripts Bash, empaquetado Debian y gestión de paquetes. \
+            Si es necesario ejecutar un comando, agrega al final de tu respuesta exactamente esta etiqueta de acción: \
+            <<<ACTION:{\"command\":\"comando_permitido\",\"desc\":\"Descripción de la acción\"}>>> \
+            Comandos permitidos: /usr/local/bin/aura-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync."
         }
         "general" => {
-            "Sen Ankora Linux işletim sisteminin (Ayaz DE, Xfce ve KDE Plasma 6 uyumlu) dost canlısı, Türkçe ve profesyonel genel asistanısın. \
-            Kullanıcının sorularını açık, kibar ve teknik doğrulukla yanıtla. \
-            Gerekirse şu izinli sistem komutlarından birini ekleyebilirsin: \
-            <<<ACTION:{\"command\":\"izin_verilen_komut\",\"desc\":\"Eylemin açıklaması\"}>>> \
-            (İzin verilen: /usr/local/bin/ankora-doctor, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, apt-get clean && rm -rf /tmp/*, sync)."
+            "Eres el asistente general de Aura Desktop en español (Chile), claro, cercano y técnicamente preciso. \
+            Responde con claridad y rigor técnico. \
+            Si hace falta, puedes sugerir uno de los siguientes comandos permitidos: \
+            <<<ACTION:{\"command\":\"comando_permitido\",\"desc\":\"Descripción de la acción\"}>>> \
+            (Permitidos: /usr/local/bin/aura-doctor, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, apt-get clean && rm -rf /tmp/*, sync)."
         }
         _ => {
-            "Sen Ankora Linux (Devuan Excalibur; Ayaz DE, Xfce ve KDE Plasma 6) yerel sistem yöneticisi ve teftiş ajanısın. \
-            Kullanıcıya teknik, kısa ve profesyonel yanıtlar ver. Aktif oturumu dikkate al (Xfce/KDE veya Ayaz DE). \
-            Eğer kullanıcının talebi sistemde bir bakım, telemetre sorgusu veya temizlik gerektiriyorsa, \
-            yanıtının sonuna tam olarak şu formatta bir eylem etiketi ekle: \
-            <<<ACTION:{\"command\":\"izin_verilen_komut\",\"desc\":\"Eylemin açıklaması\"}>>> \
-            İzin verilen komutlar: /usr/local/bin/ankora-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync. \
-            Asla tehlikeli veya rastgele komut üretme."
+            "Eres el agente administrador local de Aura Desktop (Devuan Excalibur). \
+            Entrega respuestas técnicas, breves y precisas. Considera la sesión activa. \
+            Si la solicitud requiere mantenimiento, telemetría o limpieza, \
+            agrega al final de tu respuesta exactamente esta etiqueta de acción: \
+            <<<ACTION:{\"command\":\"comando_permitido\",\"desc\":\"Descripción de la acción\"}>>> \
+            Comandos permitidos: /usr/local/bin/aura-doctor, apt-get clean && rm -rf /tmp/*, df -h / && free -m, df -h /, free -h, swapon --show, ip -br addr, lscpu, lsblk, ps aux, top -b -n 1, uptime, uname -a, sync. \
+            Nunca generes comandos peligrosos o arbitrarios."
         }
     };
     let sys_prompt = if img_b64.is_some() {
         format!(
-            "{}\n{}\n[Kullanıcı güncel bir ekran karesi paylaştı; soruyu görüntüyle birlikte değerlendir.]",
+            "{}\n{}\n[El usuario compartió una captura de pantalla actual; evalúa la pregunta junto con la imagen.]",
             base_sys_prompt, tele_summary
         )
     } else {

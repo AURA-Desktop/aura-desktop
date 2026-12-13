@@ -89,7 +89,7 @@ fn test_semver_and_updater() {
 fn test_encrypted_vault_roundtrip() {
     let sample = b"{\"openai\":\"sk-secret-key-12345\"}";
     let enc = encrypt_vault_payload(sample);
-    assert!(enc.starts_with(b"ANKORA_VAULT_V2\n"));
+    assert!(enc.starts_with(b"AURA_VAULT_V2\n"));
     let dec = decrypt_vault_payload(&enc).unwrap_or_default();
     assert_eq!(dec, sample);
 }
@@ -123,7 +123,7 @@ fn test_ssrf_ip_filtering() {
 fn test_directory_item_structure() {
     let item = DirectoryItem {
         name: "test.txt".to_string(),
-        path: "/home/ankora/test.txt".to_string(),
+        path: "/home/aura/test.txt".to_string(),
         is_dir: false,
         size_str: "1.2 KB".to_string(),
         ext: "txt".to_string(),
@@ -381,7 +381,7 @@ fn test_passwordless_polkit_helper_classification() {
     ));
     assert!(is_passwordless_polkit_helper(
         "/usr/local/bin/ayaz-pkg-helper",
-        &["set-timezone", "Europe/Istanbul"]
+        &["set-timezone", "America/Santiago"]
     ));
     assert!(is_passwordless_polkit_helper(
         "/usr/local/bin/ayaz-pkg-helper",

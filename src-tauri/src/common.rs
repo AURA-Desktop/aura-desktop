@@ -33,7 +33,11 @@ pub(crate) const EXACT_ALLOWED_COMMANDS: &[&str] = &[
     "cat /proc/cpuinfo",
     "ps aux",
     "top -b -n 1",
+    "/usr/local/bin/aura-doctor",
     "/usr/local/bin/ankora-doctor",
+    "bun --version",
+    "git --version",
+    "python3 --version",
     "apt-get clean",
     "rm -rf /tmp/*",
     "apt-get clean && rm -rf /tmp/*",
@@ -72,6 +76,22 @@ pub(crate) const ALLOWED_UTILITIES: &[&str] = &[
     "who",
     "cal",
     "apt-cache",
+    // Herramientas de desarrollo modernas (Aura Desktop)
+    "git",
+    "bun",
+    "bunx",
+    "python3",
+    "rg",
+    "fzf",
+    "jq",
+    "htop",
+    "btop",
+    "rustc",
+    "cargo",
+    "go",
+    "gofmt",
+    "gcc",
+    "make",
 ];
 
 /// `cat` komutu ile okunmasına izin verilen güvenli telemetri dosyaları
@@ -105,14 +125,15 @@ pub(crate) const ALLOWED_AGENT_ACTIONS: &[&str] = &[
     "lsblk",
     "ps aux",
     "top -b -n 1",
+    "/usr/local/bin/aura-doctor",
     "/usr/local/bin/ankora-doctor",
     "sync",
 ];
 
-/// Ankora Office tarafından okunabilecek güvenli belge uzantıları (.docx ikili dosya olduğundan metin/pdf listesinde yer almaz)
+/// Extensiones de documentos y código legibles desde Aura Desktop
 pub(crate) const ALLOWED_DOC_EXTENSIONS: &[&str] = &[
-    "pdf", "md", "txt", "conf", "log", "json", "yaml", "yml", "ini", "js", "py", "sh", "css",
-    "html", "xml", "png", "jpg", "jpeg", "webp", "gif",
+    "pdf", "md", "txt", "conf", "log", "json", "yaml", "yml", "toml", "ini", "js", "ts", "tsx",
+    "rs", "py", "sh", "sql", "csv", "css", "html", "xml", "png", "jpg", "jpeg", "webp", "gif",
 ];
 
 /// Kesinlikle doğrudan veya dolaylı çalıştırılması yasaklanan tehlikeli sistem araçları (Kara Liste)
@@ -203,7 +224,7 @@ pub(crate) const SENSITIVE_FILE_PATTERNS: &[&str] = &[
 ];
 
 /// İzin verilen klavye haritaları
-pub(crate) const ALLOWED_KEYBOARDS: &[&str] = &["tr", "tr_f", "us", "de", "fr", "gb"];
+pub(crate) const ALLOWED_KEYBOARDS: &[&str] = &["latam", "es", "us", "gb", "de", "fr"];
 
 pub(crate) fn is_valid_username(name: &str) -> bool {
     if name.is_empty() || name.len() > 32 {
@@ -344,22 +365,19 @@ pub struct InstallPayload {
     pub language: Option<String>,
 }
 
-// Bölge/dil/saat seçimlerinde ortak izin listeleri. Zaman dilimi ayrıca
-// /usr/share/zoneinfo altında gerçekten var olmak zorundadır.
-pub(crate) const ALLOWED_LANGUAGES: &[&str] = &["tr_TR.UTF-8", "en_US.UTF-8"];
+// Listas de configuración regional para Aura Desktop (Chile por defecto).
+pub(crate) const ALLOWED_LANGUAGES: &[&str] = &["es_CL.UTF-8", "es_ES.UTF-8", "en_US.UTF-8"];
 
 pub(crate) const COMMON_TIMEZONES: &[&str] = &[
-    "Europe/Istanbul",
-    "Europe/London",
-    "Europe/Berlin",
-    "Europe/Paris",
-    "Europe/Moscow",
+    "America/Santiago",
+    "America/Argentina/Buenos_Aires",
+    "America/Lima",
+    "America/Bogota",
+    "America/Mexico_City",
     "America/New_York",
-    "America/Chicago",
     "America/Los_Angeles",
-    "Asia/Dubai",
-    "Asia/Baku",
-    "Asia/Nicosia",
+    "Europe/Madrid",
+    "Europe/London",
     "UTC",
 ];
 
@@ -391,7 +409,7 @@ pub(crate) fn current_timezone() -> String {
             return t;
         }
     }
-    "Europe/Istanbul".to_string()
+    "America/Santiago".to_string()
 }
 
 pub(crate) fn current_language() -> String {
@@ -408,7 +426,7 @@ pub(crate) fn current_language() -> String {
             }
         }
     }
-    "tr_TR.UTF-8".to_string()
+    "es_CL.UTF-8".to_string()
 }
 
 pub(crate) fn current_keyboard_layout() -> String {
@@ -430,7 +448,7 @@ pub(crate) fn current_keyboard_layout() -> String {
             return layout;
         }
     }
-    "tr".to_string()
+    "latam".to_string()
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -496,11 +514,15 @@ pub struct ProcessInfo {
     pub name: String,
 }
 
-pub(crate) fn get_ankora_config_dir() -> PathBuf {
+pub(crate) fn get_aura_config_dir() -> PathBuf {
     let mut path = dirs::config_dir().unwrap_or_else(|| PathBuf::from("/root/.config"));
-    path.push("ankora");
+    path.push("aura");
     let _ = fs::create_dir_all(&path);
     path
+}
+
+pub(crate) fn get_ankora_config_dir() -> PathBuf {
+    get_aura_config_dir()
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]

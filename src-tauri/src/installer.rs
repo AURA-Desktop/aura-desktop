@@ -585,23 +585,23 @@ fn execute_system_installation_blocking(
             &format!("[5/6] Kullanıcı hesabı ({}) ve bölge ayarları yapılandırılıyor...", username),
             "muted",
         );
-        if username == "ankora" {
-            let _ = root_command("mkdir", &["-p", "/target/home/ankora"]);
+        if username == "aura" {
+            let _ = root_command("mkdir", &["-p", "/target/home/aura"]);
             let _ = root_command(
                 "sh",
                 &[
                     "-c",
-                    "cp -rT /target/etc/skel /target/home/ankora 2>/dev/null || true",
+                    "cp -rT /target/etc/skel /target/home/aura 2>/dev/null || true",
                 ],
             );
-            let _ = chroot_cmd(&["chown", "-R", "ankora:ankora", "/home/ankora"]);
+            let _ = chroot_cmd(&["chown", "-R", "aura:aura", "/home/aura"]);
             let _ = chroot_cmd(&[
                 "usermod",
                 "-aG",
                 "sudo,audio,video,plugdev,netdev,lp,scanner",
-                "ankora",
+                "aura",
             ]);
-            let _ = chroot_cmd(&["usermod", "-U", "ankora"]);
+            let _ = chroot_cmd(&["usermod", "-U", "aura"]);
         } else {
             let exists_res = chroot_cmd(&["id", username]);
             let already_exists = exists_res.map(|o| o.status.success()).unwrap_or(false);
@@ -1097,7 +1097,7 @@ pub fn launch_calamares_installer() -> Result<bool, String> {
         let lang = std::env::var("LANG")
             .ok()
             .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "tr_TR.UTF-8".to_string());
+            .unwrap_or_else(|| "es_CL.UTF-8".to_string());
         let can_sudo_nopass = Command::new("sudo")
             .args(["-n", "true"])
             .stdin(Stdio::null())

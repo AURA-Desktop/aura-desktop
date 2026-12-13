@@ -46,7 +46,7 @@ fn read_user_dirs_file(home: &Path) -> std::collections::HashMap<String, String>
 
 #[tauri::command]
 pub fn get_xdg_user_dirs() -> Result<XdgUserDirs, String> {
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let map = read_user_dirs_file(&home);
     let pick = |xdg_key: &str, fallbacks: &[&str]| -> String {
         if let Some(v) = map.get(xdg_key) {
@@ -339,7 +339,7 @@ pub async fn list_available_documents() -> Result<Vec<String>, String> {
 
 #[tauri::command]
 pub async fn list_directory(path: Option<String>) -> Result<DirectoryListing, String> {
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let target_path = match path {
         // Boş yol ev dizinidir; dolu ama var olmayan yol sessizce ev dizinine
         // düşürülmezdi — kullanıcı her klasörde aynı dosyaları görüyordu.
@@ -511,7 +511,7 @@ pub async fn execute_desktop_program(path: String) -> Result<String, String> {
     }
     let real_path = fs::canonicalize(clean)
         .map_err(|_| "Çalıştırılacak dosya bulunamadı.".to_string())?;
-    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/ankora".to_string());
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/aura".to_string());
     let real_home = fs::canonicalize(&home).unwrap_or_else(|_| PathBuf::from(&home));
     if !real_path.starts_with(&real_home) || !real_path.is_file() {
         return Err("Güvenlik Hatası: Yalnızca kullanıcı klasöründeki dosyalar program olarak çalıştırılabilir.".to_string());
@@ -635,7 +635,7 @@ pub async fn open_path(path: String) -> Result<String, String> {
                 fs::canonicalize(clean).map_err(|_| "Geçersiz dosya yolu.".to_string())?;
             let canon_str = canonical.to_string_lossy().to_string();
             let home_str = dirs::home_dir()
-                .unwrap_or_else(|| PathBuf::from("/home/ankora"))
+                .unwrap_or_else(|| PathBuf::from("/home/aura"))
                 .to_string_lossy()
                 .to_string();
             // AppImage yalnız kullanıcı ev dizini veya /tmp altından çalıştırılabilir
@@ -692,7 +692,7 @@ pub async fn delete_file(path: String) -> Result<String, String> {
     let canonical = fs::canonicalize(p).map_err(|_| "Silinecek dosya bulunamadı.".to_string())?;
     let canon_str = canonical.to_string_lossy().to_string();
     let home_str = dirs::home_dir()
-        .unwrap_or_else(|| PathBuf::from("/home/ankora"))
+        .unwrap_or_else(|| PathBuf::from("/home/aura"))
         .to_string_lossy()
         .to_string();
 
@@ -1025,7 +1025,7 @@ pub async fn move_to_trash(path: String) -> Result<String, String> {
     }
     let canonical = fs::canonicalize(p).map_err(|_| "Dosya bulunamadı.".to_string())?;
     let canon_str = canonical.to_string_lossy().to_string();
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let home_str = home.to_string_lossy().to_string();
     if canon_str == "/" || canon_str == "/home" || canon_str == home_str {
         return Err("Kritik sistem dizinleri çöpe taşınamaz.".to_string());
@@ -1080,7 +1080,7 @@ pub async fn move_to_trash(path: String) -> Result<String, String> {
 
 #[tauri::command]
 pub async fn list_trash() -> Result<Vec<DirectoryItem>, String> {
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let trash_files = home.join(".local/share/Trash/files");
     let mut items = Vec::new();
     if trash_files.exists() {
@@ -1137,7 +1137,7 @@ pub async fn restore_trash_item(fileName: String) -> Result<String, String> {
     {
         return Err("Güvenlik Hatası: Geçersiz çöp dosyası adı.".to_string());
     }
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let real_home = fs::canonicalize(&home).unwrap_or_else(|_| home.clone());
     let trash_dir = home.join(".local/share/Trash");
     let file_path = trash_dir.join("files").join(&fileName);
@@ -1187,7 +1187,7 @@ pub async fn empty_trash() -> Result<String, String> {
             }
         }
     }
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let trash_files = home.join(".local/share/Trash/files");
     let trash_info = home.join(".local/share/Trash/info");
     if trash_files.exists() {
@@ -1209,7 +1209,7 @@ pub async fn extract_archive(archivePath: String, destDir: Option<String>) -> Re
     }
     let target_dest = destDir.unwrap_or_else(|| {
         p.parent()
-            .unwrap_or_else(|| Path::new("/home/ankora"))
+            .unwrap_or_else(|| Path::new("/home/aura"))
             .to_string_lossy()
             .to_string()
     });
@@ -1763,7 +1763,7 @@ pub fn create_symlink(sourcePath: String, linkPath: String) -> Result<String, St
         return Err("Kısayolun oluşturulacağı klasör mevcut değil.".into());
     }
     if let Ok(canon_parent) = fs::canonicalize(link_parent) {
-        let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+        let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
         let allowed_prefixes = [
             home.as_path(),
             Path::new("/tmp"),
@@ -1854,7 +1854,7 @@ pub async fn spotlight_search_files(query: String) -> Result<Vec<SpotlightSearch
     }
 
     let mut results = Vec::new();
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
     let search_roots = [
         home.join("Masaüstü"),
         home.join("Belgeler"),

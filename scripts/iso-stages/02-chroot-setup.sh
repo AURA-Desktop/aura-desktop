@@ -27,7 +27,7 @@ NODOC
 
 cat << 'NOLOCALE' > /etc/dpkg/dpkg.cfg.d/02-nolocale
 path-exclude /usr/share/locale/*
-path-include /usr/share/locale/tr/*
+path-include /usr/share/locale/es/*
 path-include /usr/share/locale/en/*
 path-include /usr/share/locale/locale.alias
 NOLOCALE
@@ -345,7 +345,32 @@ apt-get install -y --no-install-recommends \
     sane-utils \
     libsane1 \
     simple-scan \
-    calamares
+    calamares \
+    git \
+    build-essential \
+    pkg-config \
+    libssl-dev \
+    rustc \
+    cargo \
+    golang-go \
+    python3-pip \
+    python3-venv \
+    ripgrep \
+    fzf \
+    jq \
+    btop \
+    htop \
+    flameshot \
+    vlc
+
+# Runtime moderno JS/TS para Aura Desktop: Bun (reemplaza Node.js; sin neovim/tmux)
+if ! command -v bun >/dev/null 2>&1; then
+    echo "[AURA] Instalando Bun runtime en /usr/local..."
+    curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash || echo "[ADVERTENCIA] No se pudo descargar Bun durante chroot." >&2
+    if [ -x /usr/local/bin/bun ] && [ ! -e /usr/local/bin/bunx ]; then
+        ln -sf /usr/local/bin/bun /usr/local/bin/bunx
+    fi
+fi
 
 # Calamares QML slayt gösterisi ve isteğe bağlı dosya sistemi araçları
 for _cal_opt in \
@@ -709,30 +734,24 @@ echo "[ALAN RAPORU] Tüm paketler kurulduktan sonra:"
 df -h / || true
 
 # -----------------------------------------------------------------------
-# Yerel ayarlar (Türkçe & UTF-8 desteği)
-# Canlı çekirdek komut satırı da locales=tr_TR.UTF-8 + keyboard-layouts=tr
-# taşır (aşağıda grub APPEND satırları); burası kurulu sisteme
-# ve konsola UTF-8 klavye/font mirası bırakır.
+# Configuración regional (Español de Chile & UTF-8)
 # -----------------------------------------------------------------------
-echo "tr_TR.UTF-8 UTF-8" > /etc/locale.gen
+echo "es_CL.UTF-8 UTF-8" > /etc/locale.gen
 echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
 locale-gen
-update-locale LANG=tr_TR.UTF-8 LANGUAGE=tr_TR:tr LC_ALL=tr_TR.UTF-8
+update-locale LANG=es_CL.UTF-8 LANGUAGE=es_CL:es LC_ALL=es_CL.UTF-8
 
-# Saat dilimi: canlı sistem Europe/Istanbul ile açılır. SysVinit'te
-# systemd-timesyncd yoktur; chrony açılışta saati internetten düzeltir.
-# (Donanım saati UTC varsayılır; /etc/default/rcS içinde UTC=yes.)
-echo "Europe/Istanbul" > /etc/timezone
-ln -sf /usr/share/zoneinfo/Europe/Istanbul /etc/localtime
+# Zona horaria: Chile continental (America/Santiago)
+echo "America/Santiago" > /etc/timezone
+ln -sf /usr/share/zoneinfo/America/Santiago /etc/localtime
 DEBIAN_FRONTEND=noninteractive dpkg-reconfigure -f noninteractive tzdata 2>/dev/null || true
 update-rc.d chrony defaults 2>/dev/null || update-rc.d chronyd defaults 2>/dev/null || true
 
-# Konsol ve X11 Türkçe Q klavye + UTF-8 font (boot'taki bozuk karakterlerin
-# sistem tarafındaki karşılığı).
+# Teclado Latinoamérica (Chile) + UTF-8
 mkdir -p /etc/default
 cat << 'KBD' > /etc/default/keyboard
 XKBMODEL="pc105"
-XKBLAYOUT="tr"
+XKBLAYOUT="latam"
 XKBVARIANT=""
 XKBOPTIONS=""
 BACKSPACE="guess"

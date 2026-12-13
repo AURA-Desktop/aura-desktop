@@ -1,14 +1,8 @@
-name: CI (Derleme & Kalite Denetimi)
+name: CI (Aura Desktop - Manual)
 
-# Rust tarafı için derleme, birim testleri, Clippy, hızlı cargo audit,
-# JS/HTML söz dizimi kontrolleri, sözleşme, headless UI ve kabuk betik denetimleri.
-# ISO derlemesi ayrı: .github/workflows/build-iso.yml
-
+# Desactivado por defecto en push/PR para no consumir cuota de compilaciones.
+# Ejecutar manualmente desde Actions -> Run workflow.
 on:
-  push:
-    branches: [main, exp/devuan6-tauri2]
-  pull_request:
-    branches: [main, exp/devuan6-tauri2]
   workflow_dispatch:
 
 jobs:

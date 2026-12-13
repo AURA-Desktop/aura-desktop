@@ -1,13 +1,13 @@
 ---
-- name: "Masaüstü Ortamı Seçimi"
-  description: "AyazDE varsayılan masaüstü olarak sistemde hazır gelir (hiçbir ek ortam seçmezseniz hafif AyazDE kurulur). İsterseniz özelleştirilmiş Ankora Xfce veya KDE Plasma 6 ortamlarını seçebilirsiniz."
+- name: "Selección de Entorno de Escritorio"
+  description: "Aura Desktop viene listo por defecto. Opcionalmente puedes instalar Xfce o KDE Plasma 6 personalizados."
   critical: false
   hidden: false
   selected: false
   expanded: true
   subgroups:
-    - name: "Ankora Xfce Masaüstü (Özelleştirilmiş)"
-      description: "Alt panel, Whisker menü, koyu tema ve Ayaz araçlarıyla hazır hafif Xfce oturumu."
+    - name: "Xfce Personalizado"
+      description: "Sesión Xfce ligera lista con panel, menú y herramientas de Aura."
       selected: false
       packages:
         - xfwm4
@@ -36,8 +36,8 @@
         - adwaita-icon-theme
         - hicolor-icon-theme
         - arc-theme
-    - name: "Ankora KDE Plasma 6 Masaüstü (Özelleştirilmiş)"
-      description: "Breeze Dark, LightDM ve Ankora saat/medya bileşenleriyle hazır Plasma 6 (X11) oturumu."
+    - name: "KDE Plasma 6 Personalizado"
+      description: "Sesión Plasma 6 (X11) con Breeze Dark y LightDM."
       selected: false
       packages:
         - plasma-desktop
@@ -59,75 +59,43 @@
         - qml6-module-qtquick-layouts
         - qml6-module-org-kde-kirigami
 
-- name: "Tarayıcı Seçimi"
-  description: "Brave varsayılan tarayıcı olarak kurulu gelir. İsterseniz ek tarayıcılar seçebilirsiniz; hiçbirini seçmezseniz sade sistem kurulur."
+- name: "Navegadores Adicionales"
+  description: "Brave viene preinstalado por defecto. Puedes sumar otros navegadores si lo deseas."
   critical: false
   hidden: false
   selected: false
   expanded: true
   subgroups:
-    - name: "Brave Tarayıcı (Varsayılan)"
-      description: "Gizlilik odaklı hızlı tarayıcı (sistemde hazır gelir)."
-      selected: false
-      packages:
-        - brave-browser
-    - name: "Firefox ESR"
-      description: "Mozilla Firefox Uzun Süreli Destek sürümü (Türkçe dil paketiyle)."
+    - name: "Firefox ESR (Español Chile)"
+      description: "Mozilla Firefox de soporte extendido con paquete de idioma es-CL."
       selected: false
       packages:
         - firefox-esr
-        - firefox-esr-l10n-tr
+        - firefox-esr-l10n-es-cl
     - name: "Chromium"
-      description: "Açık kaynaklı Chromium web tarayıcısı."
+      description: "Navegador web de código abierto Chromium."
       selected: false
       packages:
         - chromium
         - chromium-l10n
 
-- name: "Öğrenci Paketi"
-  description: "Ders, ödev ve belge çalışmaları için ofis, matematik ve PDF okuyucu araçları."
+- name: "Ofimática y Documentos"
+  description: "Suite de oficina LibreOffice en español y visor de documentos PDF."
   critical: false
   hidden: false
   selected: false
   expanded: false
   packages:
     - libreoffice
-    - libreoffice-l10n-tr
-    - geogebra
+    - libreoffice-l10n-es
     - evince
 
-- name: "Geliştirici Paketi"
-  description: "Kod düzenleyici, derleme araçları, Git, Python sanal ortamı, konteyner motoru ve Neovim. VS Code ayrıca Yazılım Merkezi üzerinden tek tıkla kurulabilir."
+- name: "Contenedores y Cloud (Opcional)"
+  description: "Herramientas de contenedores (Podman) para desarrollo moderno. Bun, Rust, Go, Python y Git ya vienen preinstalados."
   critical: false
   hidden: false
   selected: false
   expanded: false
   packages:
-    - geany
-    - git
-    - build-essential
-    - python3-venv
-    - python3-pip
     - podman
-    - neovim
-
-- name: "Okul / Akıllı Tahta Paketi"
-  description: "Fatih Kalem sistemde hazır gelir. Bu paket ek eğitim ve etkileşimli tahta uygulamalarını kurar."
-  critical: false
-  hidden: false
-  selected: false
-  expanded: false
-  packages:
-    - gcompris-qt
-    - tuxmath
-    - stellarium
-    - xournalpp
-
-- name: "KDE Modern Widget Paketi"
-  description: "Dynamic Island tarzı medya kontrolü ile masaüstü saat ve hava durumu bileşenleri kurulsun mu?"
-  critical: false
-  hidden: false
-  selected: false
-  expanded: false
-  packages:
-    - plasma-widgets-addons
+    - podman-compose

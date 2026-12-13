@@ -1,7 +1,7 @@
 {
-  "name": "ankora-linux",
-  "version": "5.0.5",
-  "description": "Ankora Linux official main repo for Ayaz DE (Tauri + Rust) desktop environment",
+  "name": "aura-desktop",
+  "version": "1.0.0",
+  "description": "Aura Desktop — Distribución chilena orientada a programación y uso diario (Tauri + Rust)",
   "private": true,
   "scripts": {
     "tauri": "tauri",

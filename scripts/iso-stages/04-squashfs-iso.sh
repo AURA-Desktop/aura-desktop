@@ -263,30 +263,30 @@ if [ "$have_font" = "1" ]; then
 fi
 export theme
 
-menuentry "Ankora Linux 5.0 (Bora) - Canlı Masaüstü" {
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=ankora-live locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul utc=yes noeject noswap splash quiet loglevel=3
+menuentry "Aura Desktop 1.0 - Escritorio en Vivo" {
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap splash quiet loglevel=3
     initrd /live/initrd
 }
 
-menuentry "Ankora Linux 5.0 (Bora) - Canlı Masaüstü (RAM'den Açılış / Ventoy)" {
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=ankora-live locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul utc=yes noeject noswap toram splash quiet loglevel=3
+menuentry "Aura Desktop 1.0 - Escritorio en Vivo (Carga en RAM / Ventoy)" {
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap toram splash quiet loglevel=3
     initrd /live/initrd
 }
 
-menuentry "Ankora Linux 5.0 (Bora) - Güvenli Mod (Failsafe)" {
+menuentry "Aura Desktop 1.0 - Modo Seguro (Failsafe)" {
     set gfxpayload="text"
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=ankora-live locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul noeject noswap nomodeset noapic noacpi
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago noeject noswap nomodeset noapic noacpi
     initrd /live/initrd
 }
 
-menuentry "Ankora Linux 5.0 (Bora) - Donanım Teşhisi (Ayrıntılı Günlük)" {
+menuentry "Aura Desktop 1.0 - Diagnóstico de Hardware (Verbose)" {
     set gfxpayload="text"
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=ankora-live locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul utc=yes noeject noswap verbose loglevel=7
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap verbose loglevel=7
     initrd /live/initrd
 }
 
 
-menuentry "Yeniden Başlat" {
+menuentry "Reiniciar" {
     reboot
 }
 

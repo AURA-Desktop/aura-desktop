@@ -58,7 +58,7 @@ pub(crate) fn is_terminal_command_permitted(command: &str) -> Result<(), String>
 
     // 5. 'cat', 'head', 'tail', 'grep', 'wc' gibi dosya okuma araçlarında yol sınırı denetimi
     if ["cat", "head", "tail", "grep", "wc"].contains(&bin) {
-        let home_dir = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+        let home_dir = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
         let home_real = fs::canonicalize(&home_dir).unwrap_or_else(|_| home_dir.clone());
         let home_str = home_real.to_string_lossy().to_string();
         for arg in &parts[1..] {
@@ -738,7 +738,7 @@ pub async fn launch_application(exec: String) -> Result<String, String> {
         let home_dir = std::env::var("HOME")
             .ok()
             .filter(|h| !h.is_empty() && h.starts_with('/') && !h.contains(".."))
-            .unwrap_or_else(|| "/home/ankora".to_string());
+            .unwrap_or_else(|| "/home/aura".to_string());
         let trimmed_home = home_dir.trim_end_matches('/');
         let user_flatpak_bin = format!("{}/.local/share/flatpak/exports/bin/", trimmed_home);
         let user_local_bin = format!("{}/.local/bin/", trimmed_home);

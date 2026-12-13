@@ -767,7 +767,7 @@ pub fn take_screenshot(
 /// çağrısı terminalden değil, yalnızca bu köprünün içinden yapılır.
 #[tauri::command]
 pub fn open_pictures_folder() -> Result<bool, String> {
-    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/ankora".to_string());
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/aura".to_string());
     let dir = screenshot_pictures_dir(&home);
     let dir_str = dir.to_string_lossy().to_string();
     #[cfg(target_os = "linux")]
@@ -797,7 +797,7 @@ pub(crate) fn take_screenshot_core(
     let save_to_disk = save_to_disk.unwrap_or(true);
     let copy_clipboard = copy_clipboard.unwrap_or(true);
 
-    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/ankora".to_string());
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/home/aura".to_string());
     // Kayıt yeri "yeni klasör" olamaz. Gerçek XDG Resimler dizini
     // çözülür (Türkçe oturumda ~/Resimler).
     let pic_dir = screenshot_pictures_dir(&home);

@@ -34,20 +34,19 @@ fi
 [ -z "$AYAZ_VERSION" ] && AYAZ_VERSION="5.0.5"
 
 if [ "$ANKORA_WORKSHOP" = "1" ]; then
-    ISO_NAME="ankora-linux-${AYAZ_VERSION}-${ANKORA_DE}-workshop-amd64.iso"
+    ISO_NAME="aura-desktop-${AYAZ_VERSION}-${ANKORA_DE}-workshop-amd64.iso"
 elif [ "$ANKORA_DE" = "ayaz" ] || [ "$ANKORA_DE" = "all" ]; then
-    ISO_NAME="ankora-linux-${AYAZ_VERSION}-ayaz-amd64.iso"
+    ISO_NAME="aura-desktop-${AYAZ_VERSION}-amd64.iso"
 else
-    ISO_NAME="ankora-linux-${AYAZ_VERSION}-${ANKORA_DE}-amd64.iso"
+    ISO_NAME="aura-desktop-${AYAZ_VERSION}-${ANKORA_DE}-amd64.iso"
 fi
 
-# ISO9660 etiketi sürümü yansıtır; grub.cfg'deki search --label ile birebir
-# aynı etikettir — ikisi tek değişkenden üretilir, elle düzeltmeyin.
-VOLID="ANKORA_$(printf '%s' "$AYAZ_VERSION" | sed 's/\./_/g')"
+# Etiqueta ISO9660 derivada de la versión (coincide con search --label en grub.cfg).
+VOLID="AURA_$(printf '%s' "$AYAZ_VERSION" | sed 's/\./_/g')"
 
 echo
 echo "======================================================================"
-echo "   ANKORA LINUX $AYAZ_VERSION (AYAZ DE) CANLI ISO DERLEME SİSTEMİ      "
+echo "   AURA DESKTOP $AYAZ_VERSION (DEVUAN 6 / SYSVINIT) - ISO BUILDER     "
 echo "======================================================================"
 echo "Sürüm: $AYAZ_VERSION (Bora / SysVinit Core)"
 echo "Masaüstü Profili: $ANKORA_DE (Workshop=$ANKORA_WORKSHOP)"

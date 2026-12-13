@@ -141,12 +141,14 @@ if [ -d "$ROOT_DIR/scripts/calamares" ]; then
     echo "[OK] Calamares yapılandırması ve 'Ankora Linux'u Kur' kısayolu eklendi."
 fi
 
-# Faz tahta dokunmatik sürücüsü (varsayılan): ETA yardımcısı + udev + Xorg.
-cp "$ROOT_DIR/scripts/eta-touchdrv" "$CHROOT_DIR/usr/bin/eta-touchdrv" || true
-chmod +x "$CHROOT_DIR/usr/bin/eta-touchdrv" || true
-mkdir -p "$CHROOT_DIR/usr/share/applications" "$CHROOT_DIR/usr/share/ayaz"
-cp "$ROOT_DIR/scripts/eta-touchdrv.desktop" "$CHROOT_DIR/usr/share/applications/eta-touchdrv.desktop" || true
-cp "$ROOT_DIR/scripts/eta-touchdrv" "$CHROOT_DIR/usr/share/ayaz/eta-touchdrv" || true
+# Controladores de pizarra interactiva escolar (solo si AURA_SMARTBOARD=1)
+if [ "${AURA_SMARTBOARD:-0}" = "1" ]; then
+    cp "$ROOT_DIR/scripts/eta-touchdrv" "$CHROOT_DIR/usr/bin/eta-touchdrv" || true
+    chmod +x "$CHROOT_DIR/usr/bin/eta-touchdrv" || true
+    mkdir -p "$CHROOT_DIR/usr/share/applications" "$CHROOT_DIR/usr/share/ayaz"
+    cp "$ROOT_DIR/scripts/eta-touchdrv.desktop" "$CHROOT_DIR/usr/share/applications/eta-touchdrv.desktop" || true
+    cp "$ROOT_DIR/scripts/eta-touchdrv" "$CHROOT_DIR/usr/share/ayaz/eta-touchdrv" || true
+fi
 
 # FairyWren-2617 tam ikon seti (FairyWren_Dark & FairyWren_Light)
 if [ -f "$ROOT_DIR/third_party/fairywren/FairyWren-2617.tar.xz" ]; then
@@ -172,10 +174,9 @@ else
     echo "[UYARI] third_party/fairywren/FairyWren-2617.tar.xz yok; yedek ikon teması Papirus kalır" >&2
 fi
 
-if [ -d "$ROOT_DIR/third_party/fatih-kalem" ]; then
-    echo "[BİLGİ] Fatih Kalem akıllı tahta uygulaması chroot içine kuruluyor..."
+if [ "${AURA_SMARTBOARD:-0}" = "1" ] && [ -d "$ROOT_DIR/third_party/fatih-kalem" ]; then
+    echo "[INFO] Instalando Fatih Kalem (AURA_SMARTBOARD=1)..."
     make -C "$ROOT_DIR/third_party/fatih-kalem" install DESTDIR="$CHROOT_DIR" PREFIX=/usr || true
-    echo "[OK] Fatih Kalem /usr/share/fatih-kalem ve /usr/bin/fatih-kalem altına kuruldu"
 fi
 
 mkdir -p "$CHROOT_DIR/lib/udev/rules.d"

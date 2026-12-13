@@ -1849,7 +1849,7 @@ pub fn set_dpms_timeout(
             let _ = Command::new("xset").args(["s", &s_str, &s_str]).output();
         }
 
-        let home = std::env::var("HOME").unwrap_or_else(|_| "/home/ankora".to_string());
+        let home = std::env::var("HOME").unwrap_or_else(|_| "/home/aura".to_string());
         let cfg_dir = Path::new(&home).join(".config/ankora");
         let _ = fs::create_dir_all(&cfg_dir);
         let _ = fs::write(cfg_dir.join("dpms_secs"), secs.to_string());
@@ -1927,7 +1927,7 @@ pub fn set_display_scale(percent: Option<f32>) -> Result<String, String> {
 pub fn sync_desktop_theme(isDark: bool, _accent: String) -> Result<bool, String> {
     #[cfg(target_os = "linux")]
     {
-        let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/ankora"));
+        let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/home/aura"));
         let theme_name = if isDark { "Adwaita-dark" } else { "Adwaita" };
         // İkon teması: FairyWren Ayaz seçkisi ISO ile kurulur; yoksa Papirus
         // paketinden devralınır. Papirus da yoksa GTK kendi yedeğine düşer.

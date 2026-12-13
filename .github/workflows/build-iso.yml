@@ -1,20 +1,14 @@
-name: Ankora Linux Canlı ISO Derleme (Live ISO Build)
+name: Aura Desktop Live ISO Build (Manual)
 
-# Ayaz DE (Devuan 6 Excalibur SysVinit, Tauri 2.0 / WebKitGTK 4.1) canlı ISO
-# imajını (.iso), güncelleme paketini (.deb) ve bütünlük/GPG dosyalarını derler.
-# Manuel tetikleme: Actions -> Run workflow. Otomatik: v* etiketi push'u.
-
+# Solo ejecución manual (Actions -> Run workflow) para no consumir compilaciones automáticamente.
 on:
   workflow_dispatch:
     inputs:
       clean_build:
-        description: 'Önbellekleri temizleyip sıfırdan derle'
+        description: 'Limpiar caché y compilar desde cero'
         required: false
         type: boolean
         default: false
-  push:
-    tags:
-      - 'v*'
 
 # Sürüm yükleme (gh-release) GITHUB_TOKEN ile yazma izni ister.
 permissions:

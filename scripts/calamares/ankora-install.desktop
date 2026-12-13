@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Ankora Linux'u Kur
-Name[en]=Install Ankora Linux
-GenericName=Sistem Kurucu
+Name=Instalar Aura Desktop
+Name[en]=Install Aura Desktop
+GenericName=Instalador del Sistema
 GenericName[en]=System Installer
-Comment=Ankora Linux 5.0.2 (Bora) işletim sistemini diskinize kurun
-Comment[en]=Install Ankora Linux 5.0.2 (Bora) to your disk
-Exec=/bin/sh -c 'if sudo -n true 2>/dev/null; then exec sudo -n env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" LANG="${LANG:-tr_TR.UTF-8}" calamares; else exec pkexec env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" LANG="${LANG:-tr_TR.UTF-8}" calamares; fi'
+Comment=Instalar Aura Desktop 1.0 en tu disco
+Comment[en]=Install Aura Desktop 1.0 to your disk
+Exec=/bin/sh -c 'if sudo -n true 2>/dev/null; then exec sudo -n env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" LANG="${LANG:-es_CL.UTF-8}" calamares; else exec pkexec env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" LANG="${LANG:-es_CL.UTF-8}" calamares; fi'
 Icon=/usr/share/pixmaps/ankora.png
 Terminal=false
 StartupNotify=true

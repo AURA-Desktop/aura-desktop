@@ -75,7 +75,7 @@ pub(crate) fn fill_secure_random_bytes(buf: &mut [u8]) {
         .as_nanos();
     let mut hasher = Sha256::new();
     hasher.update(&now.to_le_bytes());
-    hasher.update(b"ankora-csprng-entropy-seed-v3");
+    hasher.update(b"aura-csprng-entropy-seed-v3");
     let digest = hasher.finalize();
     for (i, byte) in buf.iter_mut().enumerate() {
         *byte = digest[i % digest.len()];
@@ -150,8 +150,8 @@ pub(crate) fn encrypt_vault_payload(plaintext: &[u8]) -> Vec<u8> {
 
     // PBKDF2 ile oturum anahtarları türetimi (10.000 tur)
     let session_key = pbkdf2_hmac_sha256(&master_key, &salt, 10_000);
-    let mac_key = hmac_sha256(&session_key, b"ANKORA_VAULT_HMAC_KEY_V2");
-    let enc_key = hmac_sha256(&session_key, b"ANKORA_VAULT_ENC_KEY_V2");
+    let mac_key = hmac_sha256(&session_key, b"AURA_VAULT_HMAC_KEY_V2");
+    let enc_key = hmac_sha256(&session_key, b"AURA_VAULT_ENC_KEY_V2");
 
     let mut ciphertext = Vec::with_capacity(plaintext.len());
     let mut block_idx = 0u64;
@@ -172,7 +172,7 @@ pub(crate) fn encrypt_vault_payload(plaintext: &[u8]) -> Vec<u8> {
     let mac = hmac_sha256(&mac_key, &mac_msg);
 
     let mut out = Vec::with_capacity(16 + 16 + 32 + ciphertext.len());
-    out.extend_from_slice(b"ANKORA_VAULT_V2\n");
+    out.extend_from_slice(b"AURA_VAULT_V2\n");
     out.extend_from_slice(&salt);
     out.extend_from_slice(&mac);
     out.extend_from_slice(&ciphertext);
@@ -180,7 +180,7 @@ pub(crate) fn encrypt_vault_payload(plaintext: &[u8]) -> Vec<u8> {
 }
 
 pub(crate) fn decrypt_vault_payload(data: &[u8]) -> Option<Vec<u8>> {
-    let magic = b"ANKORA_VAULT_V2\n";
+    let magic = b"AURA_VAULT_V2\n";
     if data.len() < magic.len() + 16 + 32 || &data[..magic.len()] != magic {
         return None;
     }
@@ -193,8 +193,8 @@ pub(crate) fn decrypt_vault_payload(data: &[u8]) -> Option<Vec<u8>> {
 
     // 1. Yeni PBKDF2 türetimli doğrulama ve çözme
     let session_key = pbkdf2_hmac_sha256(&master_key, salt, 10_000);
-    let mac_key = hmac_sha256(&session_key, b"ANKORA_VAULT_HMAC_KEY_V2");
-    let enc_key = hmac_sha256(&session_key, b"ANKORA_VAULT_ENC_KEY_V2");
+    let mac_key = hmac_sha256(&session_key, b"AURA_VAULT_HMAC_KEY_V2");
+    let enc_key = hmac_sha256(&session_key, b"AURA_VAULT_ENC_KEY_V2");
 
     let mut mac_msg = salt.to_vec();
     mac_msg.extend_from_slice(ciphertext);

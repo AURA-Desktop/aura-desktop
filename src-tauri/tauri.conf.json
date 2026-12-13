@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Ayaz DE",
-  "version": "5.0.5",
-  "identifier": "org.ankora.ayaz",
+  "productName": "Aura Desktop",
+  "version": "1.0.0",
+  "identifier": "cl.aura.desktop",
   "build": {
     "beforeBuildCommand": "",
     "beforeDevCommand": "",
@@ -16,7 +16,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Ayaz · Ankora Linux",
+        "title": "Aura Desktop",
         "fullscreen": false,
         "maximized": false,
         "decorations": true,
@@ -33,7 +33,7 @@
   "bundle": {
     "active": true,
     "category": "Utility",
-    "copyright": "2026 Ankora Linux Project",
+    "copyright": "2026 Aura Desktop Project (Chile)",
     "icon": [
       "icons/icon.png"
     ],
