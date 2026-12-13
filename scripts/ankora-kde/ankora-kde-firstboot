@@ -58,10 +58,13 @@ mkdir -p "$HOME/.cache"
 EVAL_OK=1
 if [ -f "$JS_FILE" ]; then
     EVAL_OK=0
-    TERM_SVC="org.kde.konsole.desktop"
-    if [ ! -f "/usr/share/applications/org.kde.konsole.desktop" ] \
-       && [ -f "/usr/share/applications/xfce4-terminal.desktop" ]; then
-        TERM_SVC="xfce4-terminal.desktop"
+    TERM_SVC="Terax.desktop"
+    if [ ! -f "/usr/share/applications/Terax.desktop" ]; then
+        if [ -f "/usr/share/applications/org.kde.konsole.desktop" ]; then
+            TERM_SVC="org.kde.konsole.desktop"
+        elif [ -f "/usr/share/applications/xfce4-terminal.desktop" ]; then
+            TERM_SVC="xfce4-terminal.desktop"
+        fi
     fi
     CLK_BOOL="false"
     [ "$ANKORA_KDE_CLOCK_WIDGET" = "1" ] && CLK_BOOL="true"

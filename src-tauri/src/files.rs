@@ -572,13 +572,23 @@ pub async fn execute_desktop_program(path: String) -> Result<String, String> {
                 }
                 let dsp = std::env::var("DISPLAY").unwrap_or_else(|_| ":0".to_string());
                 let title = real_path.file_name().and_then(|s| s.to_str()).unwrap_or("Program");
-                let mut x_args = vec!["-title".to_string(), title.to_string(), "-e".to_string(), bin.clone()];
+                let term_candidates = ["terax", "terax-ai", "x-terminal-emulator", "xterm"];
+                let mut chosen_term = "terax".to_string();
+                for tc in term_candidates {
+                    if let Ok(o) = Command::new("which").arg(tc).output() {
+                        if o.status.success() {
+                            chosen_term = tc.to_string();
+                            break;
+                        }
+                    }
+                }
+                let mut x_args = vec!["-e".to_string(), bin.clone()];
                 x_args.extend(rest.iter().cloned());
-                let mut cmd = Command::new("xterm");
+                let mut cmd = Command::new(&chosen_term);
                 cmd.args(&x_args).env("DISPLAY", &dsp);
                 let _ = spawn_reaped(&mut cmd);
                 lower_ayaz_window();
-                return Ok(format!("Program çalıştırıldı: {}", title));
+                return Ok(format!("Programa iniciado: {}", title));
             }
         }
     }

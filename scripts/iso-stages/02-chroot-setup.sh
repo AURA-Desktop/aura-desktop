@@ -278,7 +278,7 @@ apt-get install -y --no-install-recommends \
     fonts-inter \
     fonts-noto-core \
     fonts-noto-color-emoji \
-    xtrlock \
+    zstd \
     isc-dhcp-client \
     iproute2 \
     net-tools \
@@ -301,16 +301,13 @@ apt-get install -y --no-install-recommends \
     file \
     scrot \
     xclip \
-    xterm \
     xinput \
-    xinput-calibrator \
     xserver-xorg-input-libinput \
     xserver-xorg-input-evdev \
     xserver-xorg-input-wacom \
     evtest \
     usbutils \
     input-utils \
-    onboard \
     wmctrl \
     xdotool \
     libnotify-bin \

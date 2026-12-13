@@ -1,7 +1,7 @@
 [General]
 ColorScheme=BreezeDark
-TerminalApplication=konsole
-TerminalService=org.kde.konsole.desktop
+TerminalApplication=terax
+TerminalService=Terax.desktop
 font=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 fixed=DejaVu Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 menuFont=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1

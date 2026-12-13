@@ -125,12 +125,14 @@ if [ -d "$ROOT_DIR/scripts/calamares" ]; then
     unset _cal_req
 
     if [ -f "$ROOT_DIR/scripts/calamares/ankora-install.desktop" ]; then
-        mkdir -p "$CHROOT_DIR/usr/share/applications" "$CHROOT_DIR/home/ankora/Masaüstü"
+        mkdir -p "$CHROOT_DIR/usr/share/applications" "$CHROOT_DIR/home/ankora/Escritorio" "$CHROOT_DIR/etc/skel/Escritorio"
         install -m 0644 "$ROOT_DIR/scripts/calamares/ankora-install.desktop" \
             "$CHROOT_DIR/usr/share/applications/ankora-install.desktop"
         install -m 0755 "$ROOT_DIR/scripts/calamares/ankora-install.desktop" \
-            "$CHROOT_DIR/home/ankora/Masaüstü/ankora-install.desktop"
-        chown 1000:1000 "$CHROOT_DIR/home/ankora/Masaüstü/ankora-install.desktop" 2>/dev/null || true
+            "$CHROOT_DIR/home/ankora/Escritorio/ankora-install.desktop"
+        install -m 0755 "$ROOT_DIR/scripts/calamares/ankora-install.desktop" \
+            "$CHROOT_DIR/etc/skel/Escritorio/ankora-install.desktop"
+        chown 1000:1000 "$CHROOT_DIR/home/ankora/Escritorio/ankora-install.desktop" 2>/dev/null || true
     fi
     # Varsayılan calamares.desktop varsa çift menü girdisi oluşmasın
     if [ -f "$CHROOT_DIR/usr/share/applications/calamares.desktop" ]; then
@@ -283,45 +285,11 @@ if [ -f "$ROOT_DIR/src/icons/linux/taskmgr.svg" ]; then
     cp "$ROOT_DIR/src/icons/linux/taskmgr.svg" "$CHROOT_DIR/usr/share/pixmaps/ankora-taskmgr.svg" 2>/dev/null || true
     cp "$ROOT_DIR/src/icons/linux/taskmgr.svg" "$CHROOT_DIR/usr/share/icons/hicolor/scalable/apps/ankora-taskmgr.svg" 2>/dev/null || true
 fi
-if [ ! -f "$CHROOT_DIR/usr/share/applications/ankora-ai-bubble.desktop" ]; then
-    cat << 'AIBUBD' > "$CHROOT_DIR/usr/share/applications/ankora-ai-bubble.desktop"
-[Desktop Entry]
-Name=Ankora AI Konuşma Balonu
-Comment=Görev çubuğundan hızlı Ankora AI sohbet balonunu aç veya kapat
-Exec=/usr/local/bin/ankora-ai-toggle
-TryExec=/usr/bin/ayaz-de
-Icon=ankora-ai
-Terminal=false
-Type=Application
-Categories=Utility;Network;
-NotShowIn=Ayaz;
-NoDisplay=true
-StartupNotify=false
-StartupWMClass=ayaz-de
-AIBUBD
-    chmod 0644 "$CHROOT_DIR/usr/share/applications/ankora-ai-bubble.desktop"
-fi
-if [ ! -f "$CHROOT_DIR/usr/share/applications/ankora-ai.desktop" ]; then
-    cat << 'AIFULLD' > "$CHROOT_DIR/usr/share/applications/ankora-ai.desktop"
-[Desktop Entry]
-Name=Ankora AI Asistan
-Comment=Yapay zeka asistanı ve sistem yardımcısı
-Exec=/usr/bin/ayaz-de --app=ai
-TryExec=/usr/bin/ayaz-de
-Icon=ankora-ai
-Terminal=false
-Type=Application
-Categories=Utility;Network;
-NotShowIn=Ayaz;
-StartupWMClass=ayaz-de
-AIFULLD
-    chmod 0644 "$CHROOT_DIR/usr/share/applications/ankora-ai.desktop"
-fi
 if [ ! -f "$CHROOT_DIR/usr/share/applications/ankora-taskmgr.desktop" ]; then
     cat << 'TASKMGRD' > "$CHROOT_DIR/usr/share/applications/ankora-taskmgr.desktop"
 [Desktop Entry]
-Name=Ankora Görev Yöneticisi
-Comment=RAM, CPU, disk ve çalışan işlemleri izle
+Name=Monitor del Sistema Aura
+Comment=Supervisa RAM, CPU, disco y procesos en ejecución
 Exec=/usr/bin/ayaz-de --app=taskmgr
 TryExec=/usr/bin/ayaz-de
 Icon=ankora-taskmgr
@@ -595,10 +563,6 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
                 cp -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" "$_cfg_root/${_kde_rc}"
             fi
         done
-        if [ "$ANKORA_DE" = "all" ] && [ ! -f "$CHROOT_DIR/usr/share/applications/org.kde.konsole.desktop" ] && [ -f "$_cfg_root/kdeglobals" ]; then
-            sed -i 's|^TerminalApplication=.*|TerminalApplication=xfce4-terminal|' "$_cfg_root/kdeglobals" 2>/dev/null || true
-            sed -i 's|^TerminalService=.*|TerminalService=xfce4-terminal.desktop|' "$_cfg_root/kdeglobals" 2>/dev/null || true
-        fi
     done
     unset _kde_rc
     mkdir -p "$CHROOT_DIR/etc/ankora" "$CHROOT_DIR/usr/share/ayaz" "$CHROOT_DIR/usr/share/plasma/plasmoids"

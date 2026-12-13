@@ -187,23 +187,6 @@ X-KDE-autostart-after=panel
 EOF
 chmod 0644 "$STAGE_ROOT/etc/xdg/autostart/ankora-welcome.desktop"
 
-cat > "$STAGE_ROOT/usr/share/applications/ankora-ai-bubble.desktop" <<'EOF'
-[Desktop Entry]
-Name=Ankora AI Konuşma Balonu
-Comment=Görev çubuğundan hızlı Ankora AI sohbet balonunu aç veya kapat
-Exec=/usr/local/bin/ankora-ai-toggle
-TryExec=/usr/bin/ayaz-de
-Icon=ankora-ai
-Terminal=false
-Type=Application
-Categories=Utility;Network;
-NotShowIn=Ayaz;
-NoDisplay=true
-StartupNotify=false
-StartupWMClass=ayaz-de
-EOF
-chmod 0644 "$STAGE_ROOT/usr/share/applications/ankora-ai-bubble.desktop"
-
 printf '%s\n' "$VERSION" > "$STAGE_ROOT/etc/ankora/version"
 chmod 0644 "$STAGE_ROOT/etc/ankora/version"
 
@@ -215,10 +198,8 @@ for txtf in \
     "$STAGE_ROOT/usr/local/bin/ayaz-update-helper" \
     "$STAGE_ROOT/usr/local/bin/ayaz-pkg-helper" \
     "$STAGE_ROOT/usr/local/bin/ankora-doctor" \
-    "$STAGE_ROOT/usr/local/bin/ankora-ollama-install" \
     "$STAGE_ROOT/usr/local/bin/ankora-export-xfce" \
     "$STAGE_ROOT/usr/local/bin/ankora-export-kde" \
-    "$STAGE_ROOT/usr/local/bin/ankora-ai-toggle" \
     "$STAGE_ROOT/etc/sudoers.d/ankora-updater" \
     "$STAGE_ROOT/etc/polkit-1/rules.d/49-ankora-admin.rules" \
     "$STAGE_ROOT/usr/share/polkit-1/rules.d/49-ankora-admin.rules" \
