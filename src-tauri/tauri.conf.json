@@ -45,9 +45,7 @@
           "libgtk-3-0",
           "libayatana-appindicator3-1",
           "libnss3-tools",
-          "plymouth",
-          "wmctrl",
-          "xdotool"
+          "plymouth"
         ]
       }
     }

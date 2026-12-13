@@ -117,6 +117,30 @@
     - libreoffice-l10n-es
     - evince
 
+- name: "Impresoras y Escáneres (Opcional)"
+  description: "¿Tienes impresora o escáner? Márcalo solo si necesitas soporte de impresión/escaneo (CUPS + SANE); si no, no se instalará."
+  critical: false
+  hidden: false
+  selected: false
+  expanded: true
+  subgroups:
+    - name: "Soporte de Impresoras (CUPS + Gutenprint)"
+      description: "Controladores y cola de impresión CUPS."
+      selected: false
+      packages:
+        - cups
+        - cups-client
+        - cups-bsd
+        - printer-driver-gutenprint
+        - system-config-printer
+    - name: "Soporte de Escáneres (SANE)"
+      description: "Utilidades de escaneo SANE y Simple Scan."
+      selected: false
+      packages:
+        - sane-utils
+        - libsane1
+        - simple-scan
+
 - name: "Contenedores y Cloud (Opcional)"
   description: "Herramientas de contenedores (Podman) para desarrollo moderno."
   critical: false

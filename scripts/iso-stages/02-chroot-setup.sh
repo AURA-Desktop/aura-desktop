@@ -162,11 +162,7 @@ apt-get install -y --no-install-recommends \
     mesa-va-drivers \
     va-driver-all \
     mesa-utils \
-    firmware-linux-free \
-    xinit \
-    openbox \
-    x11-xserver-utils \
-    dbus-x11
+    firmware-linux-free
 
 # -----------------------------------------------------------------------
 # GPU FİRMWARE — gerçek donanımda test bulgusu: Radeon (r600/ati) kartları
@@ -216,13 +212,10 @@ apt-get install -y --no-install-recommends \
     firmware-realtek \
     firmware-atheros \
     firmware-brcm80211 \
-    firmware-libertas \
     firmware-ath9k-htc \
-    firmware-ti-connectivity \
     firmware-misc-nonfree \
     wireless-regdb \
-    rfkill \
-    b43-fwcutter
+    rfkill
 
 # Taban sürümünde bulunmayan firmware paketleri (ralink misc-nonfree'ye
 # girdi/bölündü; intel-misc + mediatek trixie'de ayrıldı) varsa kurulur;
@@ -233,11 +226,6 @@ for _fw_extra in firmware-ralink firmware-intel-misc firmware-mediatek; do
     fi
 done
 unset _fw_extra
-
-# Eski Broadcom b43 kartları için firmware paketi sürücü yükleyicisiyle
-# gelir ve postinst ağdan firmware indirir; ağ yokluğunda paket postinst'i
-# patlayabilir — derlemeyi durdurmasın (kalan kartlar yukarıda kapsanır).
-apt-get install -y --no-install-recommends firmware-b43-installer 2>/dev/null || true
 
 # Ara temizlik
 apt-get clean
@@ -284,7 +272,6 @@ apt-get install -y --no-install-recommends \
     fonts-noto-color-emoji \
     isc-dhcp-client \
     iproute2 \
-    net-tools \
     wpasupplicant \
     parted \
     gdisk \
@@ -302,21 +289,14 @@ apt-get install -y --no-install-recommends \
     efibootmgr \
     xdg-utils \
     file \
-    xinput \
-    xserver-xorg-input-libinput \
-    xserver-xorg-input-wacom \
     evtest \
     usbutils \
     input-utils \
-    wmctrl \
-    xdotool \
     libnotify-bin \
     plymouth \
     plymouth-themes \
     libnss3-tools \
     openssl \
-    flatpak \
-    ostree \
     p11-kit \
     xdg-desktop-portal \
     xdg-desktop-portal-gtk \
@@ -331,31 +311,14 @@ apt-get install -y --no-install-recommends \
     zip \
     unzip \
     gvfs \
-    cups \
-    cups-client \
-    cups-bsd \
-    printer-driver-gutenprint \
-    system-config-printer \
-    sane-utils \
-    libsane1 \
-    simple-scan \
     calamares \
     git \
-    build-essential \
-    pkg-config \
-    libssl-dev \
-    python3-pip \
-    python3-venv \
     ripgrep \
     fzf \
     jq \
     btop \
-    htop \
     flameshot \
-    vlc \
-    xwayland \
-    wl-clipboard \
-    grim
+    xwayland
 
 # Terminal por defecto: Terax v0.9.0
 echo "[AURA] Descargando e instalando Terax v0.9.0..."
@@ -376,12 +339,8 @@ else
     rm -f "$TERAX_DEB"
 fi
 
-# Calamares QML slayt gösterisi ve isteğe bağlı dosya sistemi araçları
+# Calamares QML6 y herramientas de sistemas de archivos opcionales
 for _cal_opt in \
-    qml-module-qtquick2 \
-    qml-module-qtquick-window2 \
-    qml-module-qtquick-controls \
-    qml-module-qtquick-layouts \
     qml6-module-qtquick \
     qml6-module-qtquick-window \
     qml6-module-qtquick-layouts \
@@ -404,19 +363,18 @@ done
 unset _inst_bin
 echo "[OK] Kurulum aracı zorunlu ikilileri doğrulandı (unsquashfs, parted, mkfs, rsync, grub-install, update-grub, efibootmgr, blkid)."
 
-# Flathub Resmi Deposu Entegrasyonu (Spotify, Discord, Steam, VS Code 1-Tık)
-mkdir -p /usr/share/ayaz
-for _fp_try in 1 2 3; do
-    curl -fsSL --retry 2 --max-time 20 -o /usr/share/ayaz/flathub.flatpakrepo \
-        https://dl.flathub.org/repo/flathub.flatpakrepo && [ -s /usr/share/ayaz/flathub.flatpakrepo ] && break
-    sleep 3
-done
-unset _fp_try
-chmod 0644 /usr/share/ayaz/flathub.flatpakrepo 2>/dev/null || true
-if [ -s /usr/share/ayaz/flathub.flatpakrepo ]; then
-    flatpak remote-add --if-not-exists flathub /usr/share/ayaz/flathub.flatpakrepo 2>/dev/null || true
-else
-    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
+if command -v flatpak >/dev/null 2>&1; then
+    mkdir -p /usr/share/ayaz
+    for _fp_try in 1 2 3; do
+        curl -fsSL --retry 2 --max-time 20 -o /usr/share/ayaz/flathub.flatpakrepo \
+            https://dl.flathub.org/repo/flathub.flatpakrepo && [ -s /usr/share/ayaz/flathub.flatpakrepo ] && break
+        sleep 3
+    done
+    unset _fp_try
+    chmod 0644 /usr/share/ayaz/flathub.flatpakrepo 2>/dev/null || true
+    if [ -s /usr/share/ayaz/flathub.flatpakrepo ]; then
+        flatpak remote-add --if-not-exists flathub /usr/share/ayaz/flathub.flatpakrepo 2>/dev/null || true
+    fi
 fi
 
 # Brave Browser (desactivado por defecto en estabilización; habilitar con AURA_WITH_BRAVE=1)
