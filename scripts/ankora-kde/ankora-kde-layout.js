@@ -1,16 +1,14 @@
 // ==============================================================================
-// Ankora Linux — KDE Plasma 6 Modern Rice Layout Script
-// - Sleek full-width 38px translucent bottom bar with centered pinned apps:
-//   Ankora Kickoff -> Spacer -> Centered icontasks -> Spacer -> AI bubble ->
-//   Compact systray -> Single-line HH:mm clock -> Show desktop
-// - Top-right transparent desktop clock + date + weather (org.ankora.desktopclock)
-// - Bottom-center Dynamic-Island-style media widget (org.ankora.nowplaying)
-// - Applies Ankora Zirve (Gece) mountain wallpaper to all desktops
+// Aura Desktop 0.1 — KDE Plasma 6 Wayland Liquid Glass Layout (Golden Gate Style)
+// - Top Bar (28px translucent): Aura Kickoff -> Global Menu -> Spacer -> Tray -> Clock
+// - Bottom Floating Dock (48px translucent): Dolphin, Terax, Monitor, Ajustes
+// - Top-right desktop clock + weather (org.ankora.desktopclock, es-CL)
+// - Bottom-center media pill (org.ankora.nowplaying)
 // ==============================================================================
 
 var enableClockWidget = (typeof ANKORA_ENABLE_CLOCK !== "undefined") ? !!ANKORA_ENABLE_CLOCK : true;
 var enableMediaWidget = (typeof ANKORA_ENABLE_MEDIA !== "undefined") ? !!ANKORA_ENABLE_MEDIA : true;
-var terminalDesktop = (typeof ANKORA_TERM_SVC !== "undefined" && ANKORA_TERM_SVC) ? ANKORA_TERM_SVC : "terax.desktop";
+var terminalDesktop = "Terax.desktop";
 var wallpaperPath = "/usr/share/backgrounds/ankora/wallpaper-kde-dark.png";
 
 function safeReload(obj) {
@@ -28,7 +26,6 @@ function configureKickoff(w) {
         "org.kde.dolphin.desktop",
         terminalDesktop,
         "ankora-taskmgr.desktop",
-        "ankora-settings.desktop",
         "systemsettings.desktop"
     ]);
     w.writeConfig("favoritesPortedToKAstats", true);
@@ -50,57 +47,60 @@ function configureClock(w) {
     safeReload(w);
 }
 
-// 1. Configure sleek 38px full-width translucent bottom taskbar with centered tasks
-var allPanels = panels();
-var targetPanel = null;
-for (var i = 0; i < allPanels.length; i++) {
-    if (allPanels[i].location === "bottom") {
-        targetPanel = allPanels[i];
-        break;
-    }
-}
-if (!targetPanel && allPanels.length > 0) {
-    targetPanel = allPanels[0];
-}
-if (!targetPanel) {
-    targetPanel = new Panel();
+// Clear existing panels to build a clean macOS-inspired Top Bar + Floating Dock
+var existingPanels = panels();
+for (var p = existingPanels.length - 1; p >= 0; p--) {
+    existingPanels[p].remove();
 }
 
-targetPanel.location = "bottom";
-targetPanel.alignment = "center";
-targetPanel.lengthMode = "fit";
-targetPanel.floating = true;
-targetPanel.height = 44;
-targetPanel.hiding = "none";
-try {
-    targetPanel.opacity = "translucent";
-} catch (e) {}
+// 1. Top Menu Bar (28px translucent macOS style)
+var topBar = new Panel();
+topBar.location = "top";
+topBar.alignment = "center";
+topBar.lengthMode = "fill";
+topBar.floating = false;
+topBar.height = 28;
+topBar.hiding = "none";
+try { topBar.opacity = "translucent"; } catch (e) {}
+
+var ko = topBar.addWidget("org.kde.plasma.kickoff");
+if (ko) configureKickoff(ko);
+
+topBar.addWidget("org.kde.plasma.appmenu");
+topBar.addWidget("org.kde.plasma.panelspacer");
+
+var tray = topBar.addWidget("org.kde.plasma.systemtray");
+if (tray) {
+    tray.currentConfigGroup = ["General"];
+    tray.writeConfig("iconSize", 1);
+    safeReload(tray);
+}
+
+var clk = topBar.addWidget("org.kde.plasma.digitalclock");
+if (clk) configureClock(clk);
+
+// 2. Bottom Floating Liquid Glass Dock (48px)
+var dock = new Panel();
+dock.location = "bottom";
+dock.alignment = "center";
+dock.lengthMode = "fit";
+dock.floating = true;
+dock.height = 48;
+dock.hiding = "none";
+try { dock.opacity = "translucent"; } catch (e) {}
 
 var defaultPins = [
     "applications:org.kde.dolphin.desktop",
     "applications:" + terminalDesktop,
     "applications:ankora-taskmgr.desktop",
-    "applications:ankora-settings.desktop"
+    "applications:systemsettings.desktop"
 ];
 
-// Clear existing stock panel widgets so ordering is deterministic and no dead launchers remain
-var existingWidgets = targetPanel.widgets();
-for (var rw = existingWidgets.length - 1; rw >= 0; rw--) {
-    existingWidgets[rw].remove();
-}
-
-var ko = targetPanel.addWidget("org.kde.plasma.kickoff");
-if (ko) {
-    configureKickoff(ko);
-}
-
-targetPanel.addWidget("org.kde.plasma.panelspacer");
-
-var tk = targetPanel.addWidget("org.kde.plasma.icontasks");
+var tk = dock.addWidget("org.kde.plasma.icontasks");
 if (tk) {
     tk.currentConfigGroup = ["General"];
     tk.writeConfig("launchers", defaultPins.join(","));
-    tk.writeConfig("iconSpacing", 1);
+    tk.writeConfig("iconSpacing", 2);
     tk.writeConfig("fill", false);
     tk.writeConfig("maxStripes", 1);
     tk.writeConfig("groupedTaskVisualization", 2);
@@ -108,23 +108,7 @@ if (tk) {
     safeReload(tk);
 }
 
-targetPanel.addWidget("org.kde.plasma.panelspacer");
-
-var tray = targetPanel.addWidget("org.kde.plasma.systemtray");
-if (tray) {
-    tray.currentConfigGroup = ["General"];
-    tray.writeConfig("iconSize", 1);
-    safeReload(tray);
-}
-
-var clk = targetPanel.addWidget("org.kde.plasma.digitalclock");
-if (clk) {
-    configureClock(clk);
-}
-
-targetPanel.addWidget("org.kde.plasma.showdesktop");
-
-// 2. Apply Ankora Zirve (Gece) wallpaper and desktop widgets cleanly
+// 3. Apply wallpaper and desktop widgets cleanly
 var allDesktops = desktops();
 for (var dIdx = 0; dIdx < allDesktops.length; dIdx++) {
     var desk = allDesktops[dIdx];
@@ -150,21 +134,15 @@ for (var dIdx = 0; dIdx < allDesktops.length; dIdx++) {
             }
         }
 
-        // Top-right transparent clock + date + weather widget (never overlaps top-left icons)
         if (enableClockWidget && !hasDesktopClock) {
-            var cw = 260;
-            var ch = 196;
-            var cx = Math.max(240, sw - cw - 36);
-            desk.addWidget("org.ankora.desktopclock", cx, 28, cw, ch);
+            try {
+                desk.addWidget("org.ankora.desktopclock", Math.max(40, sw - 296), 44, 260, 196);
+            } catch (e) {}
         }
-
-        // Bottom-center floating Dynamic-Island-style media widget right above dock
         if (enableMediaWidget && !hasNowPlaying) {
-            var mw = 340;
-            var mh = 68;
-            var mx = Math.round((sw - mw) / 2);
-            var my = Math.max(120, sh - mh - 56);
-            desk.addWidget("org.ankora.nowplaying", mx, my, mw, mh);
+            try {
+                desk.addWidget("org.ankora.nowplaying", Math.max(40, Math.round((sw - 360) / 2)), Math.max(40, sh - 160), 360, 74);
+            } catch (e) {}
         }
     }
 }

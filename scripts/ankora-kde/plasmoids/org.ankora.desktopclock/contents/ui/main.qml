@@ -15,7 +15,7 @@ PlasmoidItem {
     property string weatherIcon: "weather-few-clouds"
     property bool weatherReady: false
 
-    readonly property var trDays: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    readonly property var trDays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
 
     function pad2(n) {
         return n < 10 ? ("0" + n) : String(n);

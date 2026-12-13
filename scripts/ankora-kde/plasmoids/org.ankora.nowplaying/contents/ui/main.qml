@@ -79,7 +79,7 @@ PlasmoidItem {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.hasMedia ? root.trackTitle : "Ankora Medya · Hazır"
+                        text: root.hasMedia ? root.trackTitle : "Aura Media · Listo"
                         elide: Text.ElideRight
                         font.family: "Inter"
                         font.pixelSize: 13
@@ -92,8 +92,8 @@ PlasmoidItem {
                     Text {
                         Layout.fillWidth: true
                         text: root.hasMedia
-                              ? (root.trackArtist.length > 0 ? root.trackArtist : (root.isPlaying ? "Oynatılıyor" : "Duraklatıldı"))
-                              : "Medya oynatıcı bekleniyor"
+                              ? (root.trackArtist.length > 0 ? root.trackArtist : (root.isPlaying ? "Reproduciendo" : "En pausa"))
+                              : "Esperando reproductor"
                         elide: Text.ElideRight
                         font.family: "Inter"
                         font.pixelSize: 11
