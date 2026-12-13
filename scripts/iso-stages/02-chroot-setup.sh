@@ -591,11 +591,9 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
         fi
     done
     unset _kde_opt
-    # Desactivar indexador Baloo para ahorrar RAM/CPU al arranque
-    mkdir -p /etc/skel/.config /home/ankora/.config
+    # Desactivar indexador Baloo para ahorrar RAM/CPU al arranque (se hereda vía /etc/skel al crear usuario)
+    mkdir -p /etc/skel/.config
     printf '[Basic Settings]\nIndexing-Enabled=false\n' > /etc/skel/.config/baloofilerc
-    cp /etc/skel/.config/baloofilerc /home/ankora/.config/baloofilerc
-    chown 1000:1000 /home/ankora/.config/baloofilerc 2>/dev/null || true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
@@ -688,9 +686,9 @@ if [ ! -x /usr/sbin/lightdm ] || [ ! -f /usr/share/xgreeters/lightdm-gtk-greeter
     echo "[HATA] LightDM (/usr/sbin/lightdm) veya lightdm-gtk-greeter eksik!" >&2
     exit 1
 fi
-if [ ! -f "/usr/share/xsessions/${DEFAULT_XSESS}.desktop" ]; then
-    echo "[HATA] /usr/share/xsessions/${DEFAULT_XSESS}.desktop bulunamadı!" >&2
-    ls -la /usr/share/xsessions/ 2>/dev/null || true
+if [ ! -f "/usr/share/xsessions/${DEFAULT_XSESS}.desktop" ] && [ ! -f "/usr/share/wayland-sessions/${DEFAULT_XSESS}.desktop" ]; then
+    echo "[ERROR] No se encontró ${DEFAULT_XSESS}.desktop ni en xsessions ni en wayland-sessions!" >&2
+    ls -la /usr/share/xsessions/ /usr/share/wayland-sessions/ 2>/dev/null || true
     exit 1
 fi
 if [ "${ANKORA_DE:-ayaz}" = "all" ]; then
