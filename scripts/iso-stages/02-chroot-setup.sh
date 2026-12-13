@@ -598,6 +598,7 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
     rm -rf /var/lib/apt/lists/*
 fi
 
+if [ "${ANKORA_DE:-kde}" != "kde" ]; then
 echo "[DE] LightDM oturum seçici ve Xorg/AccountsService bağımlılıkları kuruluyor..."
 apt_update_retry
 apt-get install -y --no-install-recommends \
@@ -716,6 +717,7 @@ if ! ls /etc/rc2.d/S*lightdm >/dev/null 2>&1; then
     exit 1
 fi
 echo "[OK] LightDM doğrulandı: default-dm=$(cat /etc/X11/default-display-manager), session=${DEFAULT_XSESS}"
+fi
 ls -la /usr/bin/X /usr/bin/Xorg /usr/share/xsessions/ /etc/rc2.d/*lightdm* 2>/dev/null || true
 
 apt-get clean
@@ -1144,7 +1146,19 @@ if [ ! -x /usr/sbin/lightdm ]; then
 
     cat << 'PROFILE' >> /home/ankora/.profile
 if [ -z "$DISPLAY" ] && [ "$(tty 2>/dev/null)" = "/dev/tty1" ]; then
-    if [ -e /tmp/ankora-desktop-failed ]; then
+    if command -v startplasma-wayland >/dev/null 2>&1; then
+        export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+        if [ ! -d "$XDG_RUNTIME_DIR" ]; then
+            export XDG_RUNTIME_DIR="/tmp/aura-runtime-$(id -u)"
+            mkdir -p "$XDG_RUNTIME_DIR" && chmod 0700 "$XDG_RUNTIME_DIR"
+        fi
+        export XDG_SESSION_TYPE=wayland
+        export XDG_CURRENT_DESKTOP=KDE
+        export QT_QPA_PLATFORM=wayland
+        export GDK_BACKEND=wayland,x11
+        export MOZ_ENABLE_WAYLAND=1
+        exec dbus-run-session startplasma-wayland > ~/.wayland-errors 2>&1
+    elif [ -e /tmp/ankora-desktop-failed ]; then
         echo "Masaüstü önceki denemede başlatılamadı. Günlük: /tmp/ayaz.log"
         echo "Yeniden denemek için: rm /tmp/ankora-desktop-failed && startx"
     else

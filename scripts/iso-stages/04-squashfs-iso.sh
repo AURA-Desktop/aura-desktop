@@ -254,14 +254,8 @@ set color_highlight="white/blue"
 set menu_color_normal="light-gray/black"
 set menu_color_highlight="white/blue"
 
-if [ "$have_font" = "1" ]; then
-    if [ -e "$prefix/themes/ankora/theme.txt" ]; then
-        set theme="$prefix/themes/ankora/theme.txt"
-    elif [ -e "/boot/grub/themes/ankora/theme.txt" ]; then
-        set theme="/boot/grub/themes/ankora/theme.txt"
-    fi
-fi
-export theme
+# Usar menú gfxterm limpio sin theme.txt para evitar grub_video_bitmap_create_scaled en BIOS/QEMU
+set timeout=3
 
 menuentry "Aura Desktop 1.0 - Escritorio en Vivo" {
     linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap splash quiet loglevel=3
