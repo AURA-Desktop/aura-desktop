@@ -46,7 +46,6 @@
           "libayatana-appindicator3-1",
           "libnss3-tools",
           "plymouth",
-          "openbox",
           "wmctrl",
           "xdotool"
         ]

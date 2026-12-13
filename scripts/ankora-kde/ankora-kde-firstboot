@@ -71,7 +71,16 @@ if [ -f "$JS_FILE" ]; then
     MED_BOOL="false"
     [ "$ANKORA_KDE_NOWPLAYING_WIDGET" = "1" ] && MED_BOOL="true"
 
-    JS_PREAMBLE="var ANKORA_ENABLE_CLOCK = ${CLK_BOOL}; var ANKORA_ENABLE_MEDIA = ${MED_BOOL}; var ANKORA_TERM_SVC = '${TERM_SVC}';"
+    WP_PATH="/usr/share/backgrounds/ankora/wallpaper-kde-dark.png"
+    for _gg_wp in /usr/share/wallpapers/MacGoldenGate*/* /usr/share/wallpapers/MacTahoe*/*; do
+        if [ -f "$_gg_wp" ]; then
+            WP_PATH="$_gg_wp"
+            break
+        fi
+    done
+    unset _gg_wp
+
+    JS_PREAMBLE="var ANKORA_ENABLE_CLOCK = ${CLK_BOOL}; var ANKORA_ENABLE_MEDIA = ${MED_BOOL}; var ANKORA_TERM_SVC = '${TERM_SVC}'; var ANKORA_WALLPAPER = '${WP_PATH}';"
     JS_CODE="${JS_PREAMBLE}
 $(cat "$JS_FILE")"
 

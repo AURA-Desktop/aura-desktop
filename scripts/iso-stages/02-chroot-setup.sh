@@ -282,7 +282,6 @@ apt-get install -y --no-install-recommends \
     fonts-inter \
     fonts-noto-core \
     fonts-noto-color-emoji \
-    zstd \
     isc-dhcp-client \
     iproute2 \
     net-tools \
@@ -303,11 +302,8 @@ apt-get install -y --no-install-recommends \
     efibootmgr \
     xdg-utils \
     file \
-    scrot \
-    xclip \
     xinput \
     xserver-xorg-input-libinput \
-    xserver-xorg-input-evdev \
     xserver-xorg-input-wacom \
     evtest \
     usbutils \
@@ -317,7 +313,6 @@ apt-get install -y --no-install-recommends \
     libnotify-bin \
     plymouth \
     plymouth-themes \
-    papirus-icon-theme \
     libnss3-tools \
     openssl \
     flatpak \
@@ -330,8 +325,6 @@ apt-get install -y --no-install-recommends \
     mesa-vulkan-drivers \
     mesa-utils \
     zram-tools \
-    lxpolkit \
-    xsettingsd \
     playerctl \
     ntfs-3g \
     7zip \
@@ -360,13 +353,9 @@ apt-get install -y --no-install-recommends \
     htop \
     flameshot \
     vlc \
-    labwc \
     xwayland \
     wl-clipboard \
-    grim \
-    swaybg \
-    wlr-randr \
-    swaylock
+    grim
 
 # Terminal por defecto: Terax v0.9.0
 echo "[AURA] Descargando e instalando Terax v0.9.0..."
@@ -556,6 +545,7 @@ if [ "${ANKORA_DE:-ayaz}" = "xfce" ] || [ "${ANKORA_DE:-ayaz}" = "all" ]; then
     fi
     echo "[OK] Xfce panel menü ve SVG/Garcon bağımlılıkları doğrulandı."
 
+    apt-get autoremove --purge -y || true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
@@ -590,6 +580,7 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
             echo 'Hidden=true' >> /etc/xdg/autostart/baloo_file.desktop
         fi
     fi
+    apt-get autoremove --purge -y || true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi

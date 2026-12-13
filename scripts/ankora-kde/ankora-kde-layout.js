@@ -9,7 +9,9 @@
 var enableClockWidget = (typeof ANKORA_ENABLE_CLOCK !== "undefined") ? !!ANKORA_ENABLE_CLOCK : true;
 var enableMediaWidget = (typeof ANKORA_ENABLE_MEDIA !== "undefined") ? !!ANKORA_ENABLE_MEDIA : true;
 var terminalDesktop = "Terax.desktop";
-var wallpaperPath = "/usr/share/backgrounds/ankora/wallpaper-kde-dark.png";
+var wallpaperPath = (typeof ANKORA_WALLPAPER !== "undefined" && ANKORA_WALLPAPER)
+    ? ANKORA_WALLPAPER
+    : "/usr/share/backgrounds/ankora/wallpaper-kde-dark.png";
 
 function safeReload(obj) {
     if (obj && typeof obj.reloadConfig === "function") {
