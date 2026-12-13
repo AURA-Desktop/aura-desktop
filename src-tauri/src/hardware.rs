@@ -29,6 +29,20 @@ pub struct HotplugDevice {
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct KernelModuleCandidate {
+    pub module: String,
+    pub reason: String,
+    pub loaded: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct SysctlTuning {
+    pub key: String,
+    pub value: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HardwareProfile {
     pub cpu_vendor: String,
     pub cpu_model: String,
@@ -42,7 +56,47 @@ pub struct HardwareProfile {
     pub has_touchscreen: bool,
     pub prune_candidates: Vec<HardwarePruneCandidate>,
     pub unconfigured_devices: Vec<HotplugDevice>,
+    pub kernel_modules_to_blacklist: Vec<KernelModuleCandidate>,
+    pub kernel_sysctl_recommendations: Vec<SysctlTuning>,
 }
+
+/// Módulos de kernel seguros para desactivar por perfil de hardware (nunca almacenamiento/red raíz).
+pub(crate) const KERNEL_BLACKLIST_ALLOWLIST: &[&str] = &[
+    "intel_powerclamp",
+    "coretemp",
+    "iTCO_wdt",
+    "k10temp",
+    "amd_pstate",
+    "sp5100_tco",
+    "nouveau",
+    "nvidia",
+    "nvidia_drm",
+    "nvidia_modeset",
+    "amdgpu",
+    "radeon",
+    "i915",
+    "xe",
+    "battery",
+    "ac",
+    "thinkpad_acpi",
+    "dell_laptop",
+    "hp_wmi",
+    "asus_nb_wmi",
+    "ideapad_laptop",
+    "bluetooth",
+    "btusb",
+    "btrtl",
+    "btbcm",
+    "btintel",
+    "wacom",
+    "usbtouchscreen",
+    "elo",
+    "vmwgfx",
+    "vboxguest",
+    "vboxvideo",
+    "qxl",
+    "virtio_gpu",
+];
 
 /// Lista blanca estricta de paquetes de hardware/firmware que pueden purgarse automáticamente.
 pub(crate) const HARDWARE_PRUNE_ALLOWLIST: &[&str] = &[
@@ -401,6 +455,154 @@ fn scan_usb_hotplug_devices() -> Vec<HotplugDevice> {
     devices
 }
 
+fn is_module_loaded(mod_name: &str) -> bool {
+    if let Ok(content) = fs::read_to_string("/proc/modules") {
+        let needle = mod_name.replace('-', "_");
+        return content.lines().any(|l| {
+            l.split_whitespace()
+                .next()
+                .map(|m| m == needle || m == mod_name)
+                .unwrap_or(false)
+        });
+    }
+    false
+}
+
+pub(crate) fn compute_kernel_blacklist(
+    cpu_vendor: &str,
+    form_factor: &str,
+    gpus: &[GpuInfo],
+    has_bluetooth: bool,
+    has_touchscreen: bool,
+) -> Vec<KernelModuleCandidate> {
+    let mut out = Vec::new();
+    let has_amd_gpu = gpus.iter().any(|g| g.vendor_name == "AMD");
+    let has_intel_gpu = gpus.iter().any(|g| g.vendor_name == "Intel");
+    let has_nvidia_gpu = gpus.iter().any(|g| g.vendor_name == "NVIDIA");
+
+    let mut add = |module: &str, reason: &str| {
+        if KERNEL_BLACKLIST_ALLOWLIST.contains(&module) {
+            out.push(KernelModuleCandidate {
+                module: module.to_string(),
+                reason: reason.to_string(),
+                loaded: is_module_loaded(module),
+            });
+        }
+    };
+
+    if cpu_vendor == "AMD" {
+        add("intel_powerclamp", "CPU AMD: módulo térmico Intel innecesario");
+        add("coretemp", "CPU AMD: sensor térmico Intel innecesario");
+        add("iTCO_wdt", "CPU AMD: watchdog Intel innecesario");
+    } else if cpu_vendor == "Intel" {
+        add("k10temp", "CPU Intel: sensor térmico AMD innecesario");
+        add("amd_pstate", "CPU Intel: controlador pstate AMD innecesario");
+        add("sp5100_tco", "CPU Intel: watchdog AMD innecesario");
+    }
+
+    if !has_nvidia_gpu {
+        add("nouveau", "Sin GPU NVIDIA");
+        add("nvidia", "Sin GPU NVIDIA");
+        add("nvidia_drm", "Sin GPU NVIDIA");
+        add("nvidia_modeset", "Sin GPU NVIDIA");
+    }
+    if !has_amd_gpu {
+        add("amdgpu", "Sin GPU AMD");
+        add("radeon", "Sin GPU AMD/Radeon");
+    }
+    if !has_intel_gpu {
+        add("i915", "Sin GPU Intel integrada");
+        add("xe", "Sin GPU Intel Arc/Xe");
+    }
+
+    if form_factor == "desktop" {
+        add("battery", "PC de escritorio sin batería");
+        add("ac", "PC de escritorio sin adaptador AC de portátil");
+        add("thinkpad_acpi", "PC de escritorio (no ThinkPad)");
+        add("dell_laptop", "PC de escritorio (no portátil Dell)");
+        add("hp_wmi", "PC de escritorio (no portátil HP)");
+        add("asus_nb_wmi", "PC de escritorio (no portátil ASUS)");
+        add("ideapad_laptop", "PC de escritorio (no portátil Lenovo)");
+    }
+
+    if form_factor != "vm" {
+        add("vmwgfx", "Hardware físico (no VMware)");
+        add("vboxguest", "Hardware físico (no VirtualBox)");
+        add("vboxvideo", "Hardware físico (no VirtualBox)");
+        add("qxl", "Hardware físico (no QEMU QXL)");
+        add("virtio_gpu", "Hardware físico (no VirtIO GPU)");
+    }
+
+    if !has_bluetooth {
+        add("bluetooth", "Sin adaptador Bluetooth");
+        add("btusb", "Sin adaptador Bluetooth USB");
+        add("btrtl", "Sin adaptador Bluetooth Realtek");
+        add("btbcm", "Sin adaptador Bluetooth Broadcom");
+        add("btintel", "Sin adaptador Bluetooth Intel");
+    }
+
+    if !has_touchscreen {
+        add("wacom", "Sin tableta/pantalla Wacom");
+        add("usbtouchscreen", "Sin pantalla táctil USB");
+        add("elo", "Sin pantalla táctil Elo");
+    }
+
+    out
+}
+
+pub(crate) fn compute_sysctl_tunings(ram_total_mb: u64, form_factor: &str) -> Vec<SysctlTuning> {
+    let mut list = Vec::new();
+    if ram_total_mb > 0 && ram_total_mb <= 4096 {
+        list.push(SysctlTuning {
+            key: "vm.swappiness".to_string(),
+            value: "100".to_string(),
+            reason: "RAM <= 4 GB: priorizar ZRAM para evitar OOM".to_string(),
+        });
+        list.push(SysctlTuning {
+            key: "vm.vfs_cache_pressure".to_string(),
+            value: "150".to_string(),
+            reason: "RAM <= 4 GB: recuperar caché de inodos/dentry rápido".to_string(),
+        });
+    } else if ram_total_mb <= 16384 {
+        list.push(SysctlTuning {
+            key: "vm.swappiness".to_string(),
+            value: "20".to_string(),
+            reason: "RAM 4–16 GB: equilibrio óptimo para programación diaria".to_string(),
+        });
+        list.push(SysctlTuning {
+            key: "vm.vfs_cache_pressure".to_string(),
+            value: "100".to_string(),
+            reason: "RAM 4–16 GB: presión estándar de caché".to_string(),
+        });
+    } else {
+        list.push(SysctlTuning {
+            key: "vm.swappiness".to_string(),
+            value: "10".to_string(),
+            reason: "RAM > 16 GB: mantener procesos en RAM física".to_string(),
+        });
+        list.push(SysctlTuning {
+            key: "vm.vfs_cache_pressure".to_string(),
+            value: "50".to_string(),
+            reason: "RAM > 16 GB: retener caché de archivos para compilaciones".to_string(),
+        });
+    }
+
+    list.push(SysctlTuning {
+        key: "fs.inotify.max_user_watches".to_string(),
+        value: "524288".to_string(),
+        reason: "Programación: suficiente para Bun, Cargo, Vite e IDEs".to_string(),
+    });
+
+    if form_factor == "laptop" {
+        list.push(SysctlTuning {
+            key: "kernel.nmi_watchdog".to_string(),
+            value: "0".to_string(),
+            reason: "Portátil: reduce interrupciones y consumo de batería".to_string(),
+        });
+    }
+    list
+}
+
 #[tauri::command]
 pub async fn get_hardware_profile() -> Result<HardwareProfile, String> {
     tauri::async_runtime::spawn_blocking(|| {
@@ -422,6 +624,14 @@ pub async fn get_hardware_profile() -> Result<HardwareProfile, String> {
             has_touchscreen,
         );
         let unconfigured_devices = scan_usb_hotplug_devices();
+        let kernel_modules_to_blacklist = compute_kernel_blacklist(
+            &cpu_vendor,
+            &form_factor,
+            &gpus,
+            has_bluetooth,
+            has_touchscreen,
+        );
+        let kernel_sysctl_recommendations = compute_sysctl_tunings(ram_total_mb, &form_factor);
 
         Ok(HardwareProfile {
             cpu_vendor,
@@ -436,6 +646,8 @@ pub async fn get_hardware_profile() -> Result<HardwareProfile, String> {
             has_touchscreen,
             prune_candidates,
             unconfigured_devices,
+            kernel_modules_to_blacklist,
+            kernel_sysctl_recommendations,
         })
     })
     .await
@@ -515,4 +727,91 @@ pub async fn apply_hardware_optimization(
     })
     .await
     .map_err(|e| format!("Error al aplicar perfil de hardware: {}", e))?
+}
+
+#[tauri::command]
+pub async fn apply_kernel_hardware_profile(modules: Vec<String>) -> Result<String, String> {
+    for m in &modules {
+        if !KERNEL_BLACKLIST_ALLOWLIST.contains(&m.trim()) {
+            return Err(format!(
+                "Política de seguridad: el módulo '{}' no está permitido en la lista blanca.",
+                m
+            ));
+        }
+    }
+
+    tauri::async_runtime::spawn_blocking(move || {
+        let ram_total_mb = read_ram_total_mb();
+        let is_vm = detect_is_vm();
+        let chassis_type = read_chassis_type();
+        let has_battery = detect_battery();
+        let form_factor = classify_form_factor(chassis_type, has_battery, is_vm);
+        let sysctls = compute_sysctl_tunings(ram_total_mb, form_factor);
+
+        let mut modprobe_cfg = String::from(
+            "# Aura Desktop — Módulos desactivados por perfil de hardware real\n",
+        );
+        for m in &modules {
+            let clean = m.trim();
+            modprobe_cfg.push_str(&format!("blacklist {}\n", clean));
+            modprobe_cfg.push_str(&format!("install {} /bin/true\n", clean));
+        }
+
+        let mut sysctl_cfg = String::from(
+            "# Aura Desktop — Ajustes de kernel adaptados a RAM y chasis\n",
+        );
+        for s in &sysctls {
+            sysctl_cfg.push_str(&format!("# {}\n{} = {}\n", s.reason, s.key, s.value));
+        }
+
+        #[cfg(target_os = "linux")]
+        {
+            root_write("/etc/modprobe.d/99-aura-hardware.conf", &modprobe_cfg)?;
+            root_write("/etc/sysctl.d/99-aura-hardware.conf", &sysctl_cfg)?;
+            let _ = root_command("sysctl", &["--system"]);
+            for m in &modules {
+                let clean = m.trim();
+                if is_module_loaded(clean) {
+                    let _ = root_command("modprobe", &["-r", clean]);
+                }
+            }
+            Ok(format!(
+                "Perfil de kernel aplicado ({} módulos bloqueados, {} parámetros sysctl).",
+                modules.len(),
+                sysctls.len()
+            ))
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = (modprobe_cfg, sysctl_cfg);
+            Ok("Simulación de perfil de kernel completada.".to_string())
+        }
+    })
+    .await
+    .map_err(|e| format!("Error al aplicar perfil de kernel: {}", e))?
+}
+
+#[tauri::command]
+pub async fn reset_kernel_hardware_profile() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        #[cfg(target_os = "linux")]
+        {
+            let _ = root_command(
+                "rm",
+                &[
+                    "-f",
+                    "/etc/modprobe.d/99-aura-hardware.conf",
+                    "/etc/sysctl.d/99-aura-hardware.conf",
+                ],
+            );
+            let _ = root_command("sysctl", &["--system"]);
+            Ok("Perfil de kernel restaurado a valores estándar.".to_string())
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            Ok("Simulación de restauración de perfil de kernel.".to_string())
+        }
+    })
+    .await
+    .map_err(|e| format!("Error al restaurar perfil de kernel: {}", e))?
 }

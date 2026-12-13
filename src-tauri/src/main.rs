@@ -211,6 +211,8 @@ fn main() {
             hardware::get_hardware_profile,
             hardware::scan_hotplug_hardware,
             hardware::apply_hardware_optimization,
+            hardware::apply_kernel_hardware_profile,
+            hardware::reset_kernel_hardware_profile,
             wm::get_standalone_app,
             wm::is_standalone_bubble,
             wm::launch_standalone_app,

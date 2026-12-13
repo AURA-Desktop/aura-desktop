@@ -431,4 +431,23 @@ fn test_hardware_engine_classification_and_allowlists() {
     assert!(is_allowed_hardware_install("cups"));
     assert!(is_allowed_hardware_install("bluez"));
     assert!(!is_allowed_hardware_install("curl"));
+
+    use crate::hardware::{compute_kernel_blacklist, compute_sysctl_tunings, GpuInfo};
+    let amd_gpus = vec![GpuInfo {
+        vendor_id: "0x1002".to_string(),
+        vendor_name: "AMD".to_string(),
+        device_id: "0x73ff".to_string(),
+        driver: "amdgpu".to_string(),
+    }];
+    let bl = compute_kernel_blacklist("AMD", "desktop", &amd_gpus, false, false);
+    assert!(bl.iter().any(|m| m.module == "intel_powerclamp"));
+    assert!(bl.iter().any(|m| m.module == "nouveau"));
+    assert!(bl.iter().any(|m| m.module == "i915"));
+    assert!(bl.iter().any(|m| m.module == "battery"));
+    assert!(bl.iter().any(|m| m.module == "bluetooth"));
+    assert!(!bl.iter().any(|m| m.module == "amdgpu"));
+
+    let sysctl_32g = compute_sysctl_tunings(32768, "desktop");
+    assert!(sysctl_32g.iter().any(|s| s.key == "vm.swappiness" && s.value == "10"));
+    assert!(sysctl_32g.iter().any(|s| s.key == "fs.inotify.max_user_watches" && s.value == "524288"));
 }
