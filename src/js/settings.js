@@ -2154,8 +2154,137 @@
           }
         });
       }
+
+      if (typeof HardwareManager !== 'undefined' && HardwareManager.init) {
+        HardwareManager.init();
+      }
     }
   };
 
-  Object.assign(window, { WelcomeManager, InstallerWizard, ThemeManager, Studio, SettingsManager });
+  const HardwareManager = {
+    _profile: null,
+    init() {
+      const btnRefresh = document.getElementById('btn-hw-refresh');
+      const btnPrune = document.getElementById('btn-hw-prune');
+      const btnKernelApply = document.getElementById('btn-hw-kernel-apply');
+      const btnKernelReset = document.getElementById('btn-hw-kernel-reset');
+      const btnScanUsb = document.getElementById('btn-hw-scan-usb');
+      const navBtn = document.querySelector('[data-pane="pane-set-hardware"]');
+      if (navBtn) navBtn.addEventListener('click', () => this.refresh());
+      if (btnRefresh) btnRefresh.addEventListener('click', () => this.refresh());
+      if (btnScanUsb) btnScanUsb.addEventListener('click', () => this.scanUsb());
+      if (btnPrune) btnPrune.addEventListener('click', () => this.pruneUnused());
+      if (btnKernelApply) btnKernelApply.addEventListener('click', () => this.applyKernel());
+      if (btnKernelReset) btnKernelReset.addEventListener('click', () => this.resetKernel());
+    },
+    async refresh() {
+      const summary = document.getElementById('hw-summary-text');
+      try {
+        const p = await TauriBridge.invoke('get_hardware_profile');
+        this._profile = p;
+        if (summary) {
+          const gpus = (p.gpus || []).map(g => `${g.vendor_name} (${g.driver})`).join(', ') || 'Genérica';
+          summary.textContent = `CPU: ${p.cpu_vendor} (${p.cpu_model}) · RAM: ${p.ram_total_mb} MB · Chasis: ${p.form_factor} · GPU: ${gpus} · Wi-Fi: ${p.has_wifi ? 'Sí' : 'No'} · BT: ${p.has_bluetooth ? 'Sí' : 'No'} · Táctil: ${p.has_touchscreen ? 'Sí' : 'No'}`;
+        }
+        this.renderPrune(p.prune_candidates || []);
+        this.renderKernel(p.kernel_modules_to_blacklist || [], p.kernel_sysctl_recommendations || []);
+        this.renderHotplug(p.unconfigured_devices || []);
+      } catch (e) {
+        if (summary) summary.textContent = `Error al perfilar hardware: ${e}`;
+      }
+    },
+    renderPrune(items) {
+      const el = document.getElementById('hw-prune-list');
+      if (!el) return;
+      if (!items.length) {
+        el.textContent = 'No se detectaron drivers o firmwares incompatibles instalados.';
+        return;
+      }
+      el.innerHTML = items.map(i => `<div>• <strong>${escapeHtml(i.package)}</strong> — ${escapeHtml(i.reason)}</div>`).join('');
+    },
+    renderKernel(mods, sysctls) {
+      const el = document.getElementById('hw-kernel-list');
+      if (!el) return;
+      const mHtml = mods.length
+        ? mods.map(m => `<div>• <code>${escapeHtml(m.module)}</code> (${m.loaded ? 'cargado' : 'inactivo'}) — ${escapeHtml(m.reason)}</div>`).join('')
+        : '<div>No hay módulos de kernel innecesarios para bloquear.</div>';
+      const sHtml = sysctls.map(s => `<div>• <code>${escapeHtml(s.key)} = ${escapeHtml(s.value)}</code> — ${escapeHtml(s.reason)}</div>`).join('');
+      el.innerHTML = mHtml + (sHtml ? `<hr style="margin:6px 0;opacity:0.2;">${sHtml}` : '');
+    },
+    renderHotplug(devs) {
+      const el = document.getElementById('hw-hotplug-list');
+      if (!el) return;
+      if (!devs.length) {
+        el.textContent = 'Todos los dispositivos USB conectados tienen controlador activo.';
+        return;
+      }
+      el.innerHTML = '';
+      devs.forEach(d => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin:4px 0;';
+        const info = document.createElement('span');
+        info.textContent = `${d.name} [${d.vendor_id}:${d.product_id}] · driver: ${d.driver || 'ninguno'}`;
+        row.appendChild(info);
+        if (d.suggested_package) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-secondary';
+          btn.textContent = `Instalar ${d.suggested_package}`;
+          btn.addEventListener('click', () => this.installOnPlugin(d.suggested_package));
+          row.appendChild(btn);
+        }
+        el.appendChild(row);
+      });
+    },
+    async scanUsb() {
+      try {
+        const devs = await TauriBridge.invoke('scan_hotplug_hardware');
+        this.renderHotplug(devs || []);
+        ReportManager?.showToast?.('Escaneo USB On-Plugin completado.');
+      } catch (e) {
+        ReportManager?.showToast?.(`Error en escaneo USB: ${e}`, 'error');
+      }
+    },
+    async pruneUnused() {
+      const pkgs = (this._profile?.prune_candidates || []).map(c => c.package);
+      if (!pkgs.length) return ReportManager?.showToast?.('Nada que purgar.');
+      try {
+        const res = await TauriBridge.invoke('apply_hardware_optimization', { prunePackages: pkgs, installPackages: [] });
+        ReportManager?.showToast?.(res);
+        this.refresh();
+      } catch (e) {
+        ReportManager?.showToast?.(`Error al purgar: ${e}`, 'error');
+      }
+    },
+    async installOnPlugin(pkg) {
+      try {
+        const res = await TauriBridge.invoke('apply_hardware_optimization', { prunePackages: [], installPackages: [pkg] });
+        ReportManager?.showToast?.(res);
+        this.refresh();
+      } catch (e) {
+        ReportManager?.showToast?.(`Error al instalar ${pkg}: ${e}`, 'error');
+      }
+    },
+    async applyKernel() {
+      const mods = (this._profile?.kernel_modules_to_blacklist || []).map(m => m.module);
+      try {
+        const res = await TauriBridge.invoke('apply_kernel_hardware_profile', { modules: mods });
+        ReportManager?.showToast?.(res);
+        this.refresh();
+      } catch (e) {
+        ReportManager?.showToast?.(`Error al aplicar perfil de kernel: ${e}`, 'error');
+      }
+    },
+    async resetKernel() {
+      try {
+        const res = await TauriBridge.invoke('reset_kernel_hardware_profile');
+        ReportManager?.showToast?.(res);
+        this.refresh();
+      } catch (e) {
+        ReportManager?.showToast?.(`Error al restaurar kernel: ${e}`, 'error');
+      }
+    }
+  };
+
+  Object.assign(window, { WelcomeManager, InstallerWizard, ThemeManager, Studio, SettingsManager, HardwareManager });
 })();

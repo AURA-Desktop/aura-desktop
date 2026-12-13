@@ -429,6 +429,29 @@
         case 'launch_calamares_installer':
           return false;
 
+        case 'get_hardware_profile':
+          return {
+            cpu_vendor: 'AMD',
+            cpu_model: 'Simulación Dev',
+            ram_total_mb: 16384,
+            form_factor: 'desktop',
+            chassis_type: 3,
+            gpus: [],
+            has_wifi: false,
+            has_bluetooth: false,
+            has_battery: false,
+            has_touchscreen: false,
+            prune_candidates: [],
+            unconfigured_devices: [],
+            kernel_modules_to_blacklist: [],
+            kernel_sysctl_recommendations: []
+          };
+        case 'scan_hotplug_hardware':
+          return [];
+        case 'apply_hardware_optimization':
+        case 'apply_kernel_hardware_profile':
+        case 'reset_kernel_hardware_profile':
+          return 'Simulación aplicada en modo desarrollo.';
         case 'get_system_telemetry':
           return {
             os_name: 'Aura Desktop 5.0',

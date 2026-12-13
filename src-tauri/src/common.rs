@@ -107,29 +107,6 @@ pub(crate) const ALLOWED_CAT_FILES: &[&str] = &[
     "/etc/group",
 ];
 
-/// AI Asistanının kullanıcı onayıyla çalıştırabileceği kısıtlı güvenli eylemler
-pub(crate) const ALLOWED_AGENT_ACTIONS: &[&str] = &[
-    "apt-get clean && rm -rf /tmp/*",
-    "apt-get clean",
-    "rm -rf /tmp/*",
-    "df -h / && free -m",
-    "df -h /",
-    "df -h",
-    "free -m",
-    "free -h",
-    "swapon --show",
-    "ip -br addr",
-    "uptime",
-    "uname -a",
-    "lscpu",
-    "lsblk",
-    "ps aux",
-    "top -b -n 1",
-    "/usr/local/bin/aura-doctor",
-    "/usr/local/bin/ankora-doctor",
-    "sync",
-];
-
 /// Extensiones de documentos y código legibles desde Aura Desktop
 pub(crate) const ALLOWED_DOC_EXTENSIONS: &[&str] = &[
     "pdf", "md", "txt", "conf", "log", "json", "yaml", "yml", "toml", "ini", "js", "ts", "tsx",
@@ -449,22 +426,6 @@ pub(crate) fn current_keyboard_layout() -> String {
         }
     }
     "latam".to_string()
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct AiResponse {
-    pub reply: String,
-    pub has_action: bool,
-    pub action_command: Option<String>,
-    pub action_desc: Option<String>,
-    #[serde(default)]
-    pub action_token: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct AiHistoryTurn {
-    pub role: String,
-    pub text: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
