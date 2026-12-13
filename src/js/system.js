@@ -13,48 +13,48 @@
     defs: [
       {
         id: 'clock',
-        title: 'Saat ve Tarih',
-        hint: 'Büyük saat, altında günün tarihi'
+        title: 'Hora y fecha',
+        hint: 'Reloj grande con la fecha del día debajo'
       },
       {
         id: 'weather',
-        title: 'Hava Durumu',
-        hint: 'Seçili şehir için anlık durum ve üç günlük tahmin'
+        title: 'Clima',
+        hint: 'Estado actual y pronóstico de tres días para la ciudad seleccionada'
       },
       {
         id: 'system',
-        title: 'Bellek ve Çalışma Süresi',
-        hint: 'RAM çubuğu, çekirdek sayısı, açık kalma süresi'
+        title: 'Memoria y tiempo de actividad',
+        hint: 'Barra de RAM, cantidad de núcleos, tiempo encendido'
       },
       {
         id: 'distro',
-        title: 'Sistem Künyesi',
-        hint: 'Dağıtım adı, çekirdek ve init sistemi'
+        title: 'Información del sistema',
+        hint: 'Nombre de la distribución, kernel y sistema init'
       },
       {
         id: 'disk',
-        title: 'Depolama Doluluğu',
-        hint: 'Kök disk ve zram kullanım çubuğu'
+        title: 'Uso de almacenamiento',
+        hint: 'Barra de uso del disco raíz y zram'
       },
       {
         id: 'network',
-        title: 'Ağ Durumu',
-        hint: 'Bağlantı, arayüz ve IP adresi'
+        title: 'Estado de la red',
+        hint: 'Conexión, interfaz y dirección IP'
       },
       {
         id: 'todo',
-        title: 'Yapılacaklar',
-        hint: 'Kalem ekle/düzenle; yerelde kalıcı'
+        title: 'Por hacer',
+        hint: 'Agregar/editar tareas; guardado localmente'
       },
       {
         id: 'mini-cal',
-        title: 'Mini Takvim',
-        hint: 'Bu ayın günleri, bugün vurgulu'
+        title: 'Mini calendario',
+        hint: 'Días de este mes, hoy resaltado'
       },
       {
         id: 'dayplan',
-        title: 'Günün Planı',
-        hint: 'Bugünün açık görevleri ve saatleri'
+        title: 'Plan del día',
+        hint: 'Tareas pendientes de hoy y sus horarios'
       }
     ],
 
@@ -214,7 +214,7 @@
       }
 
       if (id === 'system') {
-        wrap.appendChild(this.make('div', 'dw-head', null, 'Bellek'));
+        wrap.appendChild(this.make('div', 'dw-head', null, 'Memoria'));
 
         const meter = document.createElement('div');
         meter.className = 'dw-meter';
@@ -262,10 +262,10 @@
       }
 
       // distro
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Sistem'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Sistema'));
       const meta = document.createElement('div');
       meta.className = 'dw-meta';
-      [['Dağıtım', 'dw-distro-os'], ['Çekirdek', 'dw-distro-kernel'], ['Init', 'dw-distro-init']]
+      [['Distribución', 'dw-distro-os'], ['Kernel', 'dw-distro-kernel'], ['Init', 'dw-distro-init']]
         .forEach(pair => {
           const line = document.createElement('div');
           line.className = 'dw-meta-line';
@@ -293,7 +293,7 @@
       tempUnit.textContent = '°';
       temp.append(tempVal, tempUnit);
       main.appendChild(temp);
-      main.appendChild(this.make('div', 'dw-weather-place', 'dw-weather-place', 'Ankara'));
+      main.appendChild(this.make('div', 'dw-weather-place', 'dw-weather-place', 'Santiago'));
 
       const icon = this.make('div', 'dw-weather-icon');
       icon.id = 'dw-weather-icon';
@@ -302,12 +302,12 @@
       top.appendChild(main);
       top.appendChild(icon);
       box.appendChild(top);
-      box.appendChild(this.make('div', 'dw-weather-desc', 'dw-weather-desc', 'Yükleniyor…'));
+      box.appendChild(this.make('div', 'dw-weather-desc', 'dw-weather-desc', 'Cargando…'));
 
       const meta = this.make('div', 'dw-weather-meta');
-      meta.appendChild(this.make('span', null, 'dw-weather-high', 'En yüksek -'));
-      meta.appendChild(this.make('span', null, 'dw-weather-low', 'En düşük -'));
-      meta.appendChild(this.make('span', null, 'dw-weather-wind', 'Rüzgâr -'));
+      meta.appendChild(this.make('span', null, 'dw-weather-high', 'Máx. -'));
+      meta.appendChild(this.make('span', null, 'dw-weather-low', 'Mín. -'));
+      meta.appendChild(this.make('span', null, 'dw-weather-wind', 'Viento -'));
       box.appendChild(meta);
       box.appendChild(this.make('div', 'dw-weather-days', 'dw-weather-days'));
 
@@ -315,11 +315,11 @@
       const cityBtn = document.createElement('button');
       cityBtn.type = 'button';
       cityBtn.className = 'dw-weather-city-btn';
-      cityBtn.textContent = 'Şehir değiştir';
+      cityBtn.textContent = 'Cambiar ciudad';
       const refreshBtn = document.createElement('button');
       refreshBtn.type = 'button';
       refreshBtn.className = 'dw-weather-refresh-btn';
-      refreshBtn.title = 'Hava durumunu hemen yenile';
+      refreshBtn.title = 'Actualizar el clima ahora';
       refreshBtn.textContent = '↻';
       refreshBtn.addEventListener('click', () => {
         refreshBtn.classList.add('rotating');
@@ -338,12 +338,12 @@
       const input = document.createElement('input');
       input.type = 'search';
       input.id = 'dw-weather-city-input';
-      input.placeholder = 'Şehir adı';
+      input.placeholder = 'Nombre de la ciudad';
       input.autocomplete = 'off';
-      input.setAttribute('aria-label', 'Hava durumu için şehir ara');
+      input.setAttribute('aria-label', 'Buscar ciudad para el clima');
       const go = document.createElement('button');
       go.type = 'button';
-      go.textContent = 'Ara';
+      go.textContent = 'Buscar';
       row.appendChild(input);
       row.appendChild(go);
       search.appendChild(row);
@@ -406,18 +406,18 @@
 
     weatherLabel(code) {
       const c = Number(code);
-      if (c === 0) return 'Açık';
-      if (c === 1) return 'Az bulutlu';
-      if (c === 2) return 'Parçalı bulutlu';
-      if (c === 3) return 'Kapalı';
-      if (c === 45 || c === 48) return 'Sisli';
-      if (c >= 51 && c <= 57) return 'Çisenti';
-      if (c >= 61 && c <= 67) return 'Yağmurlu';
-      if (c >= 71 && c <= 77) return 'Karlı';
-      if (c >= 80 && c <= 82) return 'Sağanak yağış';
-      if (c === 85 || c === 86) return 'Kar sağanağı';
-      if (c >= 95) return 'Fırtına';
-      return 'Bulutlu';
+      if (c === 0) return 'Despejado';
+      if (c === 1) return 'Poco nuboso';
+      if (c === 2) return 'Parcialmente nublado';
+      if (c === 3) return 'Nublado';
+      if (c === 45 || c === 48) return 'Niebla';
+      if (c >= 51 && c <= 57) return 'Llovizna';
+      if (c >= 61 && c <= 67) return 'Lluvioso';
+      if (c >= 71 && c <= 77) return 'Nevado';
+      if (c >= 80 && c <= 82) return 'Chubascos';
+      if (c === 85 || c === 86) return 'Chubascos de nieve';
+      if (c >= 95) return 'Tormenta';
+      return 'Nublado';
     },
 
     weatherIconNode(code, isDay) {
@@ -431,7 +431,7 @@
         const raw = JSON.parse(SafeStorage.getItem(this.WEATHER_CITY_KEY) || 'null');
         if (raw && raw.name && Number.isFinite(raw.lat) && Number.isFinite(raw.lon)) return raw;
       } catch (e) {}
-      return { name: 'Ankara', lat: 39.9334, lon: 32.8597, country: 'Türkiye' };
+      return { name: 'Santiago', lat: -33.4489, lon: -70.6693, country: 'Chile' };
     },
 
     weatherCache() {
@@ -469,7 +469,7 @@
 
       const token = (this._weatherToken || 0) + 1;
       this._weatherToken = token;
-      this.setWeatherStatus('Güncelleniyor…');
+      this.setWeatherStatus('Actualizando…');
       const url = 'https://api.open-meteo.com/v1/forecast'
         + '?latitude=' + encodeURIComponent(city.lat)
         + '&longitude=' + encodeURIComponent(city.lon)
@@ -480,7 +480,7 @@
       try {
         const data = await this.fetchJson(url, 9000);
         if (token !== this._weatherToken) return;
-        if (!data || !data.current || !data.daily) throw new Error('Eksik veri');
+        if (!data || !data.current || !data.daily) throw new Error('Datos incompletos');
         this._weatherAt = Date.now();
         SafeStorage.setItem(this.WEATHER_CACHE_KEY, JSON.stringify({ at: this._weatherAt, city, data }));
         this.paintWeather(data, city, this._weatherAt);
@@ -492,10 +492,10 @@
         if (sameCity) {
           this._weatherAt = cache.at;
           this.paintWeather(cache.data, cache.city, cache.at);
-          const t = new Date(cache.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-          this.setWeatherStatus(`Güncellenemedi; ${t} verisi gösteriliyor.`);
+          const t = new Date(cache.at).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+          this.setWeatherStatus(`No se pudo actualizar; mostrando datos de las ${t}.`);
         } else {
-          this.setWeatherStatus('Hava durumu alınamadı. Bağlantıyı denetleyin.', true);
+          this.setWeatherStatus('No se pudo obtener el clima. Revisa la conexión.', true);
         }
       }
     },
@@ -524,19 +524,19 @@
       if (desc) {
         const feels = Number(cur.apparent_temperature);
         desc.textContent = this.weatherLabel(code)
-          + (Number.isFinite(feels) ? ` · Hissedilen ${Math.round(feels)}°` : '');
+          + (Number.isFinite(feels) ? ` · Sensación ${Math.round(feels)}°` : '');
       }
 
       const max = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max[0] : null;
       const min = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min[0] : null;
       const high = document.getElementById('dw-weather-high');
-      if (high) high.textContent = 'En yüksek ' + (Number.isFinite(Number(max)) ? Math.round(Number(max)) + '°' : '-');
+      if (high) high.textContent = 'Máx. ' + (Number.isFinite(Number(max)) ? Math.round(Number(max)) + '°' : '-');
       const low = document.getElementById('dw-weather-low');
-      if (low) low.textContent = 'En düşük ' + (Number.isFinite(Number(min)) ? Math.round(Number(min)) + '°' : '-');
+      if (low) low.textContent = 'Mín. ' + (Number.isFinite(Number(min)) ? Math.round(Number(min)) + '°' : '-');
       const wind = document.getElementById('dw-weather-wind');
       if (wind) {
         const w = Number(cur.wind_speed_10m);
-        wind.textContent = 'Rüzgâr ' + (Number.isFinite(w) ? Math.round(w) + ' km/sa' : '-');
+        wind.textContent = 'Viento ' + (Number.isFinite(w) ? Math.round(w) + ' km/h' : '-');
       }
 
       const daysEl = document.getElementById('dw-weather-days');
@@ -546,11 +546,11 @@
           const day = document.createElement('div');
           day.className = 'dw-weather-day';
           let label = '';
-          if (idx === 0) label = 'Bugün';
-          else if (idx === 1) label = 'Yarın';
+          if (idx === 0) label = 'Hoy';
+          else if (idx === 1) label = 'Mañana';
           else {
             const d = new Date(iso + 'T12:00:00');
-            label = isNaN(d.getTime()) ? '' : d.toLocaleDateString('tr-TR', { weekday: 'short' });
+            label = isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-CL', { weekday: 'short' });
           }
           day.appendChild(this.make('span', null, null, label));
           const dCode = Array.isArray(daily.weather_code) ? daily.weather_code[idx] : code;
@@ -574,7 +574,7 @@
 
       if (at) {
         const iconBtn = document.querySelector('.dw-weather-city-btn');
-        if (iconBtn) iconBtn.title = 'Son güncelleme: ' + new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        if (iconBtn) iconBtn.title = 'Última actualización: ' + new Date(at).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
       }
       try {
         window.dispatchEvent(new CustomEvent('ayaz:weather-updated', { detail: { data, city } }));
@@ -594,18 +594,18 @@
       if (!input || !resultsEl) return;
       const q = (input.value || '').trim();
       if (q.length < 2) {
-        this.setWeatherStatus('En az iki harf yazın.', true);
+        this.setWeatherStatus('Escribe al menos dos letras.', true);
         return;
       }
-      this.setWeatherStatus('Aranıyor…');
+      this.setWeatherStatus('Buscando…');
       resultsEl.textContent = '';
       try {
         const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q)
-          + '&count=6&language=tr&format=json';
+          + '&count=6&language=es&format=json';
         const data = await this.fetchJson(url, 8000);
         const list = (data && Array.isArray(data.results)) ? data.results : [];
         if (!list.length) {
-          this.setWeatherStatus('Şehir bulunamadı.', true);
+          this.setWeatherStatus('Ciudad no encontrada.', true);
           return;
         }
         this.setWeatherStatus('');
@@ -637,13 +637,13 @@
         });
         if (resultsEl.firstElementChild) resultsEl.firstElementChild.focus();
       } catch (e) {
-        this.setWeatherStatus('Şehir araması başarısız oldu.', true);
+        this.setWeatherStatus('Falló la búsqueda de ciudad.', true);
       }
     },
 
     // --- Genişletilmiş widget gövde ve yenileme akışları ---
     buildDisk(wrap) {
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Depolama'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Almacenamiento'));
       const meter = document.createElement('div');
       meter.className = 'dw-meter';
       const fill = this.make('span', 'dw-meter-fill lvl-ok', 'dw-disk-fill', '');
@@ -655,10 +655,10 @@
     },
 
     buildNetwork(wrap) {
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Ağ'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Red'));
       const meta = document.createElement('div');
       meta.className = 'dw-meta';
-      [['Durum', 'dw-net-state'], ['Arayüz', 'dw-net-iface'], ['IP', 'dw-net-ip']]
+      [['Estado', 'dw-net-state'], ['Interfaz', 'dw-net-iface'], ['IP', 'dw-net-ip']]
         .forEach(pair => {
           const line = document.createElement('div');
           line.className = 'dw-meta-line';
@@ -670,20 +670,20 @@
     },
 
     buildTodo(wrap) {
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Yapılacaklar'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Por hacer'));
       const form = document.createElement('div');
       form.className = 'dw-todo-form';
       const input = document.createElement('input');
       input.type = 'text';
       input.id = 'dw-todo-input';
-      input.placeholder = 'Yeni kalem…';
+      input.placeholder = 'Nueva tarea…';
       input.className = 'dw-todo-input';
-      input.setAttribute('aria-label', 'Yeni yapılacak kalemi');
+      input.setAttribute('aria-label', 'Nueva tarea pendiente');
       const add = document.createElement('button');
       add.type = 'button';
       add.id = 'dw-todo-add';
       add.textContent = '+';
-      add.setAttribute('aria-label', 'Kalem ekle');
+      add.setAttribute('aria-label', 'Agregar tarea');
       add.className = 'dw-todo-add';
       add.addEventListener('click', () => this.todoAdd(input));
       input.addEventListener('keydown', (e) => {
@@ -726,7 +726,7 @@
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.checked = !!it.done;
-        box.setAttribute('aria-label', 'Kalem tamamlandı');
+        box.setAttribute('aria-label', 'Tarea completada');
         box.addEventListener('change', () => {
           const arr = this.todoLoad();
           if (arr[idx]) { arr[idx].done = box.checked; this.todoSave(arr); this.todoRender(); }
@@ -736,7 +736,7 @@
         const del = document.createElement('button');
         del.type = 'button';
         del.textContent = '×';
-        del.setAttribute('aria-label', 'Kalemi sil');
+        del.setAttribute('aria-label', 'Eliminar tarea');
         del.className = 'dw-todo-del';
         del.addEventListener('click', () => {
           const arr = this.todoLoad();
@@ -752,10 +752,10 @@
     },
 
     buildDayPlan(wrap) {
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Günün Planı'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Plan del día'));
       const now = new Date();
       wrap.appendChild(this.make('div', 'dw-sub', 'dw-day-date',
-        now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })));
+        now.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })));
       const list = this.make('ul', 'dw-day-list', 'dw-day-list');
       wrap.appendChild(list);
       this.paintDayPlan(list);
@@ -787,12 +787,12 @@
         if (a.clock && b.clock) return a.clock.localeCompare(b.clock);
         if (a.clock) return -1;
         if (b.clock) return 1;
-        return a.text.localeCompare(b.text, 'tr');
+        return a.text.localeCompare(b.text, 'es-CL');
       });
 
       list.textContent = '';
       if (!open.length) {
-        const empty = this.make('li', 'dw-day-empty', null, 'Bugün açık görev yok.');
+        const empty = this.make('li', 'dw-day-empty', null, 'No hay tareas pendientes para hoy.');
         list.appendChild(empty);
         return;
       }
@@ -811,7 +811,7 @@
     },
 
     buildMiniCal(wrap) {
-      wrap.appendChild(this.make('div', 'dw-head', null, 'Takvim'));
+      wrap.appendChild(this.make('div', 'dw-head', null, 'Calendario'));
       wrap.appendChild(this.make('div', 'dw-cal-head', 'dw-cal-title', ''));
       const grid = document.createElement('div');
       grid.className = 'dw-cal-grid';
@@ -826,10 +826,10 @@
       const grid = document.getElementById('dw-cal-grid');
       if (!grid) return;
       if (title) {
-        title.textContent = now.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+        title.textContent = now.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
       }
       grid.textContent = '';
-      const days = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
+      const days = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
       days.forEach(d => {
         const cell = this.make('span', 'dw-cal-dow', null, d);
         grid.appendChild(cell);
@@ -856,7 +856,7 @@
         const info = document.getElementById('dw-disk-info');
         if (info) {
           const toGB = b => (b / 1073741824).toFixed(1);
-          info.textContent = `${toGB(st.disk_used)} / ${toGB(st.disk_total)} GB — %${pct}`;
+          info.textContent = `${toGB(st.disk_used)} / ${toGB(st.disk_total)} GB — ${pct}%`;
         }
         const zramEl = document.getElementById('dw-disk-zram');
         if (zramEl && st.zram_total) {
@@ -871,7 +871,7 @@
       if (!stateEl) return;
       TauriBridge.invoke('get_network_info').then(inf => {
         const ok = !!(inf && inf.connected);
-        stateEl.textContent = ok ? 'Bağlı' : 'Bağlı değil';
+        stateEl.textContent = ok ? 'Conectado' : 'Desconectado';
         const iface = document.getElementById('dw-net-iface');
         if (iface) iface.textContent = inf && inf.interface ? inf.interface : '—';
         const ip = document.getElementById('dw-net-ip');
@@ -942,7 +942,7 @@
       const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
       if (timeEl && timeEl.textContent !== timeStr) timeEl.textContent = timeStr;
       if (dateEl) {
-        const dateStr = now.toLocaleDateString('tr-TR', {
+        const dateStr = now.toLocaleDateString('es-CL', {
           weekday: 'long',
           day: 'numeric',
           month: 'long'
@@ -973,10 +973,10 @@
       }
 
       const cores = document.getElementById('dw-sys-cores');
-      if (cores) cores.textContent = tele.cpu_cores ? tele.cpu_cores + ' çekirdek' : '—';
+      if (cores) cores.textContent = tele.cpu_cores ? tele.cpu_cores + ' núcleos' : '—';
 
       const up = document.getElementById('dw-sys-uptime');
-      if (up) up.textContent = 'Açık: ' + this.formatUptime(tele.uptime_seconds);
+      if (up) up.textContent = 'Activo: ' + this.formatUptime(tele.uptime_seconds);
 
       const os = document.getElementById('dw-distro-os');
       if (os) os.textContent = tele.os_name || '—';
@@ -992,9 +992,9 @@
       const d = Math.floor(total / 86400);
       const h = Math.floor((total % 86400) / 3600);
       const m = Math.floor((total % 3600) / 60);
-      if (d > 0) return d + ' gün ' + h + ' sa';
-      if (h > 0) return h + ' sa ' + m + ' dk';
-      return m + ' dk';
+      if (d > 0) return d + ' d ' + h + ' h';
+      if (h > 0) return h + ' h ' + m + ' min';
+      return m + ' min';
     }
   };
 
@@ -1051,12 +1051,12 @@
           const wasConnected = this._netState.indexOf('true|') === 0;
           this._netState = key;
           if (connected && !wasConnected) {
-            const kind = /^(eth|enp|ens|eno|em\d)/.test(iface) ? 'Ethernet' : 'Ağ';
-            ReportManager.showToast(`${kind} bağlantısı kuruldu: ${iface} — ${ip}`);
-            Terminal.log(`[AĞ] ${iface} arayüzüne ${ip} adresi atandı.`, 'success');
+            const kind = /^(eth|enp|ens|eno|em\d)/.test(iface) ? 'Ethernet' : 'Red';
+            ReportManager.showToast(`Conexión ${kind} establecida: ${iface} — ${ip}`);
+            Terminal.log(`[RED] Dirección ${ip} asignada a la interfaz ${iface}.`, 'success');
           } else if (!connected && wasConnected) {
-            ReportManager.showToast('Ağ bağlantısı kesildi.', 'error');
-            Terminal.log('[AĞ] Bağlantı kesildi.', 'error');
+            ReportManager.showToast('Conexión de red perdida.', 'error');
+            Terminal.log('[RED] Conexión perdida.', 'error');
           }
         }
 
@@ -1070,11 +1070,11 @@
           tray.classList.toggle('net-off', !connected);
           tray.classList.toggle('net-wired', isWired);
           tray.title = connected
-            ? (isWired ? `Kablolu Ağ (Ethernet): ${iface} — ${ip}` : `Kablosuz Ağ (Wi-Fi): ${iface} — ${ip}`)
-            : 'Ağa bağlı değil';
+            ? (isWired ? `Red cableada (Ethernet): ${iface} — ${ip}` : `Red inalámbrica (Wi-Fi): ${iface} — ${ip}`)
+            : 'Sin conexión a la red';
         }
         const lockPill = document.getElementById('lock-wifi-status');
-        if (lockPill) lockPill.textContent = connected ? 'Ağa bağlı' : 'Çevrimdışı';
+        if (lockPill) lockPill.textContent = connected ? 'Conectado' : 'Sin conexión';
       };
 
       poll();
@@ -1098,39 +1098,39 @@
         if (qsWifi) {
           qsWifi.classList.remove('active');
           qsWifi.disabled = true;
-          qsWifi.title = 'Ağ yöneticisi bulunamadı (nmcli/rfkill kurulu değil)';
+          qsWifi.title = 'No se encontró gestor de red (nmcli/rfkill no instalado)';
         }
-        if (subOf(qsWifi)) subOf(qsWifi).textContent = 'Yönetici yok';
+        if (subOf(qsWifi)) subOf(qsWifi).textContent = 'Sin gestor';
         if (qsBt) {
           qsBt.classList.remove('active');
           qsBt.disabled = true;
-          qsBt.title = 'Ağ/bluetooth yöneticisi bulunamadı (nmcli/rfkill kurulu değil)';
+          qsBt.title = 'No se encontró gestor de red/bluetooth (nmcli/rfkill no instalado)';
         }
-        if (subOf(qsBt)) subOf(qsBt).textContent = 'Yönetici yok';
+        if (subOf(qsBt)) subOf(qsBt).textContent = 'Sin gestor';
         const trayWifi = document.getElementById('tray-wifi-btn');
-        if (trayWifi) trayWifi.title = 'Kablosuz Ağ (Wi-Fi): yönetici bulunamadı';
+        if (trayWifi) trayWifi.title = 'Red inalámbrica (Wi-Fi): gestor no encontrado';
         return;
       }
 
       if (qsWifi) {
         qsWifi.disabled = false;
         qsWifi.classList.toggle('active', !!st.wifi_enabled);
-        qsWifi.title = st.wifi_enabled ? 'Wi-Fi Ağını Kapat' : 'Wi-Fi Ağını Aç';
+        qsWifi.title = st.wifi_enabled ? 'Apagar red Wi-Fi' : 'Encender red Wi-Fi';
       }
       if (subOf(qsWifi)) {
-        subOf(qsWifi).textContent = !st.wifi_enabled ? 'Kapalı' : (st.wifi_ssid || 'Açık');
+        subOf(qsWifi).textContent = !st.wifi_enabled ? 'Apagado' : (st.wifi_ssid || 'Encendido');
       }
       if (qsBt) {
         qsBt.disabled = false;
         qsBt.classList.toggle('active', !!st.bluetooth_enabled);
-        qsBt.title = st.bluetooth_enabled ? "Bluetooth'u Kapat" : "Bluetooth'u Aç";
+        qsBt.title = st.bluetooth_enabled ? 'Apagar Bluetooth' : 'Encender Bluetooth';
       }
-      if (subOf(qsBt)) subOf(qsBt).textContent = st.bluetooth_enabled ? 'Açık' : 'Kapalı';
+      if (subOf(qsBt)) subOf(qsBt).textContent = st.bluetooth_enabled ? 'Encendido' : 'Apagado';
 
       const trayWifi = document.getElementById('tray-wifi-btn');
       if (trayWifi) {
-        trayWifi.title = !st.wifi_enabled ? 'Kablosuz Ağ (Wi-Fi): Kapalı'
-          : (st.wifi_ssid ? `Kablosuz Ağ (Wi-Fi): ${st.wifi_ssid}` : 'Kablosuz Ağ (Wi-Fi): Açık');
+        trayWifi.title = !st.wifi_enabled ? 'Red inalámbrica (Wi-Fi): Apagada'
+          : (st.wifi_ssid ? `Red inalámbrica (Wi-Fi): ${st.wifi_ssid}` : 'Red inalámbrica (Wi-Fi): Encendida');
       }
     },
 
@@ -1146,12 +1146,12 @@
         if (kind === 'wifi') {
           if (!after.wifi_enabled) this.renderWifiList([]);
           else this.scan(false);
-          Terminal.log(`[AĞ] Wi-Fi ${after.wifi_enabled ? 'etkin' : 'devre dışı'}.`, 'cmd');
+          Terminal.log(`[RED] Wi-Fi ${after.wifi_enabled ? 'activado' : 'desactivado'}.`, 'cmd');
         } else {
-          Terminal.log(`[BLUETOOTH] Adaptör ${after.bluetooth_enabled ? 'açık' : 'kapalı'}.`, 'cmd');
+          Terminal.log(`[BLUETOOTH] Adaptador ${after.bluetooth_enabled ? 'encendido' : 'apagado'}.`, 'cmd');
         }
       } catch (err) {
-        ReportManager.showToast(`${kind === 'wifi' ? 'Wi-Fi' : 'Bluetooth'} değiştirilemedi: ${err.message || err}`);
+        ReportManager.showToast(`No se pudo cambiar ${kind === 'wifi' ? 'Wi-Fi' : 'Bluetooth'}: ${err.message || err}`);
         this.loadState();
       } finally {
         this.busy = false;
@@ -1182,16 +1182,16 @@
         if (info && info.connected) {
           if (name) name.textContent = `${info.interface} — ${info.ip}/${info.prefix}`;
           if (detail) detail.textContent = info.gateway
-            ? `Ağ geçidi ${info.gateway} • ${info.dns.length} DNS sunucusu`
-            : 'Ağ geçidi bulunamadı';
+            ? `Puerta de enlace ${info.gateway} • ${info.dns.length} servidores DNS`
+            : 'Puerta de enlace no encontrada';
           if (tag) tag.style.display = '';
           set('net-cell-ip', info.ip || '—');
           set('net-cell-gw', info.gateway || '—');
           set('net-cell-mask', `/${info.prefix} (${maskOf(info.prefix)})`);
           set('net-cell-dns', (info.dns && info.dns.length) ? info.dns.join(', ') : '—');
         } else {
-          if (name) name.textContent = 'Bağlı arayüz yok';
-          if (detail) detail.textContent = 'IPv4 adresi atanmış bir arayüz algılanmadı.';
+          if (name) name.textContent = 'Sin interfaz conectada';
+          if (detail) detail.textContent = 'No se detectó ninguna interfaz con dirección IPv4 asignada.';
           if (tag) tag.style.display = 'none';
           set('net-cell-ip', '—');
           set('net-cell-gw', '—');
@@ -1199,7 +1199,7 @@
           set('net-cell-dns', '—');
         }
       } catch (err) {
-        if (name) name.textContent = 'Ağ bilgisi okunamadı';
+        if (name) name.textContent = 'No se pudo leer la información de red';
         if (detail) detail.textContent = err.message || String(err);
         if (tag) tag.style.display = 'none';
       }
@@ -1211,7 +1211,7 @@
       if (!list) return;
       if (btn) {
         btn.disabled = true;
-        btn.textContent = rescan ? 'Taranıyor…' : 'Yükleniyor…';
+        btn.textContent = rescan ? 'Escaneando…' : 'Cargando…';
       }
       try {
         const networks = await TauriBridge.invoke('scan_wifi_networks');
@@ -1221,7 +1221,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Ağları Tara';
+          btn.textContent = 'Escanear redes';
         }
       }
     },
@@ -1246,7 +1246,7 @@
         return;
       }
       if (!networks || networks.length === 0) {
-        note('Kablosuz ağ görünmüyor. Wi-Fi açıkken "Ağları Tara" ile yeniden deneyin.');
+        note('No se ven redes inalámbricas. Con el Wi-Fi encendido, intenta de nuevo con "Escanear redes".');
         return;
       }
       networks.forEach(n => {
@@ -1259,18 +1259,18 @@
         const sub = document.createElement('span');
         const secRaw = (n.security || '').trim();
         const isOpen = !secRaw || secRaw === '--';
-        const secLabel = isOpen ? 'Açık ağ' : secRaw;
-        const savedLabel = n.saved ? ' • Kayıtlı' : '';
+        const secLabel = isOpen ? 'Red abierta' : secRaw;
+        const savedLabel = n.saved ? ' • Guardada' : '';
         sub.textContent = n.active
-          ? `Bağlı • Sinyal %${n.signal} • ${secLabel}`
-          : `Sinyal %${n.signal} • ${secLabel}${savedLabel}`;
+          ? `Conectada • Señal ${n.signal}% • ${secLabel}`
+          : `Señal ${n.signal}% • ${secLabel}${savedLabel}`;
         meta.appendChild(strong);
         meta.appendChild(sub);
         row.appendChild(meta);
         if (!n.active) {
           const btn = document.createElement('button');
           btn.className = 'btn-pkg-sm';
-          btn.textContent = 'Bağlan';
+          btn.textContent = 'Conectar';
           btn.addEventListener('click', () => this.connect(n, btn));
           row.appendChild(btn);
         }
@@ -1296,10 +1296,10 @@
         }
 
         if (ssidEl) ssidEl.textContent = ssid;
-        if (secEl) secEl.textContent = (security && security !== '--') ? security : 'Şifreli';
+        if (secEl) secEl.textContent = (security && security !== '--') ? security : 'Cifrada';
         input.value = '';
         input.type = 'password';
-        if (toggleBtn) toggleBtn.textContent = 'Göster';
+        if (toggleBtn) toggleBtn.textContent = 'Mostrar';
         if (errEl) {
           if (initialError) {
             errEl.textContent = initialError;
@@ -1326,7 +1326,7 @@
           const val = input.value;
           if (!val) {
             if (errEl) {
-              errEl.textContent = 'Lütfen kablosuz ağ parolasını girin.';
+              errEl.textContent = 'Por favor ingresa la contraseña de la red inalámbrica.';
               errEl.style.display = 'block';
             }
             input.focus();
@@ -1338,7 +1338,7 @@
         const onToggle = () => {
           const show = input.type === 'password';
           input.type = show ? 'text' : 'password';
-          toggleBtn.textContent = show ? 'Gizle' : 'Göster';
+          toggleBtn.textContent = show ? 'Ocultar' : 'Mostrar';
           input.focus();
         };
         const onKey = (e) => {
@@ -1377,7 +1377,7 @@
       const setBusy = (busy) => {
         if (!btn) return;
         btn.disabled = busy;
-        btn.textContent = busy ? 'Bağlanıyor…' : 'Bağlan';
+        btn.textContent = busy ? 'Conectando…' : 'Conectar';
       };
 
       let password;
@@ -1401,7 +1401,7 @@
             setBusy(false);
             const retryPass = await this.promptWifiPassword(
               ssid,
-              sec || 'Şifreli',
+              sec || 'Cifrada',
               password !== undefined ? errStr : ''
             );
             if (retryPass === null) return;
@@ -1411,11 +1411,11 @@
             throw firstErr;
           }
         }
-        ReportManager.showToast(msg || `Bağlanıldı: ${ssid}`);
+        ReportManager.showToast(msg || `Conectado a: ${ssid}`);
         await this.loadState();
         await this.scan(false);
       } catch (err) {
-        ReportManager.showToast(`Bağlanılamadı: ${err.message || err}`, 'error');
+        ReportManager.showToast(`No se pudo conectar: ${err.message || err}`, 'error');
         setBusy(false);
       }
     }
@@ -1565,16 +1565,16 @@
       backdrop.id = 'safe-mode-notice';
       backdrop.innerHTML = `
         <div class="modal-sheet">
-          <div class="modal-title">Güvenli kip</div>
+          <div class="modal-title">Modo seguro</div>
           <p style="font-size: 12px; color: var(--text-secondary);" id="safe-mode-desc"></p>
           <div class="modal-actions">
-            <button class="btn-pkg" id="safe-mode-dismiss">Boş devam et</button>
-            <button class="btn-pkg" id="safe-mode-restore" style="background: var(--text-primary); color: var(--bg-deep);">Pencereleri geri yükle</button>
+            <button class="btn-pkg" id="safe-mode-dismiss">Continuar vacío</button>
+            <button class="btn-pkg" id="safe-mode-restore" style="background: var(--text-primary); color: var(--bg-deep);">Restaurar ventanas</button>
           </div>
         </div>`;
       backdrop.querySelector('#safe-mode-desc').textContent =
-        `Son iki açılış beklenmedik şekilde bitti (toplam ${this.crashCount} beklenmedik kapanış). ` +
-        'Pencereler bu açılışta geri yüklenmedi.';
+        `Los últimos dos inicios terminaron de forma inesperada (total ${this.crashCount} cierres inesperados). ` +
+        'Las ventanas no se restauraron en este inicio.';
       document.body.appendChild(backdrop);
       const close = (restoreWindows) => {
         SafeStorage.removeItem(this.crashKey);
@@ -1594,11 +1594,11 @@
       // async init'lerde rejection try/catch'e düşmez; ayrıca dinlenmesi gerekir
       if (result && typeof result.catch === 'function') {
         result.catch(err => {
-          console.warn(`[ANKORA BAŞLATMA UYARISI] ${name} modülü başlatılamadı (async):`, err);
+          console.warn(`[AVISO DE INICIO] No se pudo iniciar el módulo ${name} (async):`, err);
         });
       }
     } catch (err) {
-      console.warn(`[ANKORA BAŞLATMA UYARISI] ${name} modülü başlatılamadı:`, err);
+      console.warn(`[AVISO DE INICIO] No se pudo iniciar el módulo ${name}:`, err);
     }
   }
 
@@ -1660,7 +1660,7 @@
             const prevImg = document.getElementById('ss-preview-img');
             const src = prevImg && prevImg.src ? prevImg.src : null;
             if (!src) {
-              ReportManager.showToast('Kopyalanacak görüntü yok.');
+              ReportManager.showToast('No hay imagen para copiar.');
               return;
             }
             const blob = await (await fetch(src)).blob();
@@ -1669,9 +1669,9 @@
             } else {
               throw new Error('clipboard unsupported');
             }
-            ReportManager.showToast('Ekran görüntüsü panoya kopyalandı.');
+            ReportManager.showToast('Captura de pantalla copiada al portapapeles.');
           } catch (e) {
-            ReportManager.showToast('Panoya kopyalanamadı (tarayıcı izni reddetti).');
+            ReportManager.showToast('No se pudo copiar al portapapeles (permiso denegado).');
           }
         });
       }
@@ -1684,7 +1684,7 @@
             // klasörünü güvenli biçimde açar (terminal beyaz listesine tabi değil).
             await TauriBridge.invoke('open_pictures_folder');
           } catch (e) {
-            ReportManager.showToast('Resimler klasörü açılamadı.');
+            ReportManager.showToast('No se pudo abrir la carpeta de Imágenes.');
           }
         });
       }
@@ -1702,7 +1702,7 @@
     },
 
     async quickCapture() {
-      ReportManager.showToast('Ekran görüntüsü alınıyor...');
+      ReportManager.showToast('Tomando captura de pantalla...');
       try {
         const res = await TauriBridge.invoke('take_screenshot', {
           mode: 'fullscreen',
@@ -1710,9 +1710,9 @@
           save_to_disk: true,
           copy_clipboard: true
         });
-        ReportManager.showToast(`Ekran görüntüsü kaydedildi: ${res.file_name || 'Ekran-Goruntusu.png'}`);
+        ReportManager.showToast(`Captura de pantalla guardada: ${res.file_name || 'Captura-de-pantalla.png'}`);
       } catch (err) {
-        ReportManager.showToast(`Ekran görüntüsü alınamadı: ${err.message || err}`);
+        ReportManager.showToast(`No se pudo tomar la captura de pantalla: ${err.message || err}`);
       }
     },
 
@@ -1725,11 +1725,11 @@
       if (this.currentDelay > 0) {
         if (btnCapture) btnCapture.disabled = true;
         let remaining = this.currentDelay;
-        if (statusText) statusText.textContent = `${remaining} saniye sonra yakalanacak...`;
+        if (statusText) statusText.textContent = `Se capturará en ${remaining} segundos...`;
         const timer = setInterval(() => {
           remaining--;
           if (remaining > 0) {
-            if (statusText) statusText.textContent = `${remaining} saniye sonra yakalanacak...`;
+            if (statusText) statusText.textContent = `Se capturará en ${remaining} segundos...`;
           } else {
             clearInterval(timer);
           }
@@ -1745,16 +1745,16 @@
         });
 
         this.lastCapturedPath = res.file_path;
-        if (statusText) statusText.textContent = `Yakalandı: ${res.file_name || 'Başarılı'}`;
+        if (statusText) statusText.textContent = `Capturada: ${res.file_name || 'Listo'}`;
         if (prevBox) prevBox.style.display = 'flex';
         if (prevImg && res.image_b64) {
           prevImg.src = `data:image/png;base64,${res.image_b64}`;
           prevImg.style.display = 'block';
         }
-        ReportManager.showToast(`Ekran görüntüsü yakalandı: ${res.file_name || ''}`);
+        ReportManager.showToast(`Captura de pantalla tomada: ${res.file_name || ''}`);
       } catch (e) {
         if (statusText) statusText.textContent = `Hata: ${e.message || e}`;
-        ReportManager.showToast(`Ekran görüntüsü hatası: ${e.message || e}`);
+        ReportManager.showToast(`Error de captura de pantalla: ${e.message || e}`);
       } finally {
         if (btnCapture) btnCapture.disabled = false;
       }
@@ -1866,24 +1866,24 @@
 
     async executeAction(action) {
       this.closeModal();
-      Terminal.log(`[GÜÇ] İşlem yürütülüyor: ${action}`, 'cmd');
+      Terminal.log(`[ENERGÍA] Ejecutando acción: ${action}`, 'cmd');
 
       try {
         switch (action) {
           case 'shutdown':
-            ReportManager.showToast('Sistem kapatılıyor...');
+            ReportManager.showToast('Apagando el sistema...');
             await TauriBridge.invoke('system_poweroff');
             break;
           case 'reboot':
-            ReportManager.showToast('Sistem yeniden başlatılıyor...');
+            ReportManager.showToast('Reiniciando el sistema...');
             await TauriBridge.invoke('system_reboot');
             break;
           case 'suspend':
-            ReportManager.showToast('Sistem askıya alınıyor...');
+            ReportManager.showToast('Suspendiendo el sistema...');
             await TauriBridge.invoke('system_suspend');
             break;
           case 'logout':
-            ReportManager.showToast('Oturum kapatılıyor...');
+            ReportManager.showToast('Cerrando sesión...');
             await TauriBridge.invoke('system_logout');
             break;
           case 'lock':
@@ -1895,7 +1895,7 @@
             break;
         }
       } catch (err) {
-        ReportManager.showToast(`Güç işlemi hatası: ${err.message || err}`);
+        ReportManager.showToast(`Error en acción de energía: ${err.message || err}`);
       }
     }
   };
@@ -1924,7 +1924,7 @@
           this.history = [];
           this.save();
           this.render();
-          ReportManager?.showToast('Pano geçmişi temizlendi.');
+          ReportManager?.showToast('Historial del portapapeles limpiado.');
         });
       }
 
@@ -2001,7 +2001,7 @@
       if (this.history.length === 0) {
         const emp = document.createElement('div');
         emp.style.cssText = 'color:#64748b;font-size:12px;text-align:center;padding:24px 0;';
-        emp.textContent = 'Henüz kopyalanan metin yok';
+        emp.textContent = 'Aún no hay texto copiado';
         container.appendChild(emp);
         return;
       }
@@ -2025,7 +2025,7 @@
             await TauriBridge.invoke('set_clipboard_text', { text });
             if (navigator.clipboard) await navigator.clipboard.writeText(text);
           } catch (err) {}
-          ReportManager?.showToast('Seçilen metin panoya kopyalandı.');
+          ReportManager?.showToast('Texto seleccionado copiado al portapapeles.');
           this.close();
         });
         container.appendChild(item);
@@ -2058,7 +2058,7 @@
           drives.forEach(d => {
             if (!this.knownDrives.has(d.name)) {
               const label = d.label || d.name;
-              ReportManager?.showToast(`USB Sürücü algılandı: ${label} (${d.size || ''})`);
+              ReportManager?.showToast(`Unidad USB detectada: ${label} (${d.size || ''})`);
               if (d.mountpoint) {
                 const filesWin = document.getElementById('win-files');
                 if (filesWin && filesWin.classList.contains('open')) {
@@ -2102,13 +2102,13 @@
           ? 'color:var(--accent-active, #38bdf8);font-weight:500;'
           : 'color:var(--text-secondary, #9aa3b2);font-weight:500;opacity:0.92;';
         const fsTag = d.fstype ? ` (${d.fstype.toUpperCase()})` : '';
-        const statusHint = hasMount ? '' : ' · Bağla';
+        const statusHint = hasMount ? '' : ' · Montar';
         item.innerHTML = safeHtml`<svg class="files-sidebar-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path><line x1="8" y1="12" x2="8.01" y2="12"></line><line x1="12" y1="12" x2="12.01" y2="12"></line></svg><span>${(d.label || d.name) + statusHint}</span>`;
         item.title = hasMount
           ? (isRemovable
-            ? `${d.label} (${d.size})${fsTag}\nBağlantı: ${d.mountpoint}\n• Tıkla: Aç\n• Sağ tık: Güvenle Çıkar`
-            : `${d.label} (${d.size}) — Dahili disk${fsTag}\nBağlantı: ${d.mountpoint}\n• Tıkla: Aç`)
-          : `${d.label} (${d.size})${fsTag}\nHenüz bağlı değil — Tıkla ve bağla`;
+            ? `${d.label} (${d.size})${fsTag}\nPunto de montaje: ${d.mountpoint}\n• Clic: Abrir\n• Clic derecho: Expulsar de forma segura`
+            : `${d.label} (${d.size}) — Disco interno${fsTag}\nPunto de montaje: ${d.mountpoint}\n• Clic: Abrir`)
+          : `${d.label} (${d.size})${fsTag}\nAún no montado — Clic para montar`;
         item.addEventListener('click', async () => {
           document.querySelectorAll('.files-sidebar-item').forEach(i => i.classList.remove('active'));
           item.classList.add('active');
@@ -2117,16 +2117,16 @@
             return;
           }
           try {
-            ReportManager?.showToast(`Disk bağlanıyor: ${d.label || d.name}...`);
+            ReportManager?.showToast(`Montando disco: ${d.label || d.name}...`);
             const mp = await TauriBridge.invoke('mount_drive', { device: d.name });
             if (mp) {
               d.mountpoint = mp;
-              ReportManager?.showToast(`Bağlandı: ${mp}`);
+              ReportManager?.showToast(`Montado: ${mp}`);
               this.pollDrives(false);
               FileManager?.loadDirectory(mp);
             }
           } catch (err) {
-            ReportManager?.showToast(`Disk bağlanamadı: ${err.message || err}`, 'error');
+            ReportManager?.showToast(`No se pudo montar el disco: ${err.message || err}`, 'error');
           }
         });
         sidebar.appendChild(item);
@@ -2137,10 +2137,10 @@
           e.stopPropagation();
           TauriBridge.invoke('unmount_drive', { device: d.name })
             .then(msg => {
-              ReportManager?.showToast(msg || 'Sürücü çıkarıldı.');
+              ReportManager?.showToast(msg || 'Unidad expulsada.');
               setTimeout(() => this.pollDrives(false), 500);
             })
-            .catch(err => ReportManager?.showToast(`Çıkarılamadı: ${err.message || err}`));
+            .catch(err => ReportManager?.showToast(`No se pudo expulsar: ${err.message || err}`));
         });
       });
     }
@@ -2195,9 +2195,9 @@
 
       // Oturum başlangıcı bildirimi doğrudan yerel merkeze yazılır; gereksiz notify-send/dunst süreci başlatılmaz.
       this.pushLocalRaw(
-        'Bildirim Merkezi hazır',
-        'Sistem bildirimleri bu oturum boyunca burada toplanacak.',
-        'Ayaz DE'
+        'Centro de notificaciones listo',
+        'Las notificaciones del sistema se reunirán aquí durante esta sesión.',
+        'Aura Desktop'
       );
     },
 
@@ -2289,13 +2289,13 @@
     },
 
     notifTitle(n) {
-      return (n && (n.summary || n.title)) || 'Bildirim';
+      return (n && (n.summary || n.title)) || 'Notificación';
     },
 
     // Bildirim merkezi: toast'la açıklanan olayın merkeze de düşmesi.
     // (Kullanıcı şikayeti: bildirim merkezinde hiçbir şey görünmüyordu.)
-    pushLocal(summary, body = '', appName = 'Ayaz DE') {
-      const t = String(summary || 'Bildirim');
+    pushLocal(summary, body = '', appName = 'Aura Desktop') {
+      const t = String(summary || 'Notificación');
       let bodyPart = String(body || '');
       // showToast tek metin dizesiyle çağrılır; "[App] Başlık: Gövde" biçimini ayrıştır.
       if (!bodyPart) {
@@ -2369,7 +2369,7 @@
       this.updateBadge();
       this.renderList();
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast('Tüm bildirimler temizlendi.');
+        ReportManager.showToast('Todas las notificaciones borradas.');
       }
     },
 
@@ -2412,12 +2412,12 @@
         card.innerHTML = safeHtml`
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:11px;font-weight:600;color:var(--accent-active,#38bdf8);background:rgba(56,189,248,0.12);padding:2px 6px;border-radius:4px;">${n.app_name || 'Sistem'}</span>
+              <span style="font-size:11px;font-weight:600;color:var(--accent-active,#38bdf8);background:rgba(56,189,248,0.12);padding:2px 6px;border-radius:4px;">${n.app_name || 'Sistema'}</span>
               <span style="font-size:10px;color:var(--text-muted,#94a3b8);">${timeStr}</span>
             </div>
-            <button class="btn-dismiss-single-notif" style="background:none;border:none;color:var(--text-muted,#64748b);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:3px;" title="Kaldır">✕</button>
+            <button class="btn-dismiss-single-notif" style="background:none;border:none;color:var(--text-muted,#64748b);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:3px;" title="Quitar">✕</button>
           </div>
-          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary,#fff);margin-top:2px;">${this.notifTitle(n) === 'Bildirim' ? '' : this.notifTitle(n)}</div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary,#fff);margin-top:2px;">${this.notifTitle(n) === 'Notificación' ? '' : this.notifTitle(n)}</div>
           <div style="font-size:11.5px;color:var(--text-secondary,#cbd5e1);line-height:1.4;word-break:break-word;">${n.body || ''}</div>
         `;
 
@@ -2431,7 +2431,7 @@
       });
     },
 
-    async notify(summary, body = '', appName = 'AyazDE', icon = 'dialog-information') {
+    async notify(summary, body = '', appName = 'Aura Desktop', icon = 'dialog-information') {
       try {
         await TauriBridge.invoke('send_desktop_notification', {
           summary,
@@ -2463,12 +2463,12 @@
           TauriBridge.invoke('set_default_audio_device', { name: val, isSink: true, deviceName: val, kind: 'sink' })
             .then(() => {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast('Ses çıkış aygıtı değiştirildi: ' + e.target.options[e.target.selectedIndex].text);
+                ReportManager.showToast('Dispositivo de salida de audio cambiado: ' + e.target.options[e.target.selectedIndex].text);
               }
             })
             .catch(err => {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast('Aygıt seçilemedi: ' + (err.message || err), 'error');
+                ReportManager.showToast('No se pudo seleccionar el dispositivo: ' + (err.message || err), 'error');
               }
             });
         });
@@ -2481,12 +2481,12 @@
           TauriBridge.invoke('set_default_audio_device', { name: val, isSink: false, deviceName: val, kind: 'source' })
             .then(() => {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast('Mikrofon giriş aygıtı değiştirildi: ' + e.target.options[e.target.selectedIndex].text);
+                ReportManager.showToast('Dispositivo de entrada de micrófono cambiado: ' + e.target.options[e.target.selectedIndex].text);
               }
             })
             .catch(err => {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast('Mikrofon seçilemedi: ' + (err.message || err), 'error');
+                ReportManager.showToast('No se pudo seleccionar el micrófono: ' + (err.message || err), 'error');
               }
             });
         });
@@ -2570,12 +2570,12 @@
       try {
         await TauriBridge.invoke('toggle_bluetooth', { enable, powered: Boolean(enable) });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(enable ? 'Bluetooth etkinleştirildi.' : 'Bluetooth kapatıldı.');
+          ReportManager.showToast(enable ? 'Bluetooth activado.' : 'Bluetooth desactivado.');
         }
         setTimeout(() => this.checkStatus(), 500);
       } catch (e) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Bluetooth durumu değiştirilemedi: ' + (e.message || e), 'error');
+          ReportManager.showToast('No se pudo cambiar el estado de Bluetooth: ' + (e.message || e), 'error');
         }
         this.checkStatus();
       }
@@ -2587,7 +2587,7 @@
       const btnScan = document.getElementById('btn-bt-scan');
       if (btnScan) {
         btnScan.disabled = true;
-        btnScan.textContent = 'Aranıyor...';
+        btnScan.textContent = 'Buscando...';
       }
 
       try {
@@ -2596,35 +2596,35 @@
           this.status.devices = devs;
         }
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Bluetooth taraması tamamlandı.');
+          ReportManager.showToast('Búsqueda de Bluetooth completada.');
         }
         await this.checkStatus();
       } catch (e) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Tarama hatası: ' + (e.message || e), 'error');
+          ReportManager.showToast('Error de búsqueda: ' + (e.message || e), 'error');
         }
       } finally {
         this.isScanning = false;
         if (btnScan) {
           btnScan.disabled = false;
-          btnScan.textContent = 'Cihaz Ara';
+          btnScan.textContent = 'Buscar dispositivos';
         }
       }
     },
 
     async connect(address, name) {
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast(`${name || address} cihazına bağlanılıyor...`);
+        ReportManager.showToast(`Conectando a ${name || address}...`);
       }
       try {
         const msg = await TauriBridge.invoke('connect_bluetooth_device', { address });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(msg || 'Bağlantı başarılı!');
+          ReportManager.showToast(msg || '¡Conexión exitosa!');
         }
         setTimeout(() => this.checkStatus(), 1200);
       } catch (e) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Bağlantı hatası: ' + (e.message || e), 'error');
+          ReportManager.showToast('Error de conexión: ' + (e.message || e), 'error');
         }
       }
     },
@@ -2633,12 +2633,12 @@
       try {
         const msg = await TauriBridge.invoke('disconnect_bluetooth_device', { address });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(msg || 'Bağlantı kesildi.');
+          ReportManager.showToast(msg || 'Desconectado.');
         }
         setTimeout(() => this.checkStatus(), 1200);
       } catch (e) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Hata: ' + (e.message || e), 'error');
+          ReportManager.showToast('Error: ' + (e.message || e), 'error');
         }
       }
     },
@@ -2658,26 +2658,26 @@
       };
 
       if (!this.status.is_available) {
-        if (desc) desc.textContent = 'Bluetooth adaptörü bulunamadı veya BlueZ servisi kapalı.';
+        if (desc) desc.textContent = 'No se encontró adaptador Bluetooth o el servicio BlueZ está apagado.';
         if (toggle) {
           toggle.checked = false;
           toggle.disabled = true;
         }
-        showBtMsg('Sistemde kullanılabilir bir Bluetooth adaptörü algılanamadı.');
+        showBtMsg('No se detectó ningún adaptador Bluetooth disponible en el sistema.');
         return;
       }
 
       if (!this.status.is_powered) {
-        if (desc) desc.textContent = 'Bluetooth adaptörü kapalı.';
+        if (desc) desc.textContent = 'Adaptador Bluetooth apagado.';
         if (toggle) {
           toggle.checked = false;
           toggle.disabled = false;
         }
-        showBtMsg('Bluetooth kapalı. Aygıtları taramak ve bağlanmak için açın.');
+        showBtMsg('Bluetooth apagado. Enciéndelo para buscar y conectar dispositivos.');
         return;
       }
 
-      if (desc) desc.textContent = 'Bluetooth açık ve hazır.';
+      if (desc) desc.textContent = 'Bluetooth encendido y listo.';
       if (toggle) {
         toggle.checked = true;
         toggle.disabled = false;
@@ -2685,7 +2685,7 @@
 
       const devs = this.status.devices || [];
       if (devs.length === 0) {
-        showBtMsg('Eşleşmiş cihaz yok. "Cihaz Ara" butonuna basarak yakındaki cihazları keşfedin.');
+        showBtMsg('No hay dispositivos emparejados. Presiona "Buscar dispositivos" para descubrir dispositivos cercanos.');
         return;
       }
 
@@ -2696,19 +2696,19 @@
 
         const isConnected = Boolean(d.is_connected ?? d.connected);
         let badgeStyle = 'background:rgba(255,255,255,0.08);color:var(--text-secondary,#cbd5e1);';
-        let badgeText = 'Eşleşti';
+        let badgeText = 'Emparejado';
         if (isConnected) {
           badgeStyle = 'background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);';
-          badgeText = 'Bağlı';
+          badgeText = 'Conectado';
         }
         const actionBtn = isConnected
-          ? trustedHtml('<button class="btn-pkg btn-bt-disconnect" style="padding:4px 10px;font-size:11px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#f87171;border-radius:4px;cursor:pointer;">Bağlantıyı Kes</button>')
-          : trustedHtml('<button class="btn-pkg btn-pkg-primary btn-bt-connect" style="padding:4px 10px;font-size:11px;border-radius:4px;cursor:pointer;">Bağlan</button>');
+          ? trustedHtml('<button class="btn-pkg btn-bt-disconnect" style="padding:4px 10px;font-size:11px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#f87171;border-radius:4px;cursor:pointer;">Desconectar</button>')
+          : trustedHtml('<button class="btn-pkg btn-pkg-primary btn-bt-connect" style="padding:4px 10px;font-size:11px;border-radius:4px;cursor:pointer;">Conectar</button>');
 
         row.innerHTML = safeHtml`
           <div class="bt-device-meta">
             <div style="display:flex;align-items:center;gap:8px;">
-              <span class="bt-device-name">${d.name || 'Bilinmeyen Cihaz'}</span>
+              <span class="bt-device-name">${d.name || 'Dispositivo desconocido'}</span>
               <span style="font-size:10px;padding:1px 6px;border-radius:4px;${badgeStyle}">${badgeText}</span>
             </div>
             <span class="bt-device-addr">${d.address}</span>
@@ -2907,30 +2907,30 @@
     renderDefaults() {
       const items = [
         {
-          title: 'Uçbirim (Terminal)',
-          subtitle: 'Sistem komut satırı ve araçlar (Ctrl+Alt+T)',
-          badge: 'UYGULAMA',
+          title: 'Terminal',
+          subtitle: 'Línea de comandos del sistema y herramientas (Ctrl+Alt+T)',
+          badge: 'APLICACIÓN',
           iconSvg: '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>',
           onSelect: () => WindowManager.open('win-terminal')
         },
         {
-          title: 'Dosya Yöneticisi',
-          subtitle: 'Kişisel dosyalar ve depolama birimleri (Super+E)',
-          badge: 'UYGULAMA',
+          title: 'Gestor de archivos',
+          subtitle: 'Archivos personales y unidades de almacenamiento (Super+E)',
+          badge: 'APLICACIÓN',
           iconSvg: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>',
           onSelect: () => WindowManager.open('win-files')
         },
         {
-          title: 'Sistem Ayarları',
-          subtitle: 'Ekran, tema, ses, ağ ve cihaz tercihleri (Ctrl+Alt+S)',
-          badge: 'SİSTEM',
+          title: 'Ajustes del sistema',
+          subtitle: 'Preferencias de pantalla, tema, audio, red y dispositivos (Ctrl+Alt+S)',
+          badge: 'SISTEMA',
           iconSvg: '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
           onSelect: () => WindowManager.open('win-settings')
         },
         {
-          title: 'Görev Yöneticisi',
-          subtitle: 'İşlemler, RAM, CPU ve disk monitörü (Ctrl+Shift+Esc)',
-          badge: 'SİSTEM',
+          title: 'Administrador de tareas',
+          subtitle: 'Monitor de procesos, RAM, CPU y disco (Ctrl+Shift+Esc)',
+          badge: 'SISTEMA',
           iconSvg: '<line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>',
           onSelect: () => WindowManager.open('win-taskmgr')
         }
@@ -2954,13 +2954,13 @@
       if (mathVal !== null) {
         items.push({
           title: `= ${mathVal}`,
-          subtitle: `Hesaplama sonucu — Enter'a basarak panoya kopyalayın`,
-          badge: 'HESAPLAMA',
+          subtitle: `Resultado del cálculo — Presiona Enter para copiar al portapapeles`,
+          badge: 'CÁLCULO',
           iconSvg: '<line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="10" y2="21"></line><line x1="14" y1="3" x2="14" y2="21"></line>',
           onSelect: () => {
             navigator.clipboard.writeText(String(mathVal)).then(() => {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast(`Sonuç panoya kopyalandı: ${mathVal}`);
+                ReportManager.showToast(`Resultado copiado al portapapeles: ${mathVal}`);
               }
             });
           }
@@ -2972,9 +2972,9 @@
         const cmd = q.slice(1).trim();
         if (cmd) {
           items.push({
-            title: `Komut Çalıştır: ${cmd}`,
-            subtitle: `Terminal penceresinde yürüt`,
-            badge: 'UÇBİRİM',
+            title: `Ejecutar comando: ${cmd}`,
+            subtitle: `Ejecutar en la ventana de Terminal`,
+            badge: 'TERMINAL',
             iconSvg: '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>',
             onSelect: () => {
               WindowManager.open('win-terminal');
@@ -3013,8 +3013,8 @@
         matchedApps.slice(0, 6).forEach(app => {
           items.push({
             title: app.name,
-            subtitle: app.comment || app.exec || 'Uygulama',
-            badge: 'UYGULAMA',
+            subtitle: app.comment || app.exec || 'Aplicación',
+            badge: 'APLICACIÓN',
             iconSvg: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
             onSelect: () => XdgDesktopEngine.launchApp(app)
           });
@@ -3023,15 +3023,15 @@
 
       // 4. Ayarlar Hızlı Geçişleri
       const settingPanes = [
-        { name: 'Ekran & Çözünürlük Ayarları', id: 'pane-set-display', terms: ['ekran', 'cozunurluk', 'display', 'monitör'] },
-        { name: 'Duvar Kağıdı & Görünüm Ayarları', id: 'pane-set-theme', terms: ['tema', 'duvar kagidi', 'arka plan', 'wallpaper'] },
-        { name: 'Ses & Bildirim Ayarları', id: 'pane-set-audio', terms: ['ses', 'audio', 'hoparlor', 'mikrofon', 'volume', 'sound'] },
-        { name: 'Bluetooth Aygıtları', id: 'pane-set-bluetooth', terms: ['bluetooth', 'bt', 'kulaklik', 'kablosuz'] },
-        { name: 'Klavye Kısayolları', id: 'pane-set-shortcuts', terms: ['kisayol', 'klavye', 'shortcuts', 'tus'] },
-        { name: 'Bölge & Dil (Saat, Klavye, Sistem Dili)', id: 'pane-set-region', terms: ['bolge', 'dil', 'saat', 'zaman', 'klavye duzeni', 'keyboard layout', 'timezone', 'locale', 'language', 'saat dilimi', 'istanbul'] },
-        { name: 'Depolama & Disk Yönetimi', id: 'pane-set-storage', terms: ['depolama', 'disk', 'storage', 'hdd', 'ssd'] },
-        { name: 'Güç & Kiosk Modu', id: 'pane-set-power', terms: ['guc', 'power', 'pil', 'kiosk', 'uyku'] },
-        { name: 'Sistem Bilgisi & Telemetri', id: 'pane-set-about', terms: ['sistem', 'hakkinda', 'surum', 'about', 'ankora'] }
+        { name: 'Ajustes de pantalla y resolución', id: 'pane-set-display', terms: ['ekran', 'cozunurluk', 'display', 'monitör'] },
+        { name: 'Fondo de pantalla y apariencia', id: 'pane-set-theme', terms: ['tema', 'duvar kagidi', 'arka plan', 'wallpaper'] },
+        { name: 'Ajustes de audio y notificaciones', id: 'pane-set-audio', terms: ['ses', 'audio', 'hoparlor', 'mikrofon', 'volume', 'sound'] },
+        { name: 'Dispositivos Bluetooth', id: 'pane-set-bluetooth', terms: ['bluetooth', 'bt', 'kulaklik', 'kablosuz'] },
+        { name: 'Atajos de teclado', id: 'pane-set-shortcuts', terms: ['kisayol', 'klavye', 'shortcuts', 'tus'] },
+        { name: 'Región e idioma (Hora, teclado, idioma del sistema)', id: 'pane-set-region', terms: ['bolge', 'dil', 'saat', 'zaman', 'klavye duzeni', 'keyboard layout', 'timezone', 'locale', 'language', 'saat dilimi', 'istanbul'] },
+        { name: 'Almacenamiento y gestión de discos', id: 'pane-set-storage', terms: ['depolama', 'disk', 'storage', 'hdd', 'ssd'] },
+        { name: 'Energía y modo quiosco', id: 'pane-set-power', terms: ['guc', 'power', 'pil', 'kiosk', 'uyku'] },
+        { name: 'Información del sistema y telemetría', id: 'pane-set-about', terms: ['sistem', 'hakkinda', 'surum', 'about', 'ankora'] }
       ];
 
       settingPanes.forEach(sp => {
@@ -3039,8 +3039,8 @@
         if (matches) {
           items.push({
             title: sp.name,
-            subtitle: `Sistem Ayarları sekmesini doğrudan aç`,
-            badge: 'AYARLAR',
+            subtitle: `Abrir directamente la pestaña de Ajustes del sistema`,
+            badge: 'AJUSTES',
             iconSvg: '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
             onSelect: () => {
               WindowManager.open('win-settings');
@@ -3060,7 +3060,7 @@
               items.push({
                 title: f.name,
                 subtitle: `${f.path}${f.size_str ? ` • ${f.size_str}` : (f.size_human ? ` • ${f.size_human}` : '')}`,
-                badge: f.is_dir ? 'KLASÖR' : 'DOSYA',
+                badge: f.is_dir ? 'CARPETA' : 'ARCHIVO',
                 iconSvg: f.is_dir 
                   ? '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>'
                   : '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>',
@@ -3099,7 +3099,7 @@
       if (this.currentItems.length === 0) {
         const emp = document.createElement('div');
         emp.style.cssText = 'padding: 24px; text-align: center; color: var(--text-muted, #94a3b8); font-size: 13px;';
-        emp.textContent = 'Eşleşen sonuç bulunamadı.';
+        emp.textContent = 'No se encontraron resultados coincidentes.';
         this.results.appendChild(emp);
         return;
       }
@@ -3258,7 +3258,7 @@
         });
         box.appendChild(pill);
       };
-      makePill('Otomatik', '', 'Çalan oynatıcıyı kendisi seçer');
+      makePill('Automático', '', 'Selecciona automáticamente el reproductor activo');
       list.forEach(p => {
         const name = String(p.player_name || '').split('.instance')[0];
         makePill(name, p.player_name, `${
@@ -3307,15 +3307,15 @@
           const artBox = document.getElementById('mpris-art-box');
           const status = this.currentStatus;
 
-          if (titleEl) titleEl.textContent = status.title || 'Bilinmeyen Parça';
+          if (titleEl) titleEl.textContent = status.title || 'Pista desconocida';
           if (artistEl) {
             const sub = [status.artist, status.player_name].filter(Boolean).join(' • ');
-            artistEl.textContent = sub || 'Medya Oynatıcı';
+            artistEl.textContent = sub || 'Reproductor multimedia';
           }
           if (playBtn) {
             const playing = this.isPlaying();
             playBtn.textContent = playing ? '⏸' : '▶';
-            playBtn.title = playing ? 'Duraklat' : 'Oynat';
+            playBtn.title = playing ? 'Pausar' : 'Reproducir';
           }
           if (artBox) {
             const art = String(status.art_url || '').trim();
@@ -3325,7 +3325,7 @@
               clearEl(artBox);
               const artImg = document.createElement('img');
               artImg.src = art;
-              artImg.alt = 'Albüm Kapağı';
+              artImg.alt = 'Carátula del álbum';
               artImg.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:6px;';
               artBox.appendChild(artImg);
             } else if (!usable && this.lastArtUrl) {
@@ -3358,7 +3358,7 @@
         await TauriBridge.invoke('send_mpris_command', payload);
         setTimeout(() => this.update(), 250);
       } catch (err) {
-        console.warn('[MprisManager] Komut iletilemedi:', err);
+        console.warn('[MprisManager] No se pudo enviar el comando:', err);
       }
     }
   };
@@ -3399,7 +3399,7 @@
         items.forEach(item => {
           const btn = document.createElement('button');
           btn.className = 'systray-item-btn';
-          btn.title = item.title || item.tooltip || item.id || 'Tepsi Öğesi';
+          btn.title = item.title || item.tooltip || item.id || 'Elemento de bandeja';
           btn.dataset.trayId = item.id || '';
 
           if (item.icon_path && (item.icon_path.startsWith('/') || item.icon_path.startsWith('data:image/'))) {
@@ -3470,7 +3470,7 @@
       const isoInput = document.getElementById('flasher-iso-path');
       if (btnBrowse && isoInput) {
         btnBrowse.addEventListener('click', () => {
-          const val = prompt('Lütfen yazdırılacak ISO dosyasının tam yolunu girin:', isoInput.value || '/home/live/Downloads/ankora-linux.iso');
+          const val = prompt('Por favor ingresa la ruta completa del archivo ISO a grabar:', isoInput.value || '/home/live/Downloads/ankora-linux.iso');
           if (val && val.trim()) {
             isoInput.value = val.trim();
           }
@@ -3516,14 +3516,14 @@
       const select = document.getElementById('flasher-target-select');
       if (!select) return;
 
-      this._setSelectOption(select, 'USB sürücüler taranıyor...');
+      this._setSelectOption(select, 'Escaneando unidades USB...');
 
       try {
         const targets = await TauriBridge.invoke('get_usb_flash_targets');
         clearEl(select);
 
         if (!Array.isArray(targets) || targets.length === 0) {
-          this._setSelectOption(select, 'Uygun USB bellek bulunamadı (Sistem diskleri korunmuştur)');
+          this._setSelectOption(select, 'No se encontró memoria USB adecuada (los discos del sistema están protegidos)');
           return;
         }
 
@@ -3535,7 +3535,7 @@
           select.appendChild(opt);
         });
       } catch (err) {
-        this._setSelectOption(select, 'Sürücüler taranamadı');
+        this._setSelectOption(select, 'No se pudieron escanear las unidades');
       }
     },
 
@@ -3543,14 +3543,14 @@
       const select = document.getElementById('format-target-select');
       if (!select) return;
 
-      this._setSelectOption(select, 'USB sürücüler taranıyor...');
+      this._setSelectOption(select, 'Escaneando unidades USB...');
 
       try {
         const targets = await TauriBridge.invoke('get_usb_flash_targets');
         clearEl(select);
 
         if (!Array.isArray(targets) || targets.length === 0) {
-          this._setSelectOption(select, 'Uygun USB bellek bulunamadı');
+          this._setSelectOption(select, 'No se encontró memoria USB adecuada');
           return;
         }
 
@@ -3562,7 +3562,7 @@
           select.appendChild(opt);
         });
       } catch (err) {
-        this._setSelectOption(select, 'Sürücüler taranamadı');
+        this._setSelectOption(select, 'No se pudieron escanear las unidades');
       }
     },
 
@@ -3571,15 +3571,15 @@
       const targetDev = document.getElementById('flasher-target-select')?.value;
 
       if (!isoPath) {
-        alert('Lütfen geçerli bir ISO dosyası yolu belirtin.');
+        alert('Por favor especifica una ruta de archivo ISO válida.');
         return;
       }
       if (!targetDev) {
-        alert('Lütfen hedef USB bellek seçin.');
+        alert('Por favor selecciona la memoria USB de destino.');
         return;
       }
 
-      const confirmMsg = `⚠️ DİKKAT!\n\n${targetDev} cihazındaki tüm veriler kalıcı olarak silinecek ve ISO kalıbı yazılacaktır.\n\nDevam etmek istiyor musunuz?`;
+      const confirmMsg = `⚠️ ¡ATENCIÓN!\n\nTodos los datos en ${targetDev} se eliminarán permanentemente y se grabará la imagen ISO.\n\n¿Deseas continuar?`;
       if (!confirm(confirmMsg)) return;
 
       const progressWrap = document.getElementById('flasher-progress-wrap');
@@ -3590,7 +3590,7 @@
 
       if (progressWrap) progressWrap.style.display = 'flex';
       if (progressBar) progressBar.style.width = '0%';
-      if (progressStatus) progressStatus.textContent = 'Yazma işlemi başlatılıyor...';
+      if (progressStatus) progressStatus.textContent = 'Iniciando proceso de grabación...';
       if (progressPct) progressPct.textContent = '0%';
       if (btnStart) btnStart.disabled = true;
 
@@ -3611,20 +3611,20 @@
             const pct = Math.min(100, Math.max(0, Math.round(prog.percent || 0)));
             if (progressBar) progressBar.style.width = `${pct}%`;
             if (progressPct) progressPct.textContent = `${pct}%`;
-            if (progressStatus) progressStatus.textContent = prog.message || prog.status || 'Yazılıyor...';
+            if (progressStatus) progressStatus.textContent = prog.message || prog.status || 'Grabando...';
 
             if (prog.status === 'done' || pct >= 100) {
               clearInterval(this.progressTimer);
               if (btnStart) btnStart.disabled = false;
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast('ISO başarıyla USB belleğe yazdırıldı!');
+                ReportManager.showToast('¡ISO grabada correctamente en la memoria USB!');
               } else {
-                alert('ISO başarıyla USB belleğe yazdırıldı!');
+                alert('¡ISO grabada correctamente en la memoria USB!');
               }
             } else if (prog.status === 'error') {
               clearInterval(this.progressTimer);
               if (btnStart) btnStart.disabled = false;
-              alert('Flaşlama hatası: ' + (prog.message || 'Bilinmeyen hata'));
+              alert('Error de grabación: ' + (prog.message || 'Error desconocido'));
             }
           } catch (e) {
             // İlerleme sorgulama hatası
@@ -3632,7 +3632,7 @@
         }, 1200);
 
       } catch (err) {
-        alert('İşlem başlatılamadı: ' + (err.message || err));
+        alert('No se pudo iniciar la operación: ' + (err.message || err));
         if (btnStart) btnStart.disabled = false;
         if (progressWrap) progressWrap.style.display = 'none';
       }
@@ -3644,17 +3644,17 @@
       const label = document.getElementById('format-label-input')?.value?.trim() || 'ANKORA';
 
       if (!targetDev) {
-        alert('Lütfen biçimlendirilecek USB sürücüyü seçin.');
+        alert('Por favor selecciona la unidad USB a formatear.');
         return;
       }
 
-      const confirmMsg = `⚠️ DİKKAT!\n\n${targetDev} üzerindeki tüm veriler silinecek ve sürücü ${fsType.toUpperCase()} olarak biçimlendirilecektir.\n\nEmin misiniz?`;
+      const confirmMsg = `⚠️ ¡ATENCIÓN!\n\nTodos los datos en ${targetDev} se eliminarán y la unidad se formateará como ${fsType.toUpperCase()}.\n\n¿Estás seguro?`;
       if (!confirm(confirmMsg)) return;
 
       const btnFormat = document.getElementById('btn-format-start');
       if (btnFormat) {
         btnFormat.disabled = true;
-        btnFormat.textContent = 'Biçimlendiriliyor...';
+        btnFormat.textContent = 'Formateando...';
       }
 
       try {
@@ -3666,16 +3666,16 @@
         });
 
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(msg || 'USB sürücü başarıyla biçimlendirildi!');
+          ReportManager.showToast(msg || '¡Unidad USB formateada correctamente!');
         } else {
-          alert(msg || 'USB sürücü başarıyla biçimlendirildi!');
+          alert(msg || '¡Unidad USB formateada correctamente!');
         }
       } catch (err) {
-        alert('Biçimlendirme başarısız: ' + (err.message || err));
+        alert('Error al formatear: ' + (err.message || err));
       } finally {
         if (btnFormat) {
           btnFormat.disabled = false;
-          btnFormat.textContent = 'Biçimlendir';
+          btnFormat.textContent = 'Formatear';
         }
         this.refreshTargets();
         this.refreshFormatTargets();
@@ -3701,7 +3701,7 @@
       clearEl(container);
       const loadingDiv = document.createElement('div');
       loadingDiv.style.cssText = 'color:var(--text-muted);font-size:12px;padding:8px 0;';
-      loadingDiv.textContent = 'Kurtarma noktaları yükleniyor...';
+      loadingDiv.textContent = 'Cargando puntos de restauración...';
       container.appendChild(loadingDiv);
 
       try {
@@ -3711,7 +3711,7 @@
         if (!Array.isArray(snapshots) || snapshots.length === 0) {
           const emp = document.createElement('div');
           emp.style.cssText = 'color:var(--text-muted);font-size:12px;padding:12px;background:rgba(255,255,255,0.02);border-radius:6px;border:1px dashed rgba(255,255,255,0.1);';
-          emp.textContent = 'Henüz bir kurtarma noktası oluşturulmamış. "Nokta Oluştur" butonuna basarak ilk kurtarma noktanızı kaydedebilirsiniz.';
+          emp.textContent = 'Aún no se ha creado ningún punto de restauración. Puedes guardar tu primer punto presionando "Crear punto".';
           container.appendChild(emp);
           return;
         }
@@ -3720,21 +3720,21 @@
           const card = document.createElement('div');
           card.className = 'snapshot-card';
           const name = s.name || s.id;
-          const date = s.date_str || (s.timestamp ? new Date(s.timestamp * 1000).toLocaleString('tr-TR') : 'Bilinmiyor');
+          const date = s.date_str || (s.timestamp ? new Date(s.timestamp * 1000).toLocaleString('tr-TR') : 'Desconocido');
           const size = s.size_human || '0 KB';
-          const descSpan = s.description ? safeHtml`<span>• Açıklama: ${s.description}</span>` : '';
+          const descSpan = s.description ? safeHtml`<span>• Descripción: ${s.description}</span>` : '';
 
           card.innerHTML = safeHtml`
             <div class="snapshot-card-left">
               <div class="snapshot-title">${name}</div>
               <div class="snapshot-meta">
-                <span>Tarih: ${date}</span>
-                <span>• Boyut: ${size}</span>
+                <span>Fecha: ${date}</span>
+                <span>• Tamaño: ${size}</span>
                 ${descSpan}
               </div>
             </div>
             <div class="snapshot-card-actions">
-              <button class="btn-pkg btn-snapshot-restore" data-id="${s.id}" style="padding:4px 10px;font-size:11px;cursor:pointer;">Geri Yükle</button>
+              <button class="btn-pkg btn-snapshot-restore" data-id="${s.id}" style="padding:4px 10px;font-size:11px;cursor:pointer;">Restaurar</button>
               <button class="btn-pkg btn-snapshot-del" data-id="${s.id}" style="padding:4px 8px;font-size:11px;cursor:pointer;color:#f87171;">✕</button>
             </div>
           `;
@@ -3755,20 +3755,20 @@
         clearEl(container);
         const errDiv = document.createElement('div');
         errDiv.style.cssText = 'color:#f87171;font-size:12px;';
-        errDiv.textContent = `Kurtarma noktaları listelenirken hata oluştu: ${err.message || String(err)}`;
+        errDiv.textContent = `Ocurrió un error al listar los puntos de restauración: ${err.message || String(err)}`;
         container.appendChild(errDiv);
       }
     },
 
     async createSnapshot() {
-      const defaultName = 'Kurtarma Noktası ' + new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
-      const name = prompt('Kurtarma noktası için bir açıklama girin:', defaultName);
+      const defaultName = 'Punto de restauración ' + new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+      const name = prompt('Ingresa una descripción para el punto de restauración:', defaultName);
       if (!name) return;
 
       const btnCreate = document.getElementById('btn-create-snapshot');
       if (btnCreate) {
         btnCreate.disabled = true;
-        btnCreate.textContent = 'Oluşturuluyor...';
+        btnCreate.textContent = 'Creando...';
       }
 
       try {
@@ -3777,23 +3777,23 @@
           description: name.trim()
         });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Kurtarma noktası başarıyla kaydedildi!');
+          ReportManager.showToast('¡Punto de restauración guardado correctamente!');
         } else {
-          alert('Kurtarma noktası başarıyla kaydedildi!');
+          alert('¡Punto de restauración guardado correctamente!');
         }
         this.loadSnapshots();
       } catch (err) {
-        alert('Kurtarma noktası oluşturulamadı: ' + (err.message || err));
+        alert('No se pudo crear el punto de restauración: ' + (err.message || err));
       } finally {
         if (btnCreate) {
           btnCreate.disabled = false;
-          btnCreate.textContent = '+ Nokta Oluştur';
+          btnCreate.textContent = '+ Crear punto';
         }
       }
     },
 
     async restoreSnapshot(id, name) {
-      const confirmMsg = `⚠️ DİKKAT: "${name || id}" kurtarma noktasına dönülecek.\n\nSistem yapılandırması (/etc) ve paket durumları bu anlık kopyaya geri yüklenecektir.\n\nDevam etmek istiyor musunuz?`;
+      const confirmMsg = `⚠️ ATENCIÓN: Se restaurará el punto "${name || id}".\n\nLa configuración del sistema (/etc) y el estado de los paquetes volverán a esta instantánea.\n\n¿Deseas continuar?`;
       if (!confirm(confirmMsg)) return;
 
       try {
@@ -3802,17 +3802,17 @@
           snapshot_id: id
         });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(msg || 'Sistem başarıyla geri yüklendi!');
+          ReportManager.showToast(msg || '¡Sistema restaurado correctamente!');
         } else {
-          alert(msg || 'Sistem başarıyla geri yüklendi!');
+          alert(msg || '¡Sistema restaurado correctamente!');
         }
       } catch (err) {
-        alert('Geri yükleme hatası: ' + (err.message || err));
+        alert('Error de restauración: ' + (err.message || err));
       }
     },
 
     async deleteSnapshot(id, name) {
-      if (!confirm(`"${name || id}" kurtarma noktasını silmek istediğinize emin misiniz?`)) return;
+      if (!confirm(`¿Estás seguro de que deseas eliminar el punto de restauración "${name || id}"?`)) return;
 
       try {
         await TauriBridge.invoke('delete_system_snapshot', {
@@ -3821,7 +3821,7 @@
         });
         this.loadSnapshots();
       } catch (err) {
-        alert('Silinemedi: ' + (err.message || err));
+        alert('No se pudo eliminar: ' + (err.message || err));
       }
     }
   };

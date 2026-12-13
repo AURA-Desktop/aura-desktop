@@ -7,10 +7,10 @@
 # 7. Ayaz DE Paketinin Sisteme Enjekte Edilmesi
 echo "[4/8] Ayaz DE ikili dosyası ve sistem bileşenleri sisteme kopyalanıyor..."
 # Eğer dist altında deb yoksa ve host ortamında cargo/npm mevcutsa otomatik derle
-if [ ! -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ] && [ ! -f "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
-    echo "[BİLGİ] Ayaz DE paketi bulunamadı, host ortamında derleme başlatılıyor..."
-    if command -v cargo &>/dev/null && command -v npm &>/dev/null; then
-        bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[UYARI] Paketleme tamamlanamadı, mevcut dosyalarla devam ediliyor..."
+if [ ! -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/aura-de" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
+    echo "[INFO] Paquete Aura DE no encontrado, iniciando compilación en el host..."
+    if command -v cargo &>/dev/null; then
+        bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[ADVERTENCIA] Empaquetado incompleto, continuando con archivos disponibles..."
     fi
 fi
 
@@ -30,7 +30,9 @@ if [ -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ]; then
     chroot "$CHROOT_DIR" bash -c "dpkg -i /tmp/ayaz.deb || apt-get install -f -y; rm -f /tmp/ayaz.deb"
 fi
 # Tek Masaüstü İkilisi (P0 #1 / P2): Tüm oturum /usr/bin/ayaz-de (Tauri 2) üzerinden çalışır.
-if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
+if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/aura-de" ]; then
+    install -m 0755 "$ROOT_DIR/src-tauri/target/release/aura-de" "$CHROOT_DIR/usr/bin/ayaz-de"
+elif [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
     install -m 0755 "$ROOT_DIR/src-tauri/target/release/ayaz-de" "$CHROOT_DIR/usr/bin/ayaz-de"
 fi
 if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ]; then

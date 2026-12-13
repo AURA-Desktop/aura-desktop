@@ -812,7 +812,7 @@ pub(crate) fn take_screenshot_core(
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let filename = format!("Ekran-Goruntusu_{}.png", now);
+    let filename = format!("Captura_{}.png", now);
     let filepath = target_dir.join(&filename);
     let filepath_str = filepath.to_string_lossy().to_string();
 
@@ -1331,11 +1331,23 @@ pub fn set_clipboard_text(text: String) -> Result<(), String> {
             }
         }
         use std::io::Write;
-        if let Ok(mut child) = Command::new("xclip")
-            .args(["-selection", "clipboard", "-i"])
-            .stdin(std::process::Stdio::piped())
-            .spawn()
-        {
+        let use_wayland = std::env::var_os("WAYLAND_DISPLAY").is_some();
+        let spawned = if use_wayland {
+            Command::new("wl-copy")
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+                .ok()
+        } else {
+            None
+        }
+        .or_else(|| {
+            Command::new("xclip")
+                .args(["-selection", "clipboard", "-i"])
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+                .ok()
+        });
+        if let Some(mut child) = spawned {
             if let Some(mut stdin) = child.stdin.take() {
                 let _ = stdin.write_all(text.as_bytes());
             }
@@ -2529,7 +2541,7 @@ pub fn get_render_mode() -> String {
 
 pub(crate) fn configure_render_environment() {
     // DİKKAT: WebKitGTK 2.42+ sürümlerinde WEBKIT_DISABLE_COMPOSITING_MODE siyah ekrana yol açar.
-    std::env::set_var("GDK_BACKEND", "x11");
+    std::env::set_var("GDK_BACKEND", "wayland,x11");
     std::env::set_var("GTK_CSD", "0");
     // JavaScriptCore ağır 4. kademe FTL JIT iş parçacığı havuzunu kapatarak ~80-120 MB RAM azaltır.
     if std::env::var("JSC_useFTLJIT").is_err() {

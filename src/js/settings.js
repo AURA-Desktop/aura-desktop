@@ -50,9 +50,9 @@
           AIAgent.connectSingleKey(key);
         } else if (!key) {
           if (statusLabel) {
-            statusLabel.textContent = 'Lütfen geçerli bir API anahtarı girin.';
+            statusLabel.textContent = 'Por favor ingresa una clave API válida.';
             setTimeout(() => {
-              statusLabel.textContent = 'Tek API Anahtarıyla Bağlan (Gemini, Groq, OpenAI)';
+              statusLabel.textContent = 'Conectar con una sola clave API (Gemini, Groq, OpenAI)';
             }, 3000);
           }
         }
@@ -79,19 +79,19 @@
           const res = await LockManager.setPin(null, pin);
           if (res.success) {
             if (lockStatusLabel) {
-              lockStatusLabel.textContent = `✓ Kilit PIN'i güncellendi (${pin.length} karakter)`;
+              lockStatusLabel.textContent = `✓ PIN de bloqueo actualizado (${pin.length} caracteres)`;
               lockStatusLabel.style.color = '#10b981';
             }
             inputLockPin.value = '';
-            inputLockPin.placeholder = '✓ Aktif';
+            inputLockPin.placeholder = '✓ Activo';
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast("Kilit PIN'i güvenli kasaya kaydedildi!");
+              ReportManager.showToast("¡PIN de bloqueo guardado en la bóveda segura!");
             }
           } else {
-            alert(res.error || 'PIN kaydedilemedi.');
+            alert(res.error || 'No se pudo guardar el PIN.');
           }
         } else {
-          alert('Lütfen en az 3 karakterden oluşan bir PIN veya parola girin.');
+          alert('Por favor ingresa un PIN o contraseña de al menos 3 caracteres.');
         }
       };
 
@@ -162,8 +162,8 @@
       try {
         const hasKey = await TauriBridge.invoke('has_ai_credential', { provider: AIAgent.provider });
         if (hasKey) {
-          if (inputKey) inputKey.placeholder = `✓ ${AIAgent.provider.toUpperCase()} Aktif`;
-          if (statusLabel) statusLabel.textContent = `✓ Bağlı: ${AIAgent.provider.toUpperCase()} (${AIAgent.model})`;
+          if (inputKey) inputKey.placeholder = `✓ ${AIAgent.provider.toUpperCase()} Activo`;
+          if (statusLabel) statusLabel.textContent = `✓ Conectado: ${AIAgent.provider.toUpperCase()} (${AIAgent.model})`;
         }
       } catch (e) {}
 
@@ -214,11 +214,11 @@
 
       if (btnReboot) {
         btnReboot.addEventListener('click', async () => {
-          Terminal.log('[KURULUM] Sistem yeniden başlatılıyor...', 'cmd');
+          Terminal.log('[INSTALACIÓN] Reiniciando el sistema...', 'cmd');
           try {
             await TauriBridge.invoke('system_reboot');
           } catch (e) {
-            ReportManager.showToast(`Yeniden başlatılamadı: ${e.message || e}`);
+            ReportManager.showToast(`No se pudo reiniciar: ${e.message || e}`);
           }
         });
       }
@@ -240,8 +240,8 @@
           this.selectedDisk = null;
           box.innerHTML = `
             <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
-              Kurulum yapılabilecek uygun bir sabit disk veya depolama sürücüsü bulunamadı.<br>
-              <span style="font-size: 11px; opacity: 0.7;">Canlı USB medyası koruma altındadır ve üzerine kurulum yapılamaz.</span>
+              No se encontró ningún disco duro o unidad de almacenamiento adecuada para la instalación.<br>
+              <span style="font-size: 11px; opacity: 0.7;">El medio USB en vivo está protegido y no se puede instalar sobre él.</span>
             </div>
           `;
           if (step1Next) step1Next.disabled = true;
@@ -263,7 +263,7 @@
           card.innerHTML = safeHtml`
             <div class="disk-meta">
               <strong>${d.path} — ${d.model}</strong>
-              <span>Aygıt: ${d.name} | Boyut: ${d.size_gb} GB</span>
+              <span>Dispositivo: ${d.name} | Tamaño: ${d.size_gb} GB</span>
             </div>
             <div class="disk-capacity">${d.size_gb} GB</div>
           `;
@@ -282,7 +282,7 @@
         clearEl(box);
         const errDiv = document.createElement('div');
         errDiv.style.cssText = 'padding: 20px; color: var(--danger, #ef4444); text-align: center;';
-        errDiv.textContent = `Disk tarama hatası: ${e.message || e}`;
+        errDiv.textContent = `Error al escanear discos: ${e.message || e}`;
         box.appendChild(errDiv);
         if (step1Next) step1Next.disabled = true;
       }
@@ -291,7 +291,7 @@
     goToStep(num) {
       if (num === 2) {
         if (!this.selectedDisk) {
-          alert('Lütfen kurulum yapılacak bir hedef disk seçin!');
+          alert('¡Por favor selecciona un disco de destino para la instalación!');
           return;
         }
       }
@@ -300,13 +300,13 @@
         const h = document.getElementById('inst-hostname')?.value?.trim() || 'ankora-pc';
         const p = document.getElementById('inst-password')?.value?.trim();
         if (!u || !p) {
-          alert('Lütfen kullanıcı adı ve parola belirleyin!');
+          alert('¡Por favor define un nombre de usuario y contraseña!');
           return;
         }
         const sumDisk = document.getElementById('sum-disk');
         const sumUser = document.getElementById('sum-user');
         const sumHost = document.getElementById('sum-host');
-        if (sumDisk) sumDisk.textContent = this.selectedDisk || 'Seçilmedi';
+        if (sumDisk) sumDisk.textContent = this.selectedDisk || 'No seleccionado';
         if (sumUser) sumUser.textContent = u;
         if (sumHost) sumHost.textContent = h;
         const sumRegion = document.getElementById('sum-region');
@@ -314,9 +314,9 @@
           const kbSel = document.getElementById('inst-keyboard');
           const langSel = document.getElementById('inst-language');
           const tzSel = document.getElementById('inst-timezone');
-          const kbTxt = kbSel ? kbSel.options[kbSel.selectedIndex].text : 'Türkçe Q';
-          const langTxt = langSel ? langSel.options[langSel.selectedIndex].text : 'Türkçe';
-          const tzTxt = tzSel ? tzSel.options[tzSel.selectedIndex].text : 'İstanbul';
+          const kbTxt = kbSel ? kbSel.options[kbSel.selectedIndex].text : 'Español (Latinoamérica)';
+          const langTxt = langSel ? langSel.options[langSel.selectedIndex].text : 'Español (Chile)';
+          const tzTxt = tzSel ? tzSel.options[tzSel.selectedIndex].text : 'Santiago';
           sumRegion.textContent = `${kbTxt} • ${langTxt} • ${tzTxt}`;
         }
       }
@@ -327,7 +327,7 @@
     async runInstall() {
       if (this._installing) return;
       if (!this.selectedDisk) {
-        alert('Lütfen önce kurulum yapılacak hedef diski seçin!');
+        alert('¡Por favor selecciona primero el disco de destino para la instalación!');
         this.goToStep(1);
         return;
       }
@@ -342,7 +342,7 @@
       const rTz = document.getElementById('inst-timezone')?.value || 'Europe/Istanbul';
 
       if (!u || !p) {
-        alert('Kullanıcı adı ve parola boş bırakılamaz!');
+        alert('¡El nombre de usuario y la contraseña no pueden quedar vacíos!');
         this.goToStep(2);
         return;
       }
@@ -364,8 +364,8 @@
       if (finishNav) finishNav.style.display = 'none';
       if (btnRetry) btnRetry.style.display = 'none';
       if (btnReboot) btnReboot.style.display = '';
-      if (execTitle) execTitle.textContent = 'Ankora Linux Kuruluyor...';
-      if (execDesc) execDesc.textContent = 'Lütfen bekleyin, canlı imaj hedef diske kopyalanıyor.';
+      if (execTitle) execTitle.textContent = 'Instalando Aura Desktop...';
+      if (execDesc) execDesc.textContent = 'Por favor espera, se está copiando la imagen en vivo al disco de destino.';
       if (progress) {
         progress.style.backgroundColor = '';
         progress.style.width = '5%';
@@ -395,7 +395,7 @@
         this._progressUnlisten = unlisten ? await unlisten : null;
       } catch (e) {}
 
-      append(`Hedef disk hazırlanıyor: ${this.selectedDisk}...`);
+      append(`Preparando disco de destino: ${this.selectedDisk}...`);
       if (progress) progress.style.width = '10%';
 
       try {
@@ -414,18 +414,18 @@
         });
 
         if (progress) progress.style.width = '100%';
-        if (execTitle) execTitle.textContent = 'Kurulum Tamamlandı';
-        if (execDesc) execDesc.textContent = 'Sistemi yeniden başlatıp USB belleği çıkarabilirsiniz.';
+        if (execTitle) execTitle.textContent = 'Instalación completada';
+        if (execDesc) execDesc.textContent = 'Puedes reiniciar el sistema y retirar la memoria USB.';
         append(`${res}`, 'cmd');
         if (finishNav) finishNav.style.display = 'flex';
         if (btnRetry) btnRetry.style.display = 'none';
         if (btnReboot) btnReboot.style.display = '';
       } catch (err) {
         if (progress) progress.style.backgroundColor = 'var(--danger, #ef4444)';
-        if (execTitle) execTitle.textContent = 'Kurulum Başarısız Oldu';
-        if (execDesc) execDesc.textContent = 'Hata ayrıntıları aşağıdadır; diski kontrol edip tekrar deneyebilirsiniz.';
-        append(`[KURULUM HATASI] ${err.message || err}`, 'error');
-        ReportManager.showToast(`Kurulum hatası: ${err.message || err}`);
+        if (execTitle) execTitle.textContent = 'Error en la instalación';
+        if (execDesc) execDesc.textContent = 'Los detalles del error están abajo; puedes revisar el disco e intentar nuevamente.';
+        append(`[ERROR DE INSTALACIÓN] ${err.message || err}`, 'error');
+        ReportManager.showToast(`Error de instalación: ${err.message || err}`);
         if (finishNav) finishNav.style.display = 'flex';
         if (btnReboot) btnReboot.style.display = 'none';
         if (btnRetry) btnRetry.style.display = '';
@@ -538,7 +538,7 @@
         const fsCheck = e.target.closest && e.target.closest('#chk-fullsystem-theme');
         if (fsCheck) {
           SafeStorage.setItem('ankora_theme_fullsystem', fsCheck.checked ? 'true' : 'false');
-          Terminal.log(`[TEMA] Tüm sistem teması paketleri: ${fsCheck.checked ? 'AÇIK' : 'KAPALI (yalnızca pencere teması)'}`, 'cmd');
+          Terminal.log(`[TEMA] Paquetes de tema completo del sistema: ${fsCheck.checked ? 'ACTIVADO' : 'DESACTIVADO (solo tema de ventana)'}`, 'cmd');
         }
 
         const accentBtn = e.target.closest('.accent-pill-btn');
@@ -626,11 +626,11 @@
       const qsThemeBtn = document.getElementById('qs-theme-toggle');
       const qsThemeSub = document.getElementById('qs-theme-sub');
       if (qsThemeBtn) qsThemeBtn.classList.toggle('active', isLight);
-      if (qsThemeSub) qsThemeSub.textContent = isLight ? 'Açık Mod' : 'Koyu Mod';
+      if (qsThemeSub) qsThemeSub.textContent = isLight ? 'Modo claro' : 'Modo oscuro';
 
       if (persist) {
         SafeStorage.setItem('ankora_theme_mode', themeName);
-        Terminal.log(`[TEMA] Sistem teması uygulandı: ${themeName}`, 'cmd');
+        Terminal.log(`[TEMA] Tema del sistema aplicado: ${themeName}`, 'cmd');
       }
 
       // Açık/koyu tema ile yüz mimarisinin çakışmasını önle (ör. Bostan üstünde koyu tema)
@@ -663,7 +663,7 @@
           this.setWallpaper(bundle.wallpaper, persist);
         }
         if (persist) {
-          Terminal.log(`[TEMA] Tüm sistem teması paketi uygulandı: ${themeName} (simge: ${bundle.iconset}, kağıt: ${bundle.wallpaper})`, 'success');
+          Terminal.log(`[TEMA] Paquete de tema completo aplicado: ${themeName} (íconos: ${bundle.iconset}, fondo: ${bundle.wallpaper})`, 'success');
         }
       }
 
@@ -703,7 +703,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_accent_color', colorHex);
-        Terminal.log(`[VURGU] Sistem vurgu rengi değiştirildi: ${colorHex}`, 'cmd');
+        Terminal.log(`[ÉNFASIS] Color de acento del sistema cambiado: ${colorHex}`, 'cmd');
       }
 
       const isDark = !(this.LIGHT_THEMES || ['theme-light']).includes(this.currentTheme);
@@ -730,7 +730,7 @@
       if (persist) {
         SafeStorage.setItem('ankora_wallpaper', cleanWp);
         TauriBridge.invoke('set_desktop_wallpaper', { filePath: cleanWp }).catch(() => {});
-        Terminal.log(`[DUVAR KAĞIDI] Arka plan güncellendi: ${cleanWp}`, 'cmd');
+        Terminal.log(`[FONDO DE PANTALLA] Fondo actualizado: ${cleanWp}`, 'cmd');
       }
     },
 
@@ -745,7 +745,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_corner_radius', radius);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Pencere kavis yarıçapı: ${radius}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Radio de esquinas de ventana: ${radius}`, 'cmd');
       }
     },
 
@@ -760,7 +760,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_window_glass', glassMode);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Pencere cam saydamlığı: ${glassMode}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Transparencia de ventana: ${glassMode}`, 'cmd');
       }
     },
 
@@ -781,7 +781,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_taskbar_align', align);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Görev çubuğu yerleşimi: ${align === 'left' ? 'Sol Hizalı' : 'Ortalanmış'}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Alineación de la barra de tareas: ${align === 'left' ? 'Alineada a la izquierda' : 'Centrada'}`, 'cmd');
       }
     },
 
@@ -838,7 +838,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_taskbar_height', cleanHeight);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Alt panel / dock yüksekliği: ${cleanHeight}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Altura del panel inferior / dock: ${cleanHeight}`, 'cmd');
       }
     },
 
@@ -870,7 +870,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_panel_pos', cleanPos);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Panel konumu: ${cleanPos === 'top' ? 'Üst' : 'Alt'}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Posición del panel: ${cleanPos === 'top' ? 'Superior' : 'Inferior'}`, 'cmd');
       }
     },
 
@@ -885,7 +885,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_anim_speed', animMode);
-        Terminal.log(`[KİŞİSELLEŞTİRME] Arayüz animasyon hızı: ${animMode}`, 'cmd');
+        Terminal.log(`[PERSONALIZACIÓN] Velocidad de animación de interfaz: ${animMode}`, 'cmd');
       }
     },
 
@@ -904,7 +904,7 @@
 
       if (persist) {
         SafeStorage.setItem('ankora_icon_set', setName);
-        Terminal.log(`[İKON SETİ] Uygulama simgeleri setine geçildi: ${setName}`, 'cmd');
+        Terminal.log(`[SET DE ÍCONOS] Cambiado al set de íconos de aplicaciones: ${setName}`, 'cmd');
       }
     }
   };
@@ -943,11 +943,11 @@
       const list = document.getElementById('studio-theme-list');
       if (!list || typeof ThemeManager === 'undefined') return;
       const META = {
-        'theme-dark':   { name: 'Arduvaz Koyu', desc: 'Mat kömür ve terakota vurgu',    bg: '#15171a' },
-        'theme-light':  { name: 'Arduvaz Açık', desc: 'Sıcak keten ve koyu mürekkep',  bg: '#eae7df' },
-        'theme-bakir':  { name: 'Bakır',        desc: 'Grafit ve sıcak bakır vurgu',    bg: '#141519' },
-        'theme-bostan': { name: 'Bostan',       desc: 'Adaçayı yeşili, mat açık',       bg: '#e6ebd8' },
-        'theme-civata': { name: 'Cıvata',       desc: 'Teknik kâğıt, is ve kobalt',     bg: '#fcfcf9' }
+        'theme-dark':   { name: 'Pizarra Oscuro', desc: 'Carbón mate y acento terracota', bg: '#15171a' },
+        'theme-light':  { name: 'Pizarra Claro', desc: 'Lino cálido y tinta oscura',     bg: '#eae7df' },
+        'theme-bakir':  { name: 'Cobre',         desc: 'Grafito y acento cobre cálido',  bg: '#141519' },
+        'theme-bostan': { name: 'Huerto',        desc: 'Verde salvia, claro mate',       bg: '#e6ebd8' },
+        'theme-civata': { name: 'Perno',         desc: 'Papel técnico, hollín y cobalto', bg: '#fcfcf9' }
       };
       const current = ThemeManager.currentTheme;
       list.replaceChildren();
@@ -974,7 +974,7 @@
           ThemeManager.setTheme(id);
           list.querySelectorAll('.studio-theme-item').forEach(x => x.classList.remove('active'));
           item.classList.add('active');
-          this.status(`"${m.name}" tüm sisteme uygulandı.`);
+          this.status(`"${m.name}" aplicado a todo el sistema.`);
         };
         item.addEventListener('click', go);
         item.addEventListener('keydown', (e) => {
@@ -1039,20 +1039,20 @@
       const usedName = (name || '').trim();
       if (usedName) SafeStorage.setItem('ankora_custom_theme_name', usedName);
       else SafeStorage.removeItem('ankora_custom_theme_name');
-      Terminal.log(`[TEMA STÜDYOSU] Özel tema uygulandı${usedName ? ': ' + usedName : ''}`, 'success');
-      this.status(`Özel tema uygulandı${usedName ? ': ' + usedName : ''}. Değişiklik oturum kaydına alınabilir.`);
+      Terminal.log(`[ESTUDIO DE TEMAS] Tema personalizado aplicado${usedName ? ': ' + usedName : ''}`, 'success');
+      this.status(`Tema personalizado aplicado${usedName ? ': ' + usedName : ''}. El cambio puede guardarse en la sesión.`);
     },
 
     validate(css) {
-      if (!css) return 'CSS alanı boş. Şablonu yükleyip düzenleyin.';
+      if (!css) return 'El campo CSS está vacío. Carga la plantilla y edítala.';
       const open = (css.match(/\{/g) || []).length;
       const close = (css.match(/\}/g) || []).length;
-      if (open === 0 || open !== close) return 'CSS dengesiz: { ve } sayıları eşit değil.';
-      if (!/body\.theme-custom/.test(css)) return 'Blok "body.theme-custom" seçicisiyle başlamalı. Şablonu yükleyin.';
+      if (open === 0 || open !== close) return 'CSS desbalanceado: la cantidad de { y } no coincide.';
+      if (!/body\.theme-custom/.test(css)) return 'El bloque debe comenzar con el selector "body.theme-custom". Carga la plantilla.';
       // Uzak kaynak taraması: yalnız uyarı, engel değil; kullanıcının kendi
       // teması olabilir ama izleme pikseli de olabilir.
       if (/url\(\s*['"]?https?:/i.test(css) || /@import/i.test(css)) {
-        return 'UZAK KAYNAK UYARISI: CSS https url veya @import içeriyor; bu tema ağa bağlanabilir. Yine de uygulamak için Uygula\'ya ikinci kez basın.';
+        return 'AVISO DE RECURSO REMOTO: El CSS contiene url https o @import; este tema podría conectarse a la red. Para aplicarlo igual, presiona Aplicar por segunda vez.';
       }
       return null;
     },
@@ -1064,7 +1064,7 @@
       if (err) {
         // Uzak kaynak uyarısında ikinci onay pas geçişi: kullanıcı aynı
         // içeriği bilerek uygularsa engel kalkar.
-        const isWarn = err.indexOf('UZAK') === 0;
+        const isWarn = err.indexOf('AVISO') === 0;
         if (isWarn && this.lastRemoteWarned === css) {
           this.applyCustomCss(css, name);
           return;
@@ -1088,8 +1088,8 @@
           ThemeManager.setWallpaper(wpPath);
         }
         TauriBridge.invoke('set_desktop_wallpaper', { filePath: wpPath })
-          .then(() => this.status(`Özel tema uygulandı; masaüstü duvar kağıdı güncellendi.`))
-          .catch(() => this.status('Özel tema uygulandı ama duvar kağıdı bulunamadı: yolu kontrol edin.', true));
+          .then(() => this.status(`Tema personalizado aplicado; fondo de escritorio actualizado.`))
+          .catch(() => this.status('Tema personalizado aplicado, pero no se encontró el fondo de pantalla: verifica la ruta.', true));
       }
     },
 
@@ -1097,7 +1097,7 @@
       const ta = document.getElementById('studio-css');
       if (!ta) return;
       ta.value = this.cssTemplate();
-      this.status('Şablon yüklendi; değişkenleri düzenleyip Uygula dedikten sonra geçerli olur.');
+      this.status('Plantilla cargada; edita las variables y presiona Aplicar para activarla.');
     },
 
     loadSavedToEditor() {
@@ -1114,30 +1114,30 @@
       // devreye almaya ayrıdır, kayıt yalnız biriktirme işidir.
       const ta = document.getElementById('studio-css');
       const css = this.normalizeCss(ta ? ta.value : '');
-      if (!css) { this.status('Kaydedilecek içerik yok; önce şablonu yükleyin ya da CSS yazın.', true); return; }
+      if (!css) { this.status('No hay contenido para guardar; carga primero la plantilla o escribe CSS.', true); return; }
       const name = (document.getElementById('studio-name') || {}).value || '';
       if (name.trim()) SafeStorage.setItem('ankora_custom_theme_name', name.trim());
-      this.status('İçerik oturum kaydına alındı; Uygula ile devreye alınır.');
+      this.status('Contenido guardado en la sesión; se activará al presionar Aplicar.');
     },
 
     exportToClipboard() {
       const name = (document.getElementById('studio-name') || {}).value || '';
       const css = (document.getElementById('studio-css') || {}).value || '';
       const manifest = {
-        name: name || 'isimsiz-tema',
+        name: name || 'tema-sin-nombre',
         css: this.normalizeCss(css),
         wallpaper: (document.getElementById('studio-wallpaper') || {}).value || '',
         radius: (document.getElementById('studio-radius') || {}).value || '',
         format: 'ankora-theme/1'
       };
       TauriBridge.invoke('set_clipboard_text', { text: JSON.stringify(manifest, null, 2) })
-        .then(() => this.status('Tema manifest panoya alındı.'))
-        .catch(() => this.status('Panoya yazılamadı; metni elle seçip kopyalayın.', true));
+        .then(() => this.status('Manifiesto del tema copiado al portapapeles.'))
+        .catch(() => this.status('No se pudo escribir en el portapapeles; selecciona y copia el texto manualmente.', true));
     },
 
     async applyFromParsed(manifest) {
       if (!manifest || typeof manifest !== 'object' || manifest.format !== 'ankora-theme/1') {
-        this.status('Manifest biçimi anlaşılamadı: "format":"ankora-theme/1" alanı şart.', true);
+        this.status('Formato de manifiesto no reconocido: se requiere "format":"ankora-theme/1".', true);
         return;
       }
       if (manifest.name) document.getElementById('studio-name').value = manifest.name;
@@ -1148,7 +1148,7 @@
       const css = this.normalizeCss(manifest.css || '');
       const err = this.validate(css);
       if (err) {
-        const isWarn = err.indexOf('UZAK') === 0;
+        const isWarn = err.indexOf('AVISO') === 0;
         if (isWarn && this.lastRemoteWarned === css) {
           this.applyCustomCss(css, manifest.name || '');
         } else {
@@ -1176,7 +1176,7 @@
       if (!ta) return;
       const useClipboard = typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText;
       if (!useClipboard) {
-        this.status('Panodan okuma izni yok; içeriği alana yapıştırıp Uygula\'ya basın.', true);
+        this.status('Sin permiso para leer el portapapeles; pega el contenido en el campo y presiona Aplicar.', true);
         return;
       }
       navigator.clipboard.readText().then(txt => {
@@ -1185,9 +1185,9 @@
         if (manifest) { this.applyFromParsed(manifest); return; }
         // Manifest değilse düz CSS kabul et: alana aktar, Uygula'yı kullanıcıya bırak.
         ta.value = txt;
-        this.status('Panodaki düz CSS alana aktarıldı; Uygula ile geçerli temanın üstüne biner.');
+        this.status('CSS plano del portapapeles pegado en el campo; presiona Aplicar para usarlo.');
       }).catch(() => {
-        this.status('Panodan okunamadı; içeriği alana yapıştırıp Uygula\'ya basın.', true);
+        this.status('No se pudo leer el portapapeles; pega el contenido en el campo y presiona Aplicar.', true);
       });
     },
 
@@ -1201,10 +1201,10 @@
         const css = this.normalizeCss(res.content);
         const err = this.validate(css);
         if (err) {
-          const isWarn = err.indexOf('UZAK') === 0;
+          const isWarn = err.indexOf('AVISO') === 0;
           if (isWarn && this.lastRemoteWarned === css) {
             this.applyCustomCss(css, '');
-            this.status('CSS dosyasından özel tema uygulandı (uzak kaynak uyarısı onaylandı).');
+            this.status('Tema personalizado aplicado desde archivo CSS (aviso de recurso remoto confirmado).');
           } else {
             if (isWarn) this.lastRemoteWarned = css;
             this.status(err, true);
@@ -1212,15 +1212,15 @@
           }
         } else {
           this.applyCustomCss(css, '');
-          this.status('CSS dosyasından özel tema uygulandı.');
+          this.status('Tema personalizado aplicado desde archivo CSS.');
         }
       } catch (e) {
-        this.status('Tema dosyası okunamadı: ' + (e.message || e), true);
+        this.status('No se pudo leer el archivo de tema: ' + (e.message || e), true);
       }
     },
 
     importFromFile() {
-      const path = window.prompt('Tema dosyasının tam yolu (.css veya .json):', '/home/ankora/Belgeler/temam.css');
+      const path = window.prompt('Ruta completa del archivo de tema (.css o .json):', '/home/ankora/Belgeler/temam.css');
       if (!path) return;
       this.applyFromFileContent(path.trim());
     },
@@ -1233,7 +1233,7 @@
       // Geri dönüş: varsayılan Bostan teması açılır.
       if (typeof ThemeManager !== 'undefined') ThemeManager.setTheme('theme-bostan');
       this.renderThemeList();
-      this.status('Özel tema kaldırıldı; varsayılan Bostan temasına dönüldü.');
+      this.status('Tema personalizado eliminado; se volvió al tema predeterminado Huerto.');
     },
 
     init() {
@@ -1290,7 +1290,7 @@
       if (btnPreferred) {
         btnPreferred.onclick = async () => {
           if (!info || !info.preferred_mode) {
-            ReportManager.showToast('Ekranın önerilen çözünürlüğü bulunamadı.');
+            ReportManager.showToast('No se encontró la resolución recomendada para la pantalla.');
             return;
           }
           try {
@@ -1300,7 +1300,7 @@
             const after = (res && typeof res === 'object') ? Number(res.revert_after) || 0 : 0;
             this.startRevertCountdown(after);
           } catch (e) {
-            ReportManager.showToast(`Ekran modu uygulanamadı: ${e.message || e}`);
+            ReportManager.showToast(`No se pudo aplicar el modo de pantalla: ${e.message || e}`);
           }
         };
       }
@@ -1315,7 +1315,7 @@
           const after = (res && typeof res === 'object') ? Number(res.revert_after) || 0 : 0;
           this.startRevertCountdown(after);
         } catch (e) {
-          ReportManager.showToast(`Ekran modu uygulanamadı: ${e.message || e}`);
+          ReportManager.showToast(`No se pudo aplicar el modo de pantalla: ${e.message || e}`);
         }
       };
 
@@ -1345,8 +1345,8 @@
         const opt = document.createElement('option');
         opt.value = m.mode;
         const tags = [];
-        if (m.current) tags.push('aktif');
-        if (m.preferred || m.mode === info.preferred_mode) tags.push('önerilen');
+        if (m.current) tags.push('actual');
+        if (m.preferred || m.mode === info.preferred_mode) tags.push('recomendado');
         opt.textContent = `${m.mode.replace('x', ' x ')}${tags.length ? ` (${tags.join(', ')})` : ''}`;
         if (m.mode === info.current_mode) opt.selected = true;
         selMode.appendChild(opt);
@@ -1381,7 +1381,7 @@
       let left = sec;
       const tick = () => {
         if (label) {
-          label.textContent = `Ekran modu uygulandı — ${left} saniye içinde onaylanmazsa eski haline dönecek.`;
+          label.textContent = `Modo de pantalla aplicado — volverá al anterior si no se confirma en ${left} segundos.`;
         }
       };
       tick();
@@ -1392,7 +1392,7 @@
           clearInterval(this.revertTimer);
           this.revertTimer = null;
           bar.style.display = 'none';
-          ReportManager.showToast('Ekran modu onaylanmadı; önceki çözünürlüğe geri dönüldü.');
+          ReportManager.showToast('Modo de pantalla no confirmado; se restauró la resolución anterior.');
           this.loadDisplayModes();
           return;
         }
@@ -1409,9 +1409,9 @@
       if (bar) bar.style.display = 'none';
       try {
         await TauriBridge.invoke('confirm_display_mode');
-        ReportManager.showToast('Ekran ayarı kalıcı olarak kaydedildi.');
+        ReportManager.showToast('Ajuste de pantalla guardado permanentemente.');
       } catch (e) {
-        ReportManager.showToast(`Onay gönderilemedi: ${e.message || e}`);
+        ReportManager.showToast(`No se pudo enviar la confirmación: ${e.message || e}`);
       }
     },
 
@@ -1424,10 +1424,10 @@
         await TauriBridge.invoke('revert_display_mode');
         const bar = document.getElementById('display-revert-bar');
         if (bar) bar.style.display = 'none';
-        ReportManager.showToast('Önceki ekran çözünürlüğüne dönüldü.');
+        ReportManager.showToast('Se restauró la resolución de pantalla anterior.');
         this.loadDisplayModes();
       } catch (e) {
-        ReportManager.showToast(`Geri alınamadı: ${e.message || e}`);
+        ReportManager.showToast(`No se pudo revertir: ${e.message || e}`);
       }
     },
 
@@ -1445,7 +1445,7 @@
         const data = await TauriBridge.invoke('get_all_monitors');
         if (data && Array.isArray(data.monitors)) {
           const connected = data.monitors.filter(m => m.connected);
-          lblStatus.textContent = `${connected.length} ekran bağlı (Birincil: ${data.primary_output || 'Bilinmiyor'})`;
+          lblStatus.textContent = `${connected.length} pantallas conectadas (Principal: ${data.primary_output || 'Desconocida'})`;
 
           if (boxDetected && listDetected) {
             boxDetected.style.display = 'block';
@@ -1453,7 +1453,7 @@
             data.monitors.forEach(m => {
               const badge = document.createElement('span');
               badge.style.cssText = `padding:3px 8px;border-radius:4px;font-size:11px;background:${m.connected ? 'rgba(56,189,248,0.15)' : 'rgba(255,255,255,0.05)'};color:${m.connected ? '#38bdf8' : 'var(--text-muted)'};border:1px solid ${m.connected ? 'rgba(56,189,248,0.3)' : 'transparent'};`;
-              badge.textContent = `${m.name}: ${m.connected ? (m.current_mode || 'Bağlı') + (m.is_primary ? ' [Birincil]' : '') : 'Bağlı Değil'}`;
+              badge.textContent = `${m.name}: ${m.connected ? (m.current_mode || 'Conectada') + (m.is_primary ? ' [Principal]' : '') : 'Desconectada'}`;
               listDetected.appendChild(badge);
             });
           }
@@ -1462,22 +1462,22 @@
             btnApply.onclick = async () => {
               const layout = selLayout.value;
               btnApply.disabled = true;
-              btnApply.textContent = 'Uygulanıyor...';
+              btnApply.textContent = 'Aplicando...';
               try {
                 const res = await TauriBridge.invoke('set_multi_monitor_layout', { layout });
-                ReportManager.showToast(String(res || 'Ekran düzeni uygulandı.'));
+                ReportManager.showToast(String(res || 'Disposición de pantallas aplicada.'));
                 setTimeout(() => this.loadMultiMonitors(), 1000);
               } catch (err) {
-                ReportManager.showToast(`Hata: ${err.message || err}`);
+                ReportManager.showToast(`Error: ${err.message || err}`);
               } finally {
                 btnApply.disabled = false;
-                btnApply.textContent = 'Uygula';
+                btnApply.textContent = 'Aplicar';
               }
             };
           }
         }
       } catch (e) {
-        if (lblStatus) lblStatus.textContent = 'Ekran taraması yapılamadı';
+        if (lblStatus) lblStatus.textContent = 'No se pudo escanear las pantallas';
       }
     },
 
@@ -1493,7 +1493,7 @@
           el.textContent = `${(tele.memory_used_mb / 1024).toFixed(1)} / ${(tele.memory_total_mb / 1024).toFixed(1)} GB`;
         });
         const currentVer = (typeof UpdaterManager !== 'undefined' && UpdaterManager.currentVersion) ? UpdaterManager.currentVersion : '5.0.2';
-        document.querySelectorAll('#tele-de').forEach(el => el.textContent = `Ayaz DE ${currentVer}`);
+        document.querySelectorAll('#tele-de').forEach(el => el.textContent = `Aura Desktop ${currentVer}`);
         document.querySelectorAll('#tele-iso').forEach(el => el.textContent = `ankora-linux-${currentVer}-ayaz-amd64.iso`);
       } catch (e) {}
     },
@@ -1513,14 +1513,14 @@
         const fill = document.getElementById(fillId);
         if (!label || !fill) return;
         if (!st || !total) {
-          label.textContent = 'Bilgi okunamadı';
+          label.textContent = 'No se pudo leer la información';
           fill.style.width = '0%';
           return;
         }
         const usedU = used / unitDiv;
         const totalU = total / unitDiv;
         const pct = Math.max(0, Math.min(100, Math.round((used / total) * 100)));
-        label.textContent = `${usedU.toFixed(1)} GB kullanılıyor / ${totalU.toFixed(1)} GB toplam (%${pct})`;
+        label.textContent = `${usedU.toFixed(1)} GB en uso / ${totalU.toFixed(1)} GB total (${pct}%)`;
         fill.style.width = `${pct}%`;
       };
 
@@ -1535,7 +1535,7 @@
           const ramFill = document.getElementById('fill-ram-settings-bar');
           const usedGb = tele.memory_used_mb / 1024;
           const totalGb = tele.memory_total_mb / 1024;
-          if (ramLabel) ramLabel.textContent = `${tele.memory_used_mb} MB / ${totalGb.toFixed(1)} GB (%${((usedGb / totalGb) * 100).toFixed(1)} Kullanımda)`;
+          if (ramLabel) ramLabel.textContent = `${tele.memory_used_mb} MB / ${totalGb.toFixed(1)} GB (${((usedGb / totalGb) * 100).toFixed(1)}% en uso)`;
           if (ramFill) ramFill.style.width = `${Math.max(2, Math.min(100, (usedGb / totalGb) * 100))}%`;
         }
       } catch (e) {}
@@ -1551,19 +1551,19 @@
         const level = await TauriBridge.invoke('get_volume');
         const v = Math.max(0, Math.min(100, parseInt(level, 10) || 0));
         slider.value = String(v);
-        if (label) label.textContent = `%${v}`;
+        if (label) label.textContent = `${v}%`;
         const qsVol = document.getElementById('quick-volume-slider');
         const qsVolLabel = document.getElementById('quick-volume-label');
         if (qsVol) qsVol.value = String(v);
-        if (qsVolLabel) qsVolLabel.textContent = `%${v}`;
+        if (qsVolLabel) qsVolLabel.textContent = `${v}%`;
         const trayVol = document.getElementById('tray-volume-btn');
-        if (trayVol) trayVol.title = `Ses Çıkışı: %${v}`;
+        if (trayVol) trayVol.title = `Salida de audio: ${v}%`;
         slider.disabled = false;
         if (hint) hint.textContent = '';
       } catch (e) {
         slider.disabled = true;
         if (label) label.textContent = '—';
-        if (hint) hint.textContent = 'Ses sistemi bulunamadı';
+        if (hint) hint.textContent = 'Sistema de audio no encontrado';
       }
     },
 
@@ -1585,7 +1585,7 @@
           r.available_timezones.forEach((z) => {
             const o = document.createElement('option');
             o.value = z;
-            o.textContent = z === 'Europe/Istanbul' ? 'İstanbul (Europe/Istanbul)' : z;
+            o.textContent = z === 'America/Santiago' ? 'Santiago (America/Santiago)' : z;
             selTz.appendChild(o);
           });
           if (r.timezone && Array.from(selTz.options).some(o => o.value === r.timezone)) {
@@ -1606,9 +1606,9 @@
         if (r.keyboard_layout && Array.from(selKb.options).some(o => o.value === r.keyboard_layout)) {
           selKb.value = r.keyboard_layout;
         }
-        if (lblTime) lblTime.textContent = r.local_time ? `Şu an: ${r.local_time} (${r.timezone})` : `Bölge: ${r.timezone}`;
+        if (lblTime) lblTime.textContent = r.local_time ? `Hora actual: ${r.local_time} (${r.timezone})` : `Zona: ${r.timezone}`;
       } catch (e) {
-        if (lblTime) lblTime.textContent = `Bölge bilgisi okunamadı: ${e.message || e}`;
+        if (lblTime) lblTime.textContent = `No se pudo leer la información de región: ${e.message || e}`;
       }
     },
 
@@ -1624,18 +1624,18 @@
         btnSync.dataset.bound = '1';
         btnSync.addEventListener('click', async () => {
           btnSync.disabled = true;
-          btnSync.textContent = 'Eşitleniyor…';
+          btnSync.textContent = 'Sincronizando…';
           try {
             const now = await TauriBridge.invoke('sync_time_ntp');
             const lblTime = document.getElementById('label-region-time');
-            if (lblTime) lblTime.textContent = now ? `Şu an: ${now}` : 'Saat eşitlendi.';
-            toast(now ? `Sistem saati: ${now}` : 'Saat eşitlendi.');
-            if (typeof Terminal !== 'undefined') Terminal.log(`[SAAT] NTP eşitleme: ${now}`, 'cmd');
+            if (lblTime) lblTime.textContent = now ? `Hora actual: ${now}` : 'Hora sincronizada.';
+            toast(now ? `Hora del sistema: ${now}` : 'Hora sincronizada.');
+            if (typeof Terminal !== 'undefined') Terminal.log(`[HORA] Sincronización NTP: ${now}`, 'cmd');
           } catch (e) {
-            toast(`Saat eşitlenemedi: ${e.message || e}`, 'error');
+            toast(`No se pudo sincronizar la hora: ${e.message || e}`, 'error');
           } finally {
             btnSync.disabled = false;
-            btnSync.textContent = 'İnternet ile Eşitle';
+            btnSync.textContent = 'Sincronizar por internet';
           }
         });
       }
@@ -1646,27 +1646,27 @@
           const selKb = document.getElementById('ctrl-region-keyboard');
           const selTz = document.getElementById('ctrl-region-timezone');
           btnSave.disabled = true;
-          btnSave.textContent = 'Kaydediliyor…';
+          btnSave.textContent = 'Guardando…';
           const done = [];
           const failed = [];
           try {
             await TauriBridge.invoke('set_timezone', { timezone: selTz ? selTz.value : 'Europe/Istanbul' });
-            done.push('saat dilimi');
-          } catch (e) { failed.push(`saat dilimi: ${e.message || e}`); }
+            done.push('zona horaria');
+          } catch (e) { failed.push(`zona horaria: ${e.message || e}`); }
           try {
             await TauriBridge.invoke('set_keyboard_layout', { layout: selKb ? selKb.value : 'tr' });
-            done.push('klavye');
-          } catch (e) { failed.push(`klavye: ${e.message || e}`); }
+            done.push('teclado');
+          } catch (e) { failed.push(`teclado: ${e.message || e}`); }
           try {
             await TauriBridge.invoke('set_system_language', { language: selLang ? selLang.value : 'tr_TR.UTF-8' });
-            done.push('sistem dili');
-          } catch (e) { failed.push(`dil: ${e.message || e}`); }
+            done.push('idioma del sistema');
+          } catch (e) { failed.push(`idioma: ${e.message || e}`); }
           btnSave.disabled = false;
-          btnSave.textContent = 'Kaydet';
-          if (done.length) toast(`Kaydedildi: ${done.join(', ')}.`);
+          btnSave.textContent = 'Guardar';
+          if (done.length) toast(`Guardado: ${done.join(', ')}.`);
           failed.forEach((f) => toast(f, 'error'));
           if (typeof Terminal !== 'undefined') {
-            Terminal.log(`[BÖLGE] Kaydet: ok=[${done.join(', ')}] hata=[${failed.join('; ')}]`, done.length ? 'cmd' : 'error');
+            Terminal.log(`[REGIÓN] Guardar: ok=[${done.join(', ')}] error=[${failed.join('; ')}]`, done.length ? 'cmd' : 'error');
           }
           this.loadRegionSettings();
         });
@@ -1680,17 +1680,17 @@
         || (typeof document !== 'undefined' && document.body.classList.contains('has-touch'));
       if (lbl) {
         lbl.textContent = touch
-          ? 'Dokunmatik giriş etkin. Uzun basım sağ tık menüsünü açar.'
-          : 'Dokunmatik giriş algılanamadı. USB dokunmatik çerçevenin takılı olduğunu denetleyin.';
+          ? 'Entrada táctil activa. Mantener presionado abre el menú contextual.'
+          : 'No se detectó entrada táctil. Verifica que el marco táctil USB esté conectado.';
       }
       const btnCal = document.getElementById('btn-touch-calibrate');
       if (btnCal) {
         btnCal.onclick = async () => {
           try {
             await TauriBridge.invoke('launch_application', { exec: 'xinput_calibrator' });
-            ReportManager.showToast('Kalibrasyon aracı açıldı; hedeflere parmağınla dokun.');
+            ReportManager.showToast('Herramienta de calibración abierta; toca los objetivos con el dedo.');
           } catch (e) {
-            ReportManager.showToast(`Kalibrasyon açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir la calibración: ${e.message || e}`, 'error');
           }
         };
       }
@@ -1700,7 +1700,7 @@
           try {
             await TauriBridge.invoke('launch_application', { exec: 'onboard' });
           } catch (e) {
-            ReportManager.showToast(`Ekran klavyesi açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir el teclado en pantalla: ${e.message || e}`, 'error');
           }
         };
       }
@@ -1709,9 +1709,9 @@
         btnEta.onclick = async () => {
           try {
             await TauriBridge.invoke('launch_application', { exec: 'eta-touchdrv --calibrate-gui' });
-            ReportManager.showToast('ETA dokunmatik sürücüsü açıldı.');
+            ReportManager.showToast('Controlador táctil ETA abierto.');
           } catch (e) {
-            ReportManager.showToast(`ETA sürücüsü açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir el controlador ETA: ${e.message || e}`, 'error');
           }
         };
       }
@@ -1773,7 +1773,7 @@
       const labelBrightness = document.getElementById('brightness-val-label');
       const dimmer = document.getElementById('screen-dimmer');
       const applyBrightness = (val) => {
-        if (labelBrightness) labelBrightness.textContent = `%${val}`;
+        if (labelBrightness) labelBrightness.textContent = `${val}%`;
         if (dimmer) {
           const dimOpacity = ((100 - val) / 100) * 0.75;
           dimmer.style.display = dimOpacity > 0.005 ? 'block' : 'none';
@@ -1782,7 +1782,7 @@
         const quickBright = document.getElementById('quick-brightness-slider');
         const quickBrightLabel = document.getElementById('quick-brightness-label');
         if (quickBright) quickBright.value = String(val);
-        if (quickBrightLabel) quickBrightLabel.textContent = `%${val}`;
+        if (quickBrightLabel) quickBrightLabel.textContent = `${val}%`;
         TauriBridge.invoke('set_brightness', { level: val }).catch(() => {});
       };
       if (sliderBrightness) {
@@ -1810,7 +1810,7 @@
         }
         if (chkNight) chkNight.checked = enabled;
         if (qsNight) qsNight.classList.toggle('active', enabled);
-        if (qsNightSub) qsNightSub.textContent = enabled ? 'Açık' : 'Kapalı';
+        if (qsNightSub) qsNightSub.textContent = enabled ? 'Activado' : 'Desactivado';
         SafeStorage.setItem('ankora_night_light', enabled ? '1' : '0');
       };
       if (chkNight || qsNight) {
@@ -1819,7 +1819,7 @@
         if (chkNight) {
           chkNight.addEventListener('change', (e) => {
             updateNightState(e.target.checked);
-            Terminal.log(`[EKRAN] Gece ışığı filtresi: ${e.target.checked ? 'Etkin' : 'Kapalı'}`, 'cmd');
+            Terminal.log(`[PANTALLA] Filtro de luz nocturna: ${e.target.checked ? 'Activo' : 'Desactivado'}`, 'cmd');
           });
         }
         if (qsNight && !qsNight.dataset.bound) {
@@ -1827,7 +1827,7 @@
           qsNight.addEventListener('click', () => {
             const next = SafeStorage.getItem('ankora_night_light') !== '1';
             updateNightState(next);
-            Terminal.log(`[EKRAN] Gece Işığı (Mavi Işık Filtresi): ${next ? 'Etkin' : 'Kapalı'}`, 'cmd');
+            Terminal.log(`[PANTALLA] Luz nocturna (filtro de luz azul): ${next ? 'Activa' : 'Desactivada'}`, 'cmd');
           });
         }
       }
@@ -1850,7 +1850,7 @@
           try {
             await TauriBridge.invoke('set_display_scale', { percent: val });
           } catch (e) {
-            ReportManager.showToast(`Ölçek uygulanamadı: ${e.message || e}`);
+            ReportManager.showToast(`No se pudo aplicar la escala: ${e.message || e}`);
           }
         });
       }
@@ -1863,20 +1863,20 @@
         let volTimer = 0;
         sliderVol.addEventListener('input', (e) => {
           const val = parseInt(e.target.value, 10);
-          if (labelVol) labelVol.textContent = `%${val}`;
+          if (labelVol) labelVol.textContent = `${val}%`;
           const qsVol = document.getElementById('quick-volume-slider');
           const qsVolLabel = document.getElementById('quick-volume-label');
           if (qsVol) qsVol.value = String(val);
-          if (qsVolLabel) qsVolLabel.textContent = `%${val}`;
+          if (qsVolLabel) qsVolLabel.textContent = `${val}%`;
           const trayVol = document.getElementById('tray-volume-btn');
-          if (trayVol) trayVol.title = `Ses Çıkışı: %${val}`;
+          if (trayVol) trayVol.title = `Salida de audio: ${val}%`;
           clearTimeout(volTimer);
           volTimer = setTimeout(async () => {
             try {
               await TauriBridge.invoke('set_volume', { level: val });
             } catch (err) {
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast(`Ses düzeyi ayarlanamadı: ${err.message || err}`, 'error');
+                ReportManager.showToast(`No se pudo ajustar el volumen: ${err.message || err}`, 'error');
               }
             }
           }, 150);
@@ -1891,8 +1891,8 @@
           SafeStorage.setItem('ankora_dnd', e.target.checked ? '1' : '0');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
             ReportManager.showToast(e.target.checked
-              ? 'Rahatsız Etme açık: sıradan bildirimler gizlenecek.'
-              : 'Rahatsız Etme kapalı: bildirimler gösterilecek.');
+              ? 'No molestar activado: se ocultarán las notificaciones normales.'
+              : 'No molestar desactivado: se mostrarán las notificaciones.');
           }
         });
       }
@@ -1912,12 +1912,12 @@
             await TauriBridge.invoke('set_dpms_timeout', { seconds: secs });
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
               ReportManager.showToast(secs === 0
-                ? 'Ekran karartması kapatıldı.'
-                : `Hareketsizlikte ekran ${Math.round(secs / 60)} dakika sonra kararacak.`);
+                ? 'Atenuación de pantalla desactivada.'
+                : `La pantalla se apagará tras ${Math.round(secs / 60)} minutos de inactividad.`);
             }
           } catch (err) {
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`Ekran zaman aşımı ayarlanamadı: ${err.message || err}`, 'error');
+              ReportManager.showToast(`No se pudo configurar el tiempo de espera de la pantalla: ${err.message || err}`, 'error');
             }
           }
         });
@@ -1936,7 +1936,7 @@
             await TauriBridge.invoke('set_cpu_governor', { profile });
             SafeStorage.setItem('ankora_cpu_profile', profile);
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`İşlemci profili: ${selProfile.options[selProfile.selectedIndex].text}`);
+              ReportManager.showToast(`Perfil de procesador: ${selProfile.options[selProfile.selectedIndex].text}`);
             }
           } catch (err) {
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
@@ -1957,22 +1957,22 @@
       const btnCleanApt = document.getElementById('btn-clean-apt');
       if (btnCleanApt) {
         btnCleanApt.addEventListener('click', async () => {
-          btnCleanApt.textContent = 'Temizleniyor...';
+          btnCleanApt.textContent = 'Limpiando...';
           btnCleanApt.disabled = true;
           try {
             await TauriBridge.invoke('run_terminal_command', { command: 'apt-get clean' });
-            Terminal.log('[TEMİZLİK] APT paket önbelleği temizlendi.', 'cmd');
-            btnCleanApt.textContent = 'Temizlendi ✓';
+            Terminal.log('[LIMPIEZA] Caché de paquetes APT limpiada.', 'cmd');
+            btnCleanApt.textContent = 'Limpiado ✓';
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast('APT paket önbelleği temizlendi.');
+              ReportManager.showToast('Caché de paquetes APT limpiada.');
             }
-            setTimeout(() => { btnCleanApt.textContent = 'Önbelleği Temizle'; btnCleanApt.disabled = false; }, 2000);
+            setTimeout(() => { btnCleanApt.textContent = 'Limpiar caché'; btnCleanApt.disabled = false; }, 2000);
           } catch (e) {
-            btnCleanApt.textContent = 'Önbelleği Temizle';
+            btnCleanApt.textContent = 'Limpiar caché';
             btnCleanApt.disabled = false;
-            Terminal.log(`[TEMİZLİK] APT önbelleği temizlenemedi: ${e}`, 'error');
+            Terminal.log(`[LIMPIEZA] No se pudo limpiar la caché de APT: ${e}`, 'error');
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`APT önbelleği temizlenemedi: ${e.message || e}`, 'error');
+              ReportManager.showToast(`No se pudo limpiar la caché de APT: ${e.message || e}`, 'error');
             }
           }
         });
@@ -1981,22 +1981,22 @@
       const btnCleanTmp = document.getElementById('btn-clean-tmp');
       if (btnCleanTmp) {
         btnCleanTmp.addEventListener('click', async () => {
-          btnCleanTmp.textContent = 'Temizleniyor...';
+          btnCleanTmp.textContent = 'Limpiando...';
           btnCleanTmp.disabled = true;
           try {
             await TauriBridge.invoke('run_terminal_command', { command: 'rm -rf /tmp/*' });
-            Terminal.log('[TEMİZLİK] /tmp dizini boşaltıldı.', 'cmd');
-            btnCleanTmp.textContent = 'Temizlendi ✓';
+            Terminal.log('[LIMPIEZA] Directorio /tmp vaciado.', 'cmd');
+            btnCleanTmp.textContent = 'Limpiado ✓';
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast('/tmp dizini boşaltıldı.');
+              ReportManager.showToast('Directorio /tmp vaciado.');
             }
-            setTimeout(() => { btnCleanTmp.textContent = 'Geçicileri Temizle'; btnCleanTmp.disabled = false; }, 2000);
+            setTimeout(() => { btnCleanTmp.textContent = 'Limpiar temporales'; btnCleanTmp.disabled = false; }, 2000);
           } catch (e) {
-            btnCleanTmp.textContent = 'Geçicileri Temizle';
+            btnCleanTmp.textContent = 'Limpiar temporales';
             btnCleanTmp.disabled = false;
-            Terminal.log(`[TEMİZLİK] /tmp temizlenemedi: ${e}`, 'error');
+            Terminal.log(`[LIMPIEZA] No se pudo limpiar /tmp: ${e}`, 'error');
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`/tmp temizlenemedi: ${e.message || e}`, 'error');
+              ReportManager.showToast(`No se pudo limpiar /tmp: ${e.message || e}`, 'error');
             }
           }
         });
@@ -2009,24 +2009,24 @@
           const titleEl = document.getElementById('update-status-title');
           const descEl = document.getElementById('update-status-desc');
           btnUpdate.disabled = true;
-          if (titleEl) titleEl.textContent = 'Güncellemeler denetleniyor…';
-          if (descEl) descEl.textContent = 'GitHub sürümü ve sürüm notları sorgulanıyor.';
+          if (titleEl) titleEl.textContent = 'Buscando actualizaciones…';
+          if (descEl) descEl.textContent = 'Consultando versión y notas de lanzamiento en GitHub.';
           try {
             const info = await TauriBridge.invoke('check_de_update');
             const latest = info && info.latest_version ? String(info.latest_version).replace(/^v/i, '') : '';
             if (info && info.has_update) {
-              if (titleEl) titleEl.textContent = `Yeni sürüm mevcut: v${latest}`;
-              if (descEl) descEl.textContent = `Kurulu sürüm v${info.current_version} • Güncelleme Güncelleyici'den kurulabilir.`;
+              if (titleEl) titleEl.textContent = `Nueva versión disponible: v${latest}`;
+              if (descEl) descEl.textContent = `Versión instalada v${info.current_version} • Se puede instalar desde el Actualizador.`;
               WindowManager.open('win-updater');
               UpdaterManager.checkForUpdates();
             } else {
-              if (titleEl) titleEl.textContent = 'Sisteminiz güncel ✓';
-              if (descEl) descEl.textContent = `Kurulu sürüm v${info ? info.current_version : UpdaterManager.currentVersion} • Denetim: ${new Date().toLocaleString('tr-TR')}`;
+              if (titleEl) titleEl.textContent = 'Tu sistema está actualizado ✓';
+              if (descEl) descEl.textContent = `Versión instalada v${info ? info.current_version : UpdaterManager.currentVersion} • Revisado: ${new Date().toLocaleString('es-CL')}`;
             }
           } catch (e) {
-            if (titleEl) titleEl.textContent = 'Denetleme başarısız';
+            if (titleEl) titleEl.textContent = 'Error al buscar actualizaciones';
             if (descEl) descEl.textContent = e.message || String(e);
-            Terminal.log(`[GÜNCELLEME] Denetleme hatası: ${e}`, 'error');
+            Terminal.log(`[ACTUALIZACIÓN] Error al comprobar: ${e}`, 'error');
           } finally {
             btnUpdate.disabled = false;
           }
@@ -2056,7 +2056,7 @@
 
           if (next.length < 4) {
             if (pinStatus) {
-              pinStatus.textContent = 'Yeni PIN en az 4 karakter olmalıdır!';
+              pinStatus.textContent = '¡El nuevo PIN debe tener al menos 4 caracteres!';
               pinStatus.style.color = '#ef4444';
             }
             return;
@@ -2064,42 +2064,42 @@
 
           if (next !== confirm) {
             if (pinStatus) {
-              pinStatus.textContent = 'Yeni PIN ve onay eşleşmiyor!';
+              pinStatus.textContent = '¡El nuevo PIN y la confirmación no coinciden!';
               pinStatus.style.color = '#ef4444';
             }
             return;
           }
 
           btnSavePin.disabled = true;
-          btnSavePin.textContent = 'Kaydediliyor...';
+          btnSavePin.textContent = 'Guardando...';
 
           try {
             const res = await LockManager.setPin(current, next);
             if (res.success) {
               if (pinStatus) {
-                pinStatus.textContent = 'PIN başarıyla güncellendi!';
+                pinStatus.textContent = '¡PIN actualizado correctamente!';
                 pinStatus.style.color = '#10b981';
               }
               if (inputCurPin) inputCurPin.value = '';
               if (inputNewPin) inputNewPin.value = '';
               if (inputConfirmPin) inputConfirmPin.value = '';
               if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-                ReportManager.showToast("Kilit PIN'i güvenli kasada güncellendi!");
+                ReportManager.showToast("¡PIN de bloqueo actualizado en la bóveda segura!");
               }
             } else {
               if (pinStatus) {
-                pinStatus.textContent = res.error || 'Mevcut PIN doğrulanamadı!';
+                pinStatus.textContent = res.error || '¡No se pudo verificar el PIN actual!';
                 pinStatus.style.color = '#ef4444';
               }
             }
           } catch (e) {
             if (pinStatus) {
-              pinStatus.textContent = `Hata: ${e}`;
+              pinStatus.textContent = `Error: ${e}`;
               pinStatus.style.color = '#ef4444';
             }
           } finally {
             btnSavePin.disabled = false;
-            btnSavePin.textContent = "PIN'i Güncelle";
+            btnSavePin.textContent = "Actualizar PIN";
           }
         });
       }
@@ -2123,7 +2123,7 @@
             LockManager.setupAutoLock();
           }
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(`Otomatik kilit süresi: ${mins === 0 ? 'Kapalı' : mins + ' dk'}`);
+            ReportManager.showToast(`Tiempo de bloqueo automático: ${mins === 0 ? 'Desactivado' : mins + ' min'}`);
           }
         });
       }
@@ -2137,8 +2137,8 @@
           SafeStorage.setItem('ankora_lock_on_startup', chkLockStartup.checked ? '1' : '0');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
             ReportManager.showToast(chkLockStartup.checked
-              ? 'Açılışta kilit açık. PIN ayarlıysa oturum kilitli başlar.'
-              : 'Açılışta kilit kapatıldı.');
+              ? 'Bloqueo al inicio activado. Si hay un PIN configurado, la sesión iniciará bloqueada.'
+              : 'Bloqueo al inicio desactivado.');
           }
         });
       }

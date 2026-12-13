@@ -17,15 +17,15 @@
 
   // Klasik İki Sütunlu Dağıtım Uygulama Menüsü Yöneticisi (Kategori Filtresi)
   const START_MENU_CAT_LABELS = {
-    favorites: 'Sık Kullanılanlar',
-    all: 'Tüm Uygulamalar',
-    internet: 'İnternet & Ağ',
-    office: 'Ofis & Belgeler',
-    media: 'Çoklu Ortam & Grafik',
-    dev: 'Geliştirme & Terminal',
-    games: 'Oyun',
-    system: 'Sistem Araçları',
-    settings: 'Ayarlar & Tercihler'
+    favorites: 'Favoritos',
+    all: 'Todas las aplicaciones',
+    internet: 'Internet y Red',
+    office: 'Oficina y Documentos',
+    media: 'Multimedia y Gráficos',
+    dev: 'Desarrollo y Terminal',
+    games: 'Juegos',
+    system: 'Herramientas del sistema',
+    settings: 'Ajustes y Preferencias'
   };
 
   const StartMenuManager = {
@@ -148,7 +148,7 @@
         dynHeading.style.display = visibleDyn > 0 ? 'flex' : 'none';
       }
       if (dynCountEl) {
-        dynCountEl.textContent = `${visibleDyn} Uygulama`;
+        dynCountEl.textContent = `${visibleDyn} Apps`;
       }
 
       const emptyBox = document.getElementById('start-empty-cat');
@@ -159,9 +159,9 @@
       const titleEl = document.getElementById('start-active-cat-title');
       const countEl = document.getElementById('start-active-cat-count');
       const allBtn = document.getElementById('btn-show-all-apps');
-      if (titleEl) titleEl.textContent = START_MENU_CAT_LABELS[cat] || 'Uygulamalar';
-      if (countEl) countEl.textContent = `${visibleCount} Uygulama`;
-      if (allBtn) allBtn.textContent = cat === 'all' ? 'Sık Kullanılanlar' : 'Tümü >';
+      if (titleEl) titleEl.textContent = START_MENU_CAT_LABELS[cat] || 'Aplicaciones';
+      if (countEl) countEl.textContent = `${visibleCount} Apps`;
+      if (allBtn) allBtn.textContent = cat === 'all' ? 'Favoritos' : 'Todas >';
     },
 
     init() {
@@ -209,7 +209,7 @@
         const title = card.querySelector('.app-title')?.textContent || card.textContent;
         const normTitle = launcherNorm(title);
         if (normTitle) seenAppTitles.add(normTitle);
-        push(title, card.querySelector('.app-desc')?.textContent, 'Uygulama', () => {
+        push(title, card.querySelector('.app-desc')?.textContent, 'Aplicación', () => {
           const app = appId ? XdgDesktopEngine.installedApps.find(a => a.id === appId) : null;
           if (app) XdgDesktopEngine.launchApp(app);
           else if (launch) TauriBridge.invoke('launch_application', { exec: launch }).catch(() => {});
@@ -223,7 +223,7 @@
           const normTitle = launcherNorm(app.name || app.id || '');
           if (!normTitle || seenAppTitles.has(normTitle)) return;
           seenAppTitles.add(normTitle);
-          push(app.name || app.id, app.comment || app.exec || 'Uygulama', 'Uygulama', () => {
+          push(app.name || app.id, app.comment || app.exec || 'Aplicación', 'Aplicación', () => {
             XdgDesktopEngine.launchApp(app);
           });
         });
@@ -231,7 +231,7 @@
 
       document.querySelectorAll('.recent-doc-row[data-file]').forEach(row => {
         const file = row.getAttribute('data-file');
-        push(row.textContent, 'Son kullanılan belge', 'Belge', () => {
+        push(row.textContent, 'Documento reciente', 'Documento', () => {
           WindowManager.open('win-office');
           OfficeManager.openDocumentByName(file);
         });
@@ -240,7 +240,7 @@
       document.querySelectorAll('.shortcut-action-row').forEach(row => {
         const open = row.getAttribute('data-open');
         const action = row.getAttribute('data-action');
-        push(row.textContent, 'Hızlı kısayol', 'Kısayol', () => {
+        push(row.textContent, 'Acceso rápido', 'Atajo', () => {
           if (open) {
             WindowManager.open(open);
           } else if (action === 'quick-clean') {
@@ -253,14 +253,14 @@
       // Masaüstü simgeleri data-app-id taşır; XDG motoru üzerinden başlar.
       document.querySelectorAll('.desktop-item[data-app-id]').forEach(item => {
         const app = XdgDesktopEngine.installedApps.find(a => a.id === item.getAttribute('data-app-id'));
-        push(item.textContent, 'Masaüstü simgesi', 'Masaüstü', () => {
+        push(item.textContent, 'Ícono del escritorio', 'Escritorio', () => {
           if (app) XdgDesktopEngine.launchApp(app);
         });
       });
 
       document.querySelectorAll('.settings-nav-item').forEach(item => {
         const pane = item.getAttribute('data-pane');
-        push(item.textContent, 'Sistem ayarları', 'Ayar', () => {
+        push(item.textContent, 'Ajustes del sistema', 'Ajuste', () => {
           WindowManager.open('win-settings');
           if (pane) {
             setTimeout(() => document.querySelector(`.settings-nav-item[data-pane="${pane}"]`)?.click(), 60);
@@ -308,14 +308,14 @@
         clearEl(box);
         const emp = document.createElement('div');
         emp.className = 'search-empty';
-        emp.textContent = 'Eşleşen sonuç yok';
+        emp.textContent = 'Sin resultados coincidentes';
         box.appendChild(emp);
         return;
       }
 
       box.innerHTML = safeHtml`${this.hits.map((it, i) => safeHtml`
         <div class="search-result-row" role="option" data-i="${i}" tabindex="-1">
-          <span class="result-glyph">${it.title.trim().charAt(0).toLocaleUpperCase('tr')}</span>
+          <span class="result-glyph">${it.title.trim().charAt(0).toLocaleUpperCase('es')}</span>
           <span class="result-text">
             <span class="result-title">${it.title}</span>
             <span class="result-desc">${it.desc || ''}</span>
@@ -588,8 +588,8 @@
         const target = card.getAttribute('data-open');
         if (launch) {
           TauriBridge.invoke('launch_application', { exec: launch })
-            .then(() => ReportManager.showToast('Uygulama başlatıldı.'))
-            .catch((err) => ReportManager.showToast(`Başlatılamadı: ${err.message || err}`));
+            .then(() => ReportManager.showToast('Aplicación iniciada.'))
+            .catch((err) => ReportManager.showToast(`No se pudo iniciar: ${err.message || err}`));
         } else if (target) {
           WindowManager.open(target);
         }
@@ -610,8 +610,8 @@
         const target = card.getAttribute('data-open');
         const key = cardPinKey(card);
         menu.innerHTML = `
-          <div class="ctx-item" data-act="open"><span>Aç / Başlat</span></div>
-          <div class="ctx-item ctx-danger" data-act="unpin"><span>Sabitlemeden Kaldır</span></div>
+          <div class="ctx-item" data-act="open"><span>Abrir / Iniciar</span></div>
+          <div class="ctx-item ctx-danger" data-act="unpin"><span>Desanclar</span></div>
         `;
         menu.style.left = `${Math.min(e.clientX, window.innerWidth - 210)}px`;
         menu.style.top = `${Math.min(e.clientY, window.innerHeight - 100)}px`;
@@ -634,7 +634,7 @@
               if (!hidden.includes(key)) hidden.push(key);
               writeHiddenStaticPins(hidden);
               syncStaticPinnedVisibility();
-              ReportManager?.showToast('Uygulama sabitlemeden kaldırıldı.');
+              ReportManager?.showToast('Aplicación desanclada.');
             }
           });
         });
@@ -687,10 +687,10 @@
       const isDynamic = pinBtn.classList.contains('taskbar-dynamic-pin');
       const isAI = pinBtn.id === 'quick-ai-btn';
       const pinMenuRows = [
-        { act: 'open', label: 'Aç' },
-        ...(isDynamic ? [{ act: 'unpin', label: 'Panelden Kaldır' }] : []),
-        ...(!isDynamic && !isAI ? [{ act: 'hide', label: 'Panelden Gizle' }] : []),
-        { act: 'settings', label: 'Panel Ayarları' }
+        { act: 'open', label: 'Abrir' },
+        ...(isDynamic ? [{ act: 'unpin', label: 'Quitar del panel' }] : []),
+        ...(!isDynamic && !isAI ? [{ act: 'hide', label: 'Ocultar del panel' }] : []),
+        { act: 'settings', label: 'Ajustes del panel' }
       ];
       pinMenuRows.forEach(r => {
         const item = document.createElement('div');
@@ -735,7 +735,7 @@
           if (!hidden.includes(pinBtn.id)) hidden.push(pinBtn.id);
           SafeStorage.setItem('ankora_hidden_pins', JSON.stringify(hidden));
           pinBtn.style.display = 'none';
-          ReportManager?.showToast('Simge panelden gizlendi. Geri getirmek için Ayarlar > Alt Panel.');
+          ReportManager?.showToast('Ícono ocultado del panel. Para restaurarlo ve a Ajustes > Panel inferior.');
         } else if (act === 'settings') {
           WindowManager.open('win-settings');
           document.querySelector('.settings-nav-item[data-pane="pane-set-panel"]')?.click();
@@ -833,8 +833,8 @@
         el.addEventListener('click', () => {
           if (item.launch) {
             TauriBridge.invoke('launch_application', { exec: item.launch })
-              .then(() => ReportManager.showToast('Brave Browser başlatıldı.'))
-              .catch((err) => ReportManager.showToast(`Başlatılamadı: ${err.message || err}`));
+              .then(() => ReportManager.showToast('Brave Browser iniciado.'))
+              .catch((err) => ReportManager.showToast(`No se pudo iniciar: ${err.message || err}`));
             return;
           }
           if (item.action === 'show-desktop') {
@@ -863,12 +863,12 @@
     const btnLaunchBrave = document.getElementById('btn-launch-brave-direct');
     if (btnLaunchBrave) {
       btnLaunchBrave.addEventListener('click', async () => {
-        Terminal.log('[AYAZ] Brave Browser başlatılıyor...', 'cmd');
+        Terminal.log('[AURA] Iniciando Brave Browser...', 'cmd');
         try {
           await TauriBridge.invoke('launch_application', { exec: 'brave-browser' });
-          ReportManager.showToast('Brave Web Tarayıcı başlatıldı.');
+          ReportManager.showToast('Navegador web Brave iniciado.');
         } catch (e) {
-          ReportManager.showToast(`Brave başlatılamadı: ${e.message || e}`);
+          ReportManager.showToast(`No se pudo iniciar Brave: ${e.message || e}`);
         }
       });
     }
@@ -930,7 +930,7 @@
         if (AIAgent.miniFeed && AIAgent.miniFeed.children.length === 0) {
           const welcomeMsg = document.createElement('div');
           welcomeMsg.className = 'ai-mini-entry m-bot';
-          welcomeMsg.textContent = 'Ankora AI hazır. Uygulama açtırabilir ("Terminali aç"), yüz değiştirebilir ("Bakır yüzüne geç"), paket kurulum planı oluşturabilir ("VLC kur") veya sistem doktorunu çalıştırabilirsin.';
+          welcomeMsg.textContent = 'Aura AI está listo. Puedes pedirle abrir aplicaciones ("Abre la terminal"), cambiar de interfaz ("Cambia a estilo Cobre"), crear un plan de instalación ("Instala VLC") o ejecutar el diagnóstico del sistema.';
           AIAgent.miniFeed.appendChild(welcomeMsg);
         }
         const miniInput = document.getElementById('ai-mini-input');
@@ -984,7 +984,7 @@
         sideWatchBtn.classList.toggle('watching', AIAgent.watchScreen);
       }
       const status = document.getElementById('ai-mini-status');
-      if (status) status.textContent = AIAgent.watchScreen ? 'İzliyor' : 'Hazır';
+      if (status) status.textContent = AIAgent.watchScreen ? 'Observando' : 'Listo';
       window.setAiWatchWave(AIAgent.watchScreen);
     };
 
@@ -999,8 +999,8 @@
           if (winToggle) winToggle.checked = AIAgent.watchScreen;
           window.syncAiMiniWatch();
           ReportManager?.showToast(AIAgent.watchScreen
-            ? 'Ekran izleme: açık — her soruda ekran karesi ajana gider.'
-            : 'Ekran izleme: kapalı.');
+            ? 'Monitoreo de pantalla: activado — se enviará una captura en cada consulta.'
+            : 'Monitoreo de pantalla: desactivado.');
         });
       }
       aiMiniBtn.addEventListener('click', (e) => {
@@ -1110,8 +1110,8 @@
       qsFocus.addEventListener('click', () => {
         const isActive = qsFocus.classList.toggle('active');
         const sub = document.getElementById('qs-focus-sub');
-        if (sub) sub.textContent = isActive ? 'Açık' : 'Kapalı';
-        Terminal.log(`[ODAKLANMA] Bildirim kalkanı: ${isActive ? 'Açık (Sessiz mod)' : 'Kapalı'}`, 'cmd');
+        if (sub) sub.textContent = isActive ? 'Activado' : 'Desactivado';
+        Terminal.log(`[ENFOQUE] Escudo de notificaciones: ${isActive ? 'Activado (Modo silencio)' : 'Desactivado'}`, 'cmd');
       });
     }
 
@@ -1120,8 +1120,8 @@
       qsBattery.addEventListener('click', () => {
         const isActive = qsBattery.classList.toggle('active');
         const sub = document.getElementById('qs-saver-sub');
-        if (sub) sub.textContent = isActive ? 'Açık' : 'Kapalı';
-        Terminal.log(`[GÜÇ] Pil tasarruf modu: ${isActive ? 'Devrede' : 'Standart'}`, 'cmd');
+        if (sub) sub.textContent = isActive ? 'Activado' : 'Desactivado';
+        Terminal.log(`[ENERGÍA] Modo ahorro de batería: ${isActive ? 'Activado' : 'Estándar'}`, 'cmd');
       });
     }
 
@@ -1134,16 +1134,16 @@
       let quickVolTimer = 0;
       quickVolSlider.addEventListener('input', (e) => {
         const val = e.target.value;
-        if (quickVolLabel) quickVolLabel.textContent = `%${val}`;
-        if (trayVolBtn) trayVolBtn.title = `Ses Çıkışı: %${val}`;
+        if (quickVolLabel) quickVolLabel.textContent = `${val}%`;
+        if (trayVolBtn) trayVolBtn.title = `Salida de audio: ${val}%`;
         const settingsVol = document.getElementById('ctrl-volume');
         const settingsVolLabel = document.getElementById('volume-val-label');
         if (settingsVol) settingsVol.value = val;
-        if (settingsVolLabel) settingsVolLabel.textContent = `%${val}`;
+        if (settingsVolLabel) settingsVolLabel.textContent = `${val}%`;
         clearTimeout(quickVolTimer);
         quickVolTimer = setTimeout(() => {
           TauriBridge.invoke('set_volume', { level: parseInt(val, 10) }).catch((err) => {
-            ReportManager.showToast(`Ses düzeyi ayarlanamadı: ${err.message || err}`, 'error');
+            ReportManager.showToast(`No se pudo ajustar el volumen: ${err.message || err}`, 'error');
           });
         }, 150);
       });
@@ -1170,7 +1170,7 @@
       let quickBrightTimer = 0;
       quickBrightSlider.addEventListener('input', (e) => {
         const val = Number(e.target.value);
-        if (quickBrightLabel) quickBrightLabel.textContent = `%${val}`;
+        if (quickBrightLabel) quickBrightLabel.textContent = `${val}%`;
         if (screenDimmer) {
           const dimPct = ((100 - val) / 100) * 0.75;
           screenDimmer.style.display = dimPct > 0.005 ? 'block' : 'none';
@@ -1180,7 +1180,7 @@
         const settingsBright = document.getElementById('ctrl-brightness');
         const settingsBrightLabel = document.getElementById('brightness-val-label');
         if (settingsBright) settingsBright.value = String(val);
-        if (settingsBrightLabel) settingsBrightLabel.textContent = `%${val}`;
+        if (settingsBrightLabel) settingsBrightLabel.textContent = `${val}%`;
         SafeStorage.setItem('ankora_brightness', String(val));
         clearTimeout(quickBrightTimer);
         quickBrightTimer = setTimeout(() => {
@@ -1225,11 +1225,11 @@
       const title = document.getElementById('cal-month-title');
       if (!grid || !title) return;
 
-      const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
       title.textContent = `${months[calMonth]} ${calYear}`;
 
       clearEl(grid);
-      ['Pz', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].forEach(dn => {
+      ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].forEach(dn => {
         const s = document.createElement('span');
         s.className = 'cal-day-name';
         s.textContent = dn;
@@ -1304,7 +1304,7 @@
       if (!open.length) {
         const empty = document.createElement('div');
         empty.className = 'cal-today-empty';
-        empty.textContent = 'Bugün için açık görev yok.';
+        empty.textContent = 'No hay tareas pendientes para hoy.';
         list.appendChild(empty);
       } else {
         open.slice(0, 8).forEach(it => {
@@ -1322,7 +1322,7 @@
           list.appendChild(row);
         });
       }
-      if (count) count.textContent = open.length ? `${open.length} açık` : 'temiz';
+      if (count) count.textContent = open.length ? `${open.length} pendiente(s)` : 'al día';
     };
     window.refreshDayPlan = () => {
       try {
@@ -1361,7 +1361,7 @@
           clearEl(list);
           const emp = document.createElement('div');
           emp.style.cssText = 'padding:10px;text-align:center;font-size:11px;color:var(--text-muted);';
-          emp.textContent = 'Yeni bildirim yok.';
+          emp.textContent = 'No hay notificaciones nuevas.';
           list.appendChild(emp);
         }
       });
@@ -1421,8 +1421,8 @@
       const h = prefs.clock24 ? String(hh).padStart(2, '0') : String(hh);
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
-      const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
       const dayStr = days[now.getDay()];
       const dateNum = now.getDate();
       const monthStr = months[now.getMonth()];
@@ -1461,32 +1461,32 @@
       ctxMenu.innerHTML = `
         <div class="ctx-item" data-action="term">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
-          <span>Yeni Terminal Aç</span>
+          <span>Abrir nueva Terminal</span>
         </div>
         <div class="ctx-item" data-action="office">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          <span>Ankora Office</span>
+          <span>Aura Office</span>
         </div>
         <div class="ctx-item" data-action="updater">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          <span>Ayaz Güncelleyici</span>
+          <span>Actualizador Aura</span>
         </div>
         <div class="ctx-item" data-action="wallpaper">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-          <span>Duvar Kağıdını Değiştir</span>
+          <span>Cambiar fondo de pantalla</span>
         </div>
         <div class="ctx-divider"></div>
         <div class="ctx-item" data-action="toggle-icons">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          <span>Masaüstü Simgelerini Gizle / Göster</span>
+          <span>Ocultar / Mostrar íconos del escritorio</span>
         </div>
         <div class="ctx-item" data-action="toggle-dynamic-island">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="6" rx="3"></rect><circle cx="8" cy="6" r="1" fill="currentColor"></circle><line x1="12" y1="6" x2="16" y2="6"></line></svg>
-          <span>Dinamik Ada / Kapsülü Aç / Kapat</span>
+          <span>Activar / Desactivar Isla Dinámica</span>
         </div>
         <div class="ctx-item" data-action="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          <span>Sistem Ayarları</span>
+          <span>Ajustes del sistema</span>
         </div>
       `;
       document.body.appendChild(ctxMenu);
@@ -1574,24 +1574,24 @@
 
       const createDesktopFolderFlow = async () => {
         const deskDir = await resolveDesktopDir();
-        const defName = await nextDesktopLeaf(deskDir, 'Yeni Klasör');
-        const folderName = prompt('Masaüstünde yeni klasör adı:', defName);
+        const defName = await nextDesktopLeaf(deskDir, 'Nueva Carpeta');
+        const folderName = prompt('Nombre de la nueva carpeta en el escritorio:', defName);
         if (!folderName || !folderName.trim()) return;
         const clean = folderName.trim().replace(/[\\/:*?"<>|\0]/g, '');
         if (!clean) {
-          ReportManager?.showToast('Geçersiz klasör adı.', 'error');
+          ReportManager?.showToast('Nombre de carpeta inválido.', 'error');
           return;
         }
         const finalName = await nextDesktopLeaf(deskDir, clean);
         const fullPath = `${deskDir.replace(/\/+$/, '')}/${finalName}`;
         try {
           await TauriBridge.invoke('create_folder', { path: fullPath });
-          Terminal.log(`[MASAÜSTÜ] Klasör oluşturuldu: ${finalName}`, 'success');
-          ReportManager?.showToast(`'${finalName}' klasörü masaüstünde oluşturuldu.`);
+          Terminal.log(`[ESCRITORIO] Carpeta creada: ${finalName}`, 'success');
+          ReportManager?.showToast(`Carpeta '${finalName}' creada en el escritorio.`);
           if (typeof FileManager !== 'undefined') FileManager.refresh();
           if (typeof DesktopFiles !== 'undefined' && DesktopFiles.refresh) DesktopFiles.refresh();
         } catch (err) {
-          ReportManager?.showToast(`Klasör oluşturulamadı: ${err.message || err}`, 'error');
+          ReportManager?.showToast(`No se pudo crear la carpeta: ${err.message || err}`, 'error');
         }
       };
 
@@ -1626,7 +1626,7 @@
           } else if (selEl.classList.contains('folder-item') && selEl.dataset.groupId && typeof XdgDesktopEngine !== 'undefined') {
             const grp = XdgDesktopEngine.groupById(selEl.dataset.groupId);
             if (grp) {
-              const next = prompt('Kategori adı:', grp.name);
+              const next = prompt('Nombre de la categoría:', grp.name);
               if (next && next.trim()) XdgDesktopEngine.renameGroup(grp.id, next);
             }
           }
@@ -1634,20 +1634,20 @@
           e.preventDefault();
           if (selEl.classList.contains('file-item') && selEl.dataset.filePath) {
             const p = selEl.dataset.filePath;
-            const nm = selEl.dataset.fileName || 'Öge';
+            const nm = selEl.dataset.fileName || 'Elemento';
             if (e.shiftKey) {
-              if (!confirm(`'${nm}' kalıcı olarak silinsin mi? Bu işlem geri alınamaz!`)) return;
+              if (!confirm(`¿Eliminar '${nm}' permanentemente? ¡Esta acción no se puede deshacer!`)) return;
               TauriBridge.invoke('delete_file', { path: p })
-                .then(() => { ReportManager?.showToast('Öge kalıcı olarak silindi.'); DesktopFiles?.refresh?.(); })
-                .catch(err => ReportManager?.showToast(`Silinemedi: ${err.message || err}`, 'error'));
+                .then(() => { ReportManager?.showToast('Elemento eliminado permanentemente.'); DesktopFiles?.refresh?.(); })
+                .catch(err => ReportManager?.showToast(`No se pudo eliminar: ${err.message || err}`, 'error'));
             } else {
               TauriBridge.invoke('move_to_trash', { path: p })
-                .then(() => { ReportManager?.showToast(`'${nm}' çöp kutusuna taşındı.`); DesktopFiles?.refresh?.(); })
-                .catch(err => ReportManager?.showToast(`Silinemedi: ${err.message || err}`, 'error'));
+                .then(() => { ReportManager?.showToast(`'${nm}' movido a la papelera.`); DesktopFiles?.refresh?.(); })
+                .catch(err => ReportManager?.showToast(`No se pudo eliminar: ${err.message || err}`, 'error'));
             }
           } else if (selEl.classList.contains('folder-item') && selEl.dataset.groupId && typeof XdgDesktopEngine !== 'undefined') {
             const grp = XdgDesktopEngine.groupById(selEl.dataset.groupId);
-            if (grp && confirm(`'${grp.name}' kategorisi silinsin mi?`)) {
+            if (grp && confirm(`¿Eliminar la categoría '${grp.name}'?`)) {
               XdgDesktopEngine.deleteGroup(grp.id);
             }
           }
@@ -1665,8 +1665,8 @@
           } else if (act === 'new-text') {
             (async () => {
               const deskDir = await resolveDesktopDir();
-              const defName = await nextDesktopLeaf(deskDir, 'Yeni Belge.txt');
-              const docName = prompt('Yeni metin belgesi adı:', defName);
+              const defName = await nextDesktopLeaf(deskDir, 'Nuevo Documento.txt');
+              const docName = prompt('Nombre del nuevo documento de texto:', defName);
               if (!docName || !docName.trim()) return;
               const clean = docName.trim().replace(/[\\/:*?"<>|\0]/g, '');
               if (!clean) return;
@@ -1674,8 +1674,8 @@
               const fullPath = `${deskDir.replace(/\/+$/, '')}/${finalName}`;
               try {
                 await TauriBridge.invoke('write_text_file', { path: fullPath, content: '' });
-                Terminal.log(`[MASAÜSTÜ] Metin belgesi oluşturuldu: ${finalName}`, 'success');
-                ReportManager?.showToast(`'${finalName}' belgesi masaüstünde oluşturuldu.`);
+                Terminal.log(`[ESCRITORIO] Documento de texto creado: ${finalName}`, 'success');
+                ReportManager?.showToast(`Documento '${finalName}' creado en el escritorio.`);
                 if (typeof FileManager !== 'undefined') FileManager.refresh();
                 if (typeof DesktopFiles !== 'undefined' && DesktopFiles.refresh) DesktopFiles.refresh();
               } catch (err) {
@@ -1683,19 +1683,19 @@
               }
             })();
           } else if (act === 'new-group') {
-            const groupName = prompt('Uygulama kategorisi adı:', 'Yeni Kategori');
+            const groupName = prompt('Nombre de la categoría de aplicaciones:', 'Nueva Categoría');
             if (groupName && groupName.trim() && typeof XdgDesktopEngine !== 'undefined') {
               const group = XdgDesktopEngine.createGroup(groupName);
               XdgDesktopEngine.renderToDesktop();
               if (typeof DesktopFiles !== 'undefined' && DesktopFiles.refresh) DesktopFiles.refresh();
-              ReportManager?.showToast(`'${group.name}' kategorisi oluşturuldu. Çift tıklayarak içinden "+ Uygulama Ekle" diyebilirsiniz.`);
+              ReportManager?.showToast(`Categoría '${group.name}' creada. Haz doble clic para abrirla y usar "+ Agregar aplicación".`);
             }
           } else if (act === 'term') {
             WindowManager.open('win-terminal');
           } else if (act === 'paste-desktop') {
             const clips = (typeof FileManager !== 'undefined' && Array.isArray(FileManager.clipboard)) ? FileManager.clipboard : [];
             if (!clips.length) {
-              ReportManager?.showToast('Panoda öge yok.', 'error');
+              ReportManager?.showToast('No hay elementos en el portapapeles.', 'error');
             } else {
               (async () => {
                 const dest = await resolveDesktopDir();
@@ -1703,9 +1703,9 @@
                 for (const cl of clips) {
                   try {
                     const m = await TauriBridge.invoke('copy_path_c', { sourcePath: cl.path, destPath: dest, moveOp: wasCut });
-                    ReportManager?.showToast(m || 'Yapıştırıldı.');
+                    ReportManager?.showToast(m || 'Pegado.');
                   } catch (err) {
-                    ReportManager?.showToast(`Yapıştırılamadı: ${err.message || err}`, 'error');
+                    ReportManager?.showToast(`No se pudo pegar: ${err.message || err}`, 'error');
                   }
                 }
                 if (wasCut) { FileManager.clipboard = []; FileManager.clipboardOp = null; }
@@ -1739,7 +1739,7 @@
               const isHidden = icons.style.display === 'none';
               icons.style.display = isHidden ? '' : 'none';
               if (isHidden && typeof XdgDesktopEngine !== 'undefined') XdgDesktopEngine.layoutDesktopIcons(icons);
-              Terminal.log(`[MASAÜSTÜ] Simgeler: ${isHidden ? 'Görünür' : 'Gizlendi'}`, 'cmd');
+              Terminal.log(`[ESCRITORIO] Íconos: ${isHidden ? 'Visibles' : 'Ocultos'}`, 'cmd');
             }
           } else if (act === 'toggle-dynamic-island') {
             if (typeof DynamicIsland !== 'undefined') {
@@ -1770,9 +1770,9 @@
               await XdgDesktopEngine.rescanXdgApps(false);
               ok = true;
             }
-            ReportManager.showToast(ok ? 'Uygulama listesi tarandı.' : 'Tarama başlatılamadı.');
+            ReportManager.showToast(ok ? 'Lista de aplicaciones escaneada.' : 'No se pudo iniciar el escaneo.');
           } catch (e) {
-            ReportManager.showToast(`Tarama hatası: ${e.message || e}`);
+            ReportManager.showToast(`Error de escaneo: ${e.message || e}`);
           } finally {
             btnRescan.disabled = false;
           }
@@ -1813,7 +1813,7 @@
       if (!apps.length) {
         const emp = document.createElement('div');
         emp.style.cssText = 'padding: 18px; text-align: center; color: var(--text-muted, #64748b); font-size: 12px;';
-        emp.textContent = 'Uygulama bulunamadı.';
+        emp.textContent = 'No se encontraron aplicaciones.';
         listEl.appendChild(emp);
         if (statusEl) statusEl.textContent = '—';
         return;
@@ -1833,7 +1833,7 @@
         btnMenu.className = 'btn btn-secondary btn-sm';
         btnMenu.style.cssText = 'padding:5px 10px;font-size:11px;';
         const menuHidden = app.is_menu_hidden === true;
-        btnMenu.textContent = menuHidden ? 'Menüde Göster' : 'Menüde Gizle';
+        btnMenu.textContent = menuHidden ? 'Mostrar en el menú' : 'Ocultar del menú';
         btnMenu.addEventListener('click', () => {
           this.setAppFlag(app, 'is_menu_hidden', !menuHidden);
         });
@@ -1842,7 +1842,7 @@
         btnDesk.className = 'btn btn-secondary btn-sm';
         btnDesk.style.cssText = 'padding:5px 10px;font-size:11px;';
         const onDesk = app.on_desktop !== false;
-        btnDesk.textContent = onDesk ? 'Masaüstünden Kaldır' : 'Masaüstüne Ekle';
+        btnDesk.textContent = onDesk ? 'Quitar del escritorio' : 'Agregar al escritorio';
         btnDesk.addEventListener('click', () => {
           this.setAppFlag(app, 'on_desktop', onDesk ? false : true);
         });
@@ -1850,18 +1850,18 @@
         const btnDel = document.createElement('button');
         btnDel.className = 'btn btn-secondary btn-sm ctx-danger';
         btnDel.style.cssText = 'padding:5px 10px;font-size:11px;color:#ef4444;';
-        btnDel.title = 'Kısayolu (masaüstü + başlat menüsü girdisi) kaldırır';
-        btnDel.textContent = 'Kısayolu Kaldır';
+        btnDel.title = 'Elimina el acceso directo (escritorio + menú de inicio)';
+        btnDel.textContent = 'Quitar acceso directo';
         btnDel.addEventListener('click', () => {
-          if (!confirm(`'${app.name}' kısayolu kaldırılsın mı? (Mağaza kurulumluysa paket de kaldırılır)`)) return;
+          if (!confirm(`¿Quitar el acceso directo de '${app.name}'? (Si se instaló desde la tienda, también se desinstalará el paquete)`)) return;
           try {
             if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.removeApplication) {
               XdgDesktopEngine.removeApplication(app.id);
-              ReportManager.showToast(`'${app.name}' kısayolu kaldırıldı.`);
+              ReportManager.showToast(`Acceso directo de '${app.name}' quitado.`);
               document.dispatchEvent(new CustomEvent('ayaz-apps-changed'));
             }
           } catch (e) {
-            ReportManager.showToast(`Kaldırma hatası: ${e.message || e}`);
+            ReportManager.showToast(`Error al quitar: ${e.message || e}`);
           }
         });
 
@@ -1873,7 +1873,7 @@
       });
       listEl.appendChild(frag);
 
-      if (statusEl) statusEl.textContent = `${apps.length} uygulama listede görünüyor.`;
+      if (statusEl) statusEl.textContent = `${apps.length} aplicaciones en la lista.`;
     },
 
     setAppFlag(app, key, value) {
@@ -1887,7 +1887,7 @@
       try { SafeStorage.setItem('ankora_xdg_apps', JSON.stringify(XdgDesktopEngine.installedApps)); } catch (e) {}
       if (typeof XdgDesktopEngine.renderToStartMenu === 'function') XdgDesktopEngine.renderToStartMenu();
       if (typeof XdgDesktopEngine.renderToDesktop === 'function') XdgDesktopEngine.renderToDesktop();
-      ReportManager.showToast(`'${app.name}' güncellendi.`);
+      ReportManager.showToast(`'${app.name}' actualizado.`);
       this.render();
     }
   };
@@ -1933,22 +1933,22 @@
         const me = await TauriBridge.invoke('system_user_info', {});
         this.currentUserId = me ? me.username : null;
         if (labelCurrent) {
-          labelCurrent.textContent = `${me.username} (UID ${me.uid})${me.full_name ? ' — ' + me.full_name : ''}; ${me.in_sudo_group ? 'Yönetici grubunda (sudo)' : 'Standart kullanıcı'}`;
+          labelCurrent.textContent = `${me.username} (UID ${me.uid})${me.full_name ? ' — ' + me.full_name : ''}; ${me.in_sudo_group ? 'En grupo administrador (sudo)' : 'Usuario estándar'}`;
         }
       } catch (e) {
-        if (labelCurrent) labelCurrent.textContent = 'Bilgi alınamadı: ' + (e.message || e);
+        if (labelCurrent) labelCurrent.textContent = 'No se pudo obtener la información: ' + (e.message || e);
       }
 
       try {
         const users = await TauriBridge.invoke('list_system_users');
         this.users = Array.isArray(users) ? users : [];
-        if (statusEl) statusEl.textContent = `${this.users.length} kullanıcı hesabı bulundu.`;
+        if (statusEl) statusEl.textContent = `Se encontraron ${this.users.length} cuenta(s) de usuario.`;
 
         clearEl(listEl);
         if (!this.users.length) {
           const emp = document.createElement('div');
           emp.style.cssText = 'padding:10px;color:var(--text-muted,#64748b);font-size:12px;text-align:center;';
-          emp.textContent = 'Kullanıcı hesabı görünmüyor.';
+          emp.textContent = 'No se ven cuentas de usuario.';
           listEl.appendChild(emp);
           return;
         }
@@ -1959,7 +1959,7 @@
 
           const info = document.createElement('div');
           info.style.cssText = 'flex:1;min-width:0;';
-          const curBadge = u.is_current ? trustedHtml(' <span style="font-weight:400;font-size:10.5px;color:var(--accent-active);">(bu oturum)</span>') : '';
+          const curBadge = u.is_current ? trustedHtml(' <span style="font-weight:400;font-size:10.5px;color:var(--accent-active);">(esta sesión)</span>') : '';
           const sudoBadge = u.in_sudo_group ? trustedHtml(' <span style="font-weight:400;font-size:10.5px;color:#fbbf24;">sudo</span>') : '';
           info.innerHTML = safeHtml`<div style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${u.username}${curBadge}${sudoBadge}</div>
             <div style="font-size:10.5px;color:var(--text-muted,#64748b);">UID ${u.uid} · ${u.shell || ''}</div>`;
@@ -1967,17 +1967,17 @@
           const btnDel = document.createElement('button');
           btnDel.className = 'btn btn-secondary btn-sm';
           btnDel.style.cssText = 'padding:5px 10px;font-size:11px;color:#ef4444;';
-          btnDel.textContent = 'Kaldır';
+          btnDel.textContent = 'Eliminar';
           btnDel.disabled = !!u.is_current;
-          btnDel.title = u.is_current ? 'Aktif oturum kullanıcı hesabı kaldırılamaz.' : 'Kullanıcı hesabını ve ev dizinini kaldırır';
+          btnDel.title = u.is_current ? 'No se puede eliminar la cuenta de usuario de la sesión activa.' : 'Elimina la cuenta de usuario y su carpeta personal';
           btnDel.addEventListener('click', async () => {
-            if (!confirm(`'${u.username}' kullanıcı hesabı ve ev dizini kaldırılsın mı?`)) return;
+            if (!confirm(`¿Eliminar la cuenta de usuario '${u.username}' y su carpeta personal?`)) return;
             try {
               const msg = await TauriBridge.invoke('system_user_remove', { username: u.username });
-              ReportManager.showToast(msg || 'Kullanıcı kaldırıldı.');
+              ReportManager.showToast(msg || 'Usuario eliminado.');
               this.refresh();
             } catch (err) {
-              ReportManager.showToast(`Kaldırılamadı: ${err.message || err}`);
+              ReportManager.showToast(`No se pudo eliminar: ${err.message || err}`);
             }
           });
 
@@ -1986,7 +1986,7 @@
           listEl.appendChild(row);
         });
       } catch (e) {
-        if (statusEl) statusEl.textContent = 'Liste alınamadı: ' + (e.message || e);
+        if (statusEl) statusEl.textContent = 'No se pudo obtener la lista: ' + (e.message || e);
       }
     },
 
@@ -2000,18 +2000,18 @@
       const password = passEl.value || '';
       const fullName = (fullEl && fullEl.value || '').trim();
 
-      if (!username) { ReportManager.showToast('Kullanıcı adı boş olamaz.'); return; }
-      if (!password) { ReportManager.showToast('Parola boş olamaz.'); return; }
+      if (!username) { ReportManager.showToast('El nombre de usuario no puede estar vacío.'); return; }
+      if (!password) { ReportManager.showToast('La contraseña no puede estar vacía.'); return; }
 
       try {
         const msg = await TauriBridge.invoke('system_user_add', { username, password, fullName: fullName || null });
-        ReportManager.showToast(msg || 'Kullanıcı oluşturuldu.');
+        ReportManager.showToast(msg || 'Usuario creado.');
         nameEl.value = '';
         passEl.value = '';
         if (fullEl) fullEl.value = '';
         this.refresh();
       } catch (e) {
-        ReportManager.showToast(`Kullanıcı oluşturulamadı: ${e.message || e}`);
+        ReportManager.showToast(`No se pudo crear el usuario: ${e.message || e}`);
       }
     }
   };
@@ -2046,16 +2046,16 @@
           if (act === 'menu-editor') {
             MenuEditor.open();
           } else if (act === 'menu-size') {
-            const level = prompt('Menü boyutu: 1 = Küçük, 2 = Olağan, 3 = Büyük', '2');
+            const level = prompt('Tamaño del menú: 1 = Pequeño, 2 = Normal, 3 = Grande', '2');
             const scaleMap = { '1': '0.85', '2': '1', '3': '1.18' };
             const scale = scaleMap[String(level).trim()] || '1';
             document.querySelectorAll('.start-flyout').forEach(f => { f.style.zoom = scale; });
             SafeStorage.setItem('ankora_menu_size', scale);
-            ReportManager.showToast(`Menü boyutu: ${scale === '1' ? 'Olağan' : (scale === '0.85' ? 'Küçük' : 'Büyük')}`);
+            ReportManager.showToast(`Tamaño del menú: ${scale === '1' ? 'Normal' : (scale === '0.85' ? 'Pequeño' : 'Grande')}`);
           } else if (act === 'menu-rescan') {
             if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.rescanXdgApps) {
               XdgDesktopEngine.rescanXdgApps(false);
-              ReportManager.showToast('Uygulama listesi taranıyor…');
+              ReportManager.showToast('Escaneando lista de aplicaciones…');
             }
           }
         });

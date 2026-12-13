@@ -21,43 +21,36 @@ if [ -z "$VERSION" ] && [ -f "VERSION" ]; then
 fi
 VERSION="${VERSION:-5.0.2}"
 
-# 1. Bağımlılık kontrolü
+# 1. Verificación de dependencias (sin npm; usa cargo directamente)
 MISSING_PKGS=()
-for cmd in cargo npm dpkg dpkg-deb pkg-config; do
+for cmd in cargo dpkg dpkg-deb pkg-config; do
     if ! command -v "$cmd" &>/dev/null; then
         MISSING_PKGS+=("$cmd")
     fi
 done
 
 if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
-    echo "[HATA] Aşağıdaki gerekli araçlar eksik: ${MISSING_PKGS[*]}"
-    echo "Devuan 6 (Excalibur) / Debian 13 (Trixie) / Ubuntu 24.04+: sudo apt-get update && sudo apt-get install -y pkg-config build-essential cargo rustc nodejs npm libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf"
+    echo "[ERROR] Faltan herramientas requeridas: ${MISSING_PKGS[*]}"
+    echo "Devuan 6 / Debian / Ubuntu: sudo apt-get update && sudo apt-get install -y pkg-config build-essential cargo rustc libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf"
     exit 1
 fi
 
-# 1b. WebKitGTK 4.1 geliştirme başlıkları (pkg-config ile doğrulanır — Tauri 2 + libsoup3)
+# 1b. WebKitGTK 4.1
 if ! pkg-config --exists 'webkit2gtk-4.1' 2>/dev/null; then
-    echo "[HATA] WebKitGTK 4.1 geliştirme dosyaları bulunamadı (webkit2gtk-4.1)."
-    echo "Devuan 6 (Excalibur) / Debian 13 (Trixie) / Ubuntu 24.04+: sudo apt-get install -y libwebkit2gtk-4.1-dev"
+    echo "[ERROR] No se encontraron los headers de desarrollo WebKitGTK 4.1 (webkit2gtk-4.1)."
     exit 1
 fi
 
-# 2. Node bağımlılıkları
-if [ ! -d "node_modules" ]; then
-    echo "[1/5] NPM bağımlılıkları kuruluyor..."
-    if [ -f "package-lock.json" ]; then
-        npm ci
-    else
-        npm install
-    fi
-fi
-
-# 3. Tauri CLI ile ikili ve temel .deb derlemesi
-echo "[2/5] Tauri 2 ile Ayaz DE derleniyor (v${VERSION})..."
-npm run tauri build -- --bundles deb
+# 2. Compilación release directa con Cargo
+echo "[1/5] Compilando Aura Desktop (v${VERSION}) en modo release..."
+(cd src-tauri && cargo build --release)
 
 RAW_DEB=$(ls -1t src-tauri/target/release/bundle/deb/*.deb 2>/dev/null | head -n 1 || true)
-BIN_PATH="src-tauri/target/release/ayaz-de"
+if [ -x "src-tauri/target/release/aura-de" ]; then
+    BIN_PATH="src-tauri/target/release/aura-de"
+else
+    BIN_PATH="src-tauri/target/release/ayaz-de"
+fi
 
 if [ ! -x "$BIN_PATH" ]; then
     echo "[HATA] Derlenmiş ikili bulunamadı: $BIN_PATH" >&2

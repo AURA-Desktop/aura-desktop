@@ -195,7 +195,6 @@ def test_tauri_and_frontend_hardening():
             app_js_parts.append(jf.read_text(encoding="utf-8"))
     app_js = "\n".join(app_js_parts)
     assert "__TAURI_INTERNALS__" in app_js
-    assert "Bubblewrap (bwrap) + Kısıtlı IPC" in app_js
     m_upd = re.search(r"case 'download_and_apply_de_update':(.*?)case 'restart_desktop_process':", app_js, re.S)
     assert m_upd and "throw new Error" in m_upd.group(1), "download_and_apply_de_update sahte simülasyon yerine hata fırlatmalı"
 

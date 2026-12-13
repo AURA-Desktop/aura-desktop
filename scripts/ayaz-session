@@ -45,7 +45,10 @@ fi
 #  - NVIDIA kapalı sürücü: GPU hızlandırma + X11 güvenliği için DMABUF kapalı
 #  - 3D hızlandırmasız sanal makine / yazılımsal llvmpipe: Skia çok çekirdekli CPU
 #    rasterizer (llvmpipe üstünde OpenGL çift öykünmesinin 5 FPS darboğazını kaldırır)
-export GDK_BACKEND=x11
+export GDK_BACKEND=wayland,x11
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=wayland
 # Bubblewrap (bwrap) kullanıcı ad alanı destekleniyorsa WebKit sandbox etkin kalır;
 # yalnızca kısıtlı container / eski çekirdeklerde geri düşüş uygulanır.
 if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / /bin/true >/dev/null 2>&1; then

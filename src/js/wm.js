@@ -440,7 +440,7 @@
         if (!win.querySelector('.window-resize-handle')) {
           const handle = document.createElement('div');
           handle.className = 'window-resize-handle';
-          handle.title = 'Yeniden Boyutlandır';
+          handle.title = 'Cambiar tamaño';
           win.appendChild(handle);
 
           handle.addEventListener('mousedown', (e) => {
@@ -588,7 +588,7 @@
             if (launched === true) {
               if (this._isLayerAbove) this.ensureDesktopLayer(false);
               if (typeof ReportManager !== 'undefined' && typeof ReportManager.showToast === 'function') {
-                ReportManager.showToast('Calamares kurulum sihirbazı başlatılıyor.');
+                ReportManager.showToast('Iniciando el asistente de instalación de Calamares.');
               }
               if (document.body.classList.contains('standalone-app')) {
                 setTimeout(() => TauriBridge.invoke('exit_standalone_app').catch(() => {}), 400);
@@ -748,7 +748,7 @@
       if (maxBtn) {
         const isMax = win.classList.contains('maximized');
         maxBtn.textContent = isMax ? '❐' : '□';
-        maxBtn.title = isMax ? 'Eski Boyut' : 'Büyüt';
+        maxBtn.title = isMax ? 'Restaurar' : 'Maximizar';
       }
       this.bringToFront(win);
       SessionManager.touch();
@@ -925,7 +925,7 @@
         // oralara dönüş noktalarla yapılır.
         if (!win.classList.contains('open') || win.classList.contains('ws-hide')) return;
         const titleSpan = win.querySelector('.window-meta span');
-        const title = titleSpan ? titleSpan.textContent.split('—')[0].trim() : 'Pencere';
+        const title = titleSpan ? titleSpan.textContent.split('—')[0].trim() : 'Ventana';
         const svg = win.querySelector('.window-meta svg');
         const isActive = win.classList.contains('active') && !win.classList.contains('minimized');
         const tab = makeTab(title, isActive, svg ? svg.outerHTML : '');
@@ -947,9 +947,9 @@
           e.preventDefault();
           e.stopPropagation();
           this.showTabMenu(e, [
-            { label: win.classList.contains('minimized') ? 'Geri yükle' : 'Küçült', run: () => win.classList.contains('minimized') ? toggle() : this.minimize(win) },
-            { label: win.classList.contains('maximized') ? 'Eski boyut' : 'Büyüt', run: () => this.toggleMaximize(win) },
-            { label: 'Kapat', danger: true, run: () => this.close(win) }
+            { label: win.classList.contains('minimized') ? 'Restaurar' : 'Minimizar', run: () => win.classList.contains('minimized') ? toggle() : this.minimize(win) },
+            { label: win.classList.contains('maximized') ? 'Restaurar' : 'Maximizar', run: () => this.toggleMaximize(win) },
+            { label: 'Cerrar', danger: true, run: () => this.close(win) }
           ]);
         });
         this.tabsContainer.appendChild(tab);
@@ -957,7 +957,7 @@
 
       // Gerçek X11 Yerel Uygulama Pencereleri Görev Çubuğunda Listelenir
       (this.nativeWindows || []).forEach(nw => {
-        const shortTitle = (nw.title || nw.app_name || 'Uygulama').split(/ [—–-] /).pop().trim().substring(0, 28) || nw.app_name;
+        const shortTitle = (nw.title || nw.app_name || 'Aplicación').split(/ [—–-] /).pop().trim().substring(0, 28) || nw.app_name;
         const appKey = String(nw.app_name || nw.wm_class || shortTitle).toLowerCase();
         const letter = escapeHtml((nw.app_name || '?').charAt(0).toUpperCase());
         const matchedApp = (typeof XdgDesktopEngine !== 'undefined' && Array.isArray(XdgDesktopEngine.installedApps))
@@ -1002,9 +1002,9 @@
           e.preventDefault();
           e.stopPropagation();
           this.showTabMenu(e, [
-            { label: 'Öne getir', run: activate },
-            { label: 'Küçült', run: minimize },
-            { label: 'Kapat', danger: true, run: close }
+            { label: 'Traer al frente', run: activate },
+            { label: 'Minimizar', run: minimize },
+            { label: 'Cerrar', danger: true, run: close }
           ]);
         });
         this.tabsContainer.appendChild(tab);
@@ -1129,8 +1129,8 @@
           dot.type = 'button';
           dot.className = `ws-dot${i === this.active ? ' active' : ''}`;
           dot.textContent = String(i);
-          dot.title = `Masaüstü ${i} (Tıkla ve Geç)`;
-          dot.setAttribute('aria-label', `Masaüstü ${i}`);
+          dot.title = `Escritorio ${i} (Clic para cambiar)`;
+          dot.setAttribute('aria-label', `Escritorio ${i}`);
           dot.setAttribute('aria-current', i === this.active ? 'true' : 'false');
           dot.addEventListener('click', () => this.set(i));
           host.appendChild(dot);
@@ -1156,19 +1156,19 @@
       if (wins.length === 0 && nativeWins.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'overview-empty';
-        empty.textContent = 'Açık pencere yok';
+        empty.textContent = 'No hay ventanas abiertas';
         grid.appendChild(empty);
       }
 
       wins.forEach(win => {
         const titleSpan = win.querySelector('.window-meta span');
-        const title = titleSpan ? titleSpan.textContent.split('—')[0].trim() : 'Pencere';
+        const title = titleSpan ? titleSpan.textContent.split('—')[0].trim() : 'Ventana';
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'overview-card';
         const glyph = document.createElement('span');
         glyph.className = 'overview-glyph';
-        glyph.textContent = title.charAt(0).toLocaleUpperCase('tr');
+        glyph.textContent = title.charAt(0).toLocaleUpperCase('es-CL');
         const titleEl = document.createElement('span');
         titleEl.className = 'overview-title';
         titleEl.textContent = title;
@@ -1185,11 +1185,11 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `overview-card ${nw.is_active ? 'active' : ''}`;
-        const title = (nw.title || nw.app_name || 'Uygulama').split('—')[0].trim();
+        const title = (nw.title || nw.app_name || 'Aplicación').split('—')[0].trim();
         const glyph = document.createElement('span');
         glyph.className = 'overview-glyph';
         glyph.style.cssText = 'background:var(--accent-primary);color:#fff;';
-        glyph.textContent = (nw.app_name || title).charAt(0).toLocaleUpperCase('tr');
+        glyph.textContent = (nw.app_name || title).charAt(0).toLocaleUpperCase('es-CL');
         const titleEl = document.createElement('span');
         titleEl.className = 'overview-title';
         titleEl.textContent = title;

@@ -691,13 +691,17 @@ pub async fn phone_connect_action(
                 "send-file" => {
                     let fp = payload.unwrap_or_default().trim().to_string();
                     if fp.is_empty() || fp.contains('\n') || fp.contains('\r') {
-                        return Err("Geçersiz dosya yolu.".to_string());
+                        return Err("Ruta de archivo inválida.".to_string());
                     }
                     let p = Path::new(&fp);
-                    if !p.exists() || !p.is_file() {
-                        return Err("Gönderilecek dosya bulunamadı.".to_string());
+                    let canon = fs::canonicalize(p)
+                        .map_err(|_| "Archivo a enviar no encontrado.".to_string())?;
+                    if !canon.is_file() {
+                        return Err("El destino a enviar no es un archivo regular.".to_string());
                     }
-                    cmd.args(["--share", fp.as_str()]);
+                    validate_non_system_path(&canon, false)?;
+                    let canon_s = canon.to_string_lossy().into_owned();
+                    cmd.args(["--share", canon_s.as_str()]);
                 }
                 _ => return Err("Desteklenmeyen eylem.".to_string()),
             }

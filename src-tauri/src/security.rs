@@ -270,41 +270,20 @@ fn save_credentials(map: &std::collections::HashMap<String, String>) -> Result<(
     let path = get_credentials_path();
     let json_bytes = serde_json::to_vec(map).map_err(|e| e.to_string())?;
     let encrypted = encrypt_vault_payload(&json_bytes);
-    fs::write(&path, encrypted).map_err(|e| e.to_string())?;
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+        use std::os::unix::fs::OpenOptionsExt;
+        use std::io::Write;
+        let mut opts = fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true).mode(0o600);
+        let mut f = opts.open(&path).map_err(|e| e.to_string())?;
+        f.write_all(&encrypted).map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(unix))]
+    {
+        fs::write(&path, encrypted).map_err(|e| e.to_string())?;
     }
     Ok(())
-}
-
-#[tauri::command]
-pub fn save_ai_credential(provider: String, api_key: String) -> Result<(), String> {
-    let clean_prov = provider.trim().to_lowercase();
-    let clean_key = api_key.trim().to_string();
-    let mut map = load_credentials();
-    if clean_key.is_empty() {
-        map.remove(&clean_prov);
-    } else {
-        map.insert(clean_prov, clean_key);
-    }
-    save_credentials(&map)
-}
-
-#[tauri::command]
-pub fn has_ai_credential(provider: String) -> Result<bool, String> {
-    let clean_prov = provider.trim().to_lowercase();
-    let map = load_credentials();
-    Ok(map.get(&clean_prov).map(|k| !k.is_empty()).unwrap_or(false))
-}
-
-#[tauri::command]
-pub fn delete_ai_credential(provider: String) -> Result<(), String> {
-    let clean_prov = provider.trim().to_lowercase();
-    let mut map = load_credentials();
-    map.remove(&clean_prov);
-    save_credentials(&map)
 }
 
 fn get_lock_hash_path() -> PathBuf {

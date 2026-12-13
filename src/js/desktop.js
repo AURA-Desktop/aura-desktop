@@ -36,10 +36,10 @@
       let pins = this.read(this.MENU_KEY);
       if (pins.includes(appId)) {
         pins = pins.filter(id => id !== appId);
-        ReportManager?.showToast('Menü sabitlemesi kaldırıldı.');
+        ReportManager?.showToast('Anclaje del menú quitado.');
       } else {
         pins.push(appId);
-        ReportManager?.showToast('Uygulama başlat menüsüne sabitlendi.');
+        ReportManager?.showToast('Aplicación anclada al menú de inicio.');
       }
       this.write(this.MENU_KEY, pins);
       this.renderMenuPins();
@@ -64,7 +64,7 @@
       const pinned = this.isPinnedTaskbar(app.id);
       if (pinned) {
         this.write(this.TASKBAR_KEY, this.read(this.TASKBAR_KEY).filter(p => p.id !== app.id));
-        ReportManager?.showToast('Panel simgesi kaldırıldı.');
+        ReportManager?.showToast('Ícono del panel quitado.');
       } else {
         const full = this.resolveApp(app);
         const pins = this.read(this.TASKBAR_KEY);
@@ -78,7 +78,7 @@
           flatpak: full.flatpak || ''
         });
         this.write(this.TASKBAR_KEY, pins.slice(-8)); // panelde en fazla 8 özel simge
-        ReportManager?.showToast('Uygulama görev çubuğuna eklendi.');
+        ReportManager?.showToast('Aplicación agregada a la barra de tareas.');
       }
       this.renderTaskbarPins();
     },
@@ -116,7 +116,7 @@
         `;
         const pinBox = card.querySelector('.pinned-icon-box');
         if (pinBox) this.tagIcon?.(pinBox, app) || (window.IconResolver && window.IconResolver.tagIcon(pinBox, app));
-        card.title = `${app.name || id}\n\nSağ tık: seçenekler (sabitlemeyi kaldır)`;
+        card.title = `${app.name || id}\n\nClic derecho: opciones (desanclar)`;
         card.addEventListener('click', () => {
           if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.launchApp) XdgDesktopEngine.launchApp(app);
           else TauriBridge.invoke('launch_application', { exec: app.exec || app.id });
@@ -143,7 +143,7 @@
         const app = this.resolveApp(pin);
         const btn = document.createElement('button');
         btn.className = 'taskbar-pin-btn taskbar-dynamic-pin';
-        btn.title = `${pin.name || pin.id}\n\nSağ tık: seçenekler`;
+        btn.title = `${pin.name || pin.id}\n\nClic derecho: opciones`;
         btn.dataset.pinInternal = pin.id;
         btn.dataset.pinExec = pin.exec || '';
         const placeholder = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"></rect><circle cx="12" cy="12" r="3"></circle></svg>';
@@ -161,7 +161,7 @@
             WindowManager.open(exec.replace('internal:', ''));
           } else {
             TauriBridge.invoke('launch_application', { exec })
-              .catch(err => ReportManager?.showToast(`Başlatılamadı: ${err.message || err}`, 'error'));
+              .catch(err => ReportManager?.showToast(`No se pudo iniciar: ${err.message || err}`, 'error'));
           }
         });
         btn.addEventListener('contextmenu', (e) => {
@@ -198,143 +198,121 @@
       return [
         {
           id: 'ankora-installer',
-          name: 'Sistemi Kur',
+          name: 'Instalar Aura',
           exec: 'internal:win-installer',
           targetWindow: 'win-installer',
           cat: 'sys',
-          comment: 'Ankora Linux 5.0 Sabit Diske Kurulum Sihirbazı',
+          comment: 'Asistente de instalación en disco de Aura Desktop',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: true
         },
         {
           id: 'ayaz-files',
-          name: 'Dosyalar',
+          name: 'Archivos',
           exec: 'internal:win-files',
           targetWindow: 'win-files',
           cat: 'util',
-          comment: 'Dosya Yöneticisi ve Dizin Gezgini',
-          isBuiltin: true,
-          is_installed_by_user: true,
-          on_desktop: true
-        },
-        {
-          id: 'brave-browser',
-          name: 'Brave Web Tarayıcı',
-          exec: 'brave-browser',
-          targetWindow: null,
-          cat: 'net',
-          comment: 'Hızlı, Gizlilik Odaklı Güvenli Web Tarayıcısı',
-          isBuiltin: true,
-          is_installed_by_user: true,
-          on_desktop: true
-        },
-        {
-          id: 'ankora-store',
-          name: 'Yazılım Mağazası',
-          exec: 'internal:win-store',
-          targetWindow: 'win-store',
-          cat: 'sys',
-          comment: 'Paket Yöneticisi ve Uygulama Mağazası',
+          comment: 'Gestor de archivos y explorador de directorios',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: true
         },
         {
           id: 'ankora-welcome',
-          name: 'Ankora Karşılayıcı',
+          name: 'Bienvenida Aura',
           exec: 'internal:win-welcome',
           targetWindow: 'win-welcome',
           cat: 'util',
-          comment: 'Sisteme Genel Bakış ve Hoş Geldiniz Rehberi',
+          comment: 'Resumen del sistema y guía de inicio',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ayaz-term',
-          name: 'Ayaz Uçbirim',
+          name: 'Terminal',
           exec: 'internal:win-terminal',
           targetWindow: 'win-terminal',
           cat: 'sys',
-          comment: 'Güçlü Linux Uçbirimi ve Komut Satırı',
+          comment: 'Terminal Linux y línea de comandos',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-screenshot',
-          name: 'Ekran Görüntüsü',
+          name: 'Captura de pantalla',
           exec: 'internal:win-screenshot',
           targetWindow: 'win-screenshot',
           cat: 'util',
-          comment: 'Tam ekran, pencere veya serbest alan yakalama aracı',
+          comment: 'Herramienta para capturar pantalla completa, ventana o área libre',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-office',
-          name: 'Ankora Ofis',
+          name: 'Aura Office',
           exec: 'internal:win-office',
           targetWindow: 'win-office',
           cat: 'office',
-          comment: 'Belge Düzenleyici ve Not Defteri',
+          comment: 'Editor de documentos y Bloc de notas',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ayaz-widgets',
-          name: 'Widget Merkezi',
+          name: 'Centro de Widgets',
           exec: 'internal:win-widgets',
           targetWindow: 'win-widgets',
           cat: 'util',
-          comment: 'Saat ve sistem bilgisi bileşenlerini masaüstüne yerleştirir',
+          comment: 'Coloca componentes de reloj e información del sistema en el escritorio',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-flasher',
-          name: 'USB & ISO Yazıcı',
+          name: 'Grabador USB e ISO',
           exec: 'internal:win-flasher',
           targetWindow: 'win-flasher',
           cat: 'sys',
-          comment: 'USB bellek biçimlendirici ve ISO kalıbı yazıcı',
+          comment: 'Formateador de memoria USB y grabador de imágenes ISO',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-phone-connect',
-          name: 'Telefon Bağlantısı',
+          name: 'Conexión de Teléfono',
           exec: 'internal:win-phone-connect',
           targetWindow: 'win-phone-connect',
           cat: 'net',
-          comment: 'KDE Connect ile bildirim, pano, dosya ve sunum kumandası',
+          comment: 'Notificaciones, portapapeles, archivos y control remoto con KDE Connect',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-webapp-store',
-          name: 'Web Mağazası',
+          name: 'Tienda Web',
           exec: 'internal:win-webapp-store',
           targetWindow: 'win-webapp-store',
           cat: 'net',
-          comment: 'Instagram ve tüm web sitelerini masaüstü WebApp olarak kurun',
+          comment: 'Instala Instagram y cualquier sitio web como WebApp de escritorio',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
         },
         {
           id: 'ankora-gaming-hub',
-          name: 'Oyun & Windows Merkezi',
+          name: 'Centro de Juegos y Windows',
           exec: 'internal:win-gaming-hub',
           targetWindow: 'win-gaming-hub',
           cat: 'util',
-          comment: 'Steam Proton, Heroic, Bottles, Wine ve Windows yazı tipleri',
+          comment: 'Steam Proton, Heroic, Bottles, Wine y fuentes de Windows',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
@@ -345,7 +323,7 @@
           exec: 'fatih-kalem',
           targetWindow: null,
           cat: 'office',
-          comment: 'Etkileşimli akıllı tahta ve ekran çizim/not kalemi',
+          comment: 'Pizarra interactiva y lápiz de dibujo y notas en pantalla',
           isBuiltin: true,
           is_installed_by_user: true,
           on_desktop: false
@@ -541,9 +519,9 @@
           DesktopFiles.refresh();
         }
         fresh.forEach(app => {
-          Terminal.log(`[XDG] '${app.name}' bulundu; başlat menüsüne ve masaüstüne eklendi.`, 'success');
+          Terminal.log(`[XDG] Se encontró '${app.name}'; agregado al menú de inicio y al escritorio.`, 'success');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(`Yeni uygulama: ${app.name}`);
+            ReportManager.showToast(`Nueva aplicación: ${app.name}`);
           }
         });
         return true;
@@ -626,7 +604,7 @@
           .filter(g => g && typeof g.id === 'string' && g.id)
           .map(g => ({
             id: g.id,
-            name: String(g.name || 'Kategori').slice(0, 40),
+            name: String(g.name || 'Categoría').slice(0, 40),
             items: Array.isArray(g.items) ? Array.from(new Set(g.items.filter(id => typeof id === 'string'))) : []
           }));
       } catch (e) {
@@ -655,7 +633,7 @@
 
     cleanGroupName(name) {
       const clean = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-      return clean || 'Kategori';
+      return clean || 'Categoría';
     },
 
     createGroup(name, firstAppId) {
@@ -707,7 +685,7 @@
       this.renderToDesktop();
       if (typeof DesktopFiles !== 'undefined' && DesktopFiles.refresh) DesktopFiles.refresh();
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast(`'${app.name}' → '${target.name}' kategorisine taşındı.`);
+        ReportManager.showToast(`'${app.name}' movido a la categoría '${target.name}'.`);
       }
       return true;
     },
@@ -723,7 +701,7 @@
       if (typeof DesktopFiles !== 'undefined' && DesktopFiles.refresh) DesktopFiles.refresh();
       const app = this.installedApps.find(a => a.id === appId);
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast(`'${app ? app.name : 'Uygulama'}' masaüstüne döndü.`);
+        ReportManager.showToast(`'${app ? app.name : 'Aplicación'}' volvió al escritorio.`);
       }
     },
 
@@ -746,7 +724,7 @@
       el.dataset.groupId = group.id;
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
-      el.title = `${group.name} (${apps.length} uygulama)\n• Çift tıkla aç\n• Sağ tıkla düzenle`;
+      el.title = `${group.name} (${apps.length} aplicaciones)\n• Doble clic para abrir\n• Clic derecho para editar`;
 
       const icon = document.createElement('div');
       icon.className = 'item-icon folder-preview' + (apps.length ? '' : ' empty');
@@ -805,7 +783,7 @@
       this._groupReturnFocus = document.activeElement;
       this._openGroupId = groupId;
       title.textContent = group.name;
-      if (count) count.textContent = apps.length ? `${apps.length} uygulama` : 'Henüz uygulama yok';
+      if (count) count.textContent = apps.length ? `${apps.length} aplicaciones` : 'Aún no hay aplicaciones';
       if (picker) {
         picker.hidden = true;
         picker.style.display = 'none';
@@ -813,7 +791,7 @@
       }
       if (btnRename) {
         btnRename.onclick = () => {
-          const next = prompt('Kategori adı:', group.name);
+          const next = prompt('Nombre de la categoría:', group.name);
           if (next && next.trim()) {
             this.renameGroup(group.id, next);
             this.openGroup(group.id);
@@ -834,7 +812,7 @@
           if (!candidates.length) {
             const note = document.createElement('span');
             note.style.cssText = 'font-size:12px;color:var(--text-muted,#9aa3b2);';
-            note.textContent = 'Eklenebilecek başka uygulama bulunamadı.';
+            note.textContent = 'No se encontraron más aplicaciones para agregar.';
             picker.appendChild(note);
           } else {
             candidates.slice(0, 36).forEach(cand => {
@@ -858,14 +836,14 @@
       if (!apps.length) {
         const empty = document.createElement('div');
         empty.className = 'folder-empty';
-        empty.textContent = 'Yukarıdan "+ Uygulama Ekle" düğmesine tıklayın veya masaüstü simgelerini bu kategorinin üzerine sürükleyin.';
+        empty.textContent = 'Haz clic arriba en "+ Agregar aplicación" o arrastra íconos del escritorio sobre esta categoría.';
         grid.appendChild(empty);
       } else {
         apps.forEach(app => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'folder-app';
-          btn.title = `${app.name}\n• Tıkla başlat\n• Sağ tıkla seçenekler`;
+          btn.title = `${app.name}\n• Clic para iniciar\n• Clic derecho para opciones`;
           const icon = document.createElement('div');
           icon.className = 'item-icon';
           icon.innerHTML = this.getAppSvgIcon(app);
@@ -875,7 +853,7 @@
           name.textContent = app.name;
           const ejectBtn = document.createElement('span');
           ejectBtn.className = 'folder-app-eject';
-          ejectBtn.title = 'Masaüstüne Çıkar';
+          ejectBtn.title = 'Sacar al escritorio';
           ejectBtn.textContent = '✕';
           ejectBtn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -955,10 +933,10 @@
         document.body.appendChild(menu);
       }
       menu.innerHTML = `
-        <div class="ctx-item" data-action="open"><span>Aç</span></div>
-        <div class="ctx-item" data-action="rename"><span>Yeniden Adlandır</span></div>
+        <div class="ctx-item" data-action="open"><span>Abrir</span></div>
+        <div class="ctx-item" data-action="rename"><span>Renombrar</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item ctx-danger" data-action="delete"><span>Kategoriyi Sil</span></div>
+        <div class="ctx-item ctx-danger" data-action="delete"><span>Eliminar categoría</span></div>
       `;
       const x = Math.min(e.clientX, window.innerWidth - 230);
       const y = Math.min(e.clientY, window.innerHeight - 170);
@@ -977,11 +955,11 @@
           if (act === 'open') {
             this.openGroup(group.id);
           } else if (act === 'rename') {
-            const name = prompt('Kategori adı:', group.name);
+            const name = prompt('Nombre de la categoría:', group.name);
             if (name && name.trim()) this.renameGroup(group.id, name);
           } else if (act === 'delete') {
             const appCount = this.groupApps(group).length;
-            if (!confirm(`'${group.name}' kategorisi silinsin mi? ${appCount ? 'İçindeki uygulamalar masaüstüne döner.' : ''}`)) return;
+            if (!confirm(`¿Eliminar la categoría '${group.name}'? ${appCount ? 'Las aplicaciones dentro volverán al escritorio.' : ''}`)) return;
             this.deleteGroup(group.id);
           }
         });
@@ -997,9 +975,9 @@
         document.body.appendChild(menu);
       }
       menu.innerHTML = `
-        <div class="ctx-item" data-action="launch"><span>Uygulamayı Başlat</span></div>
+        <div class="ctx-item" data-action="launch"><span>Iniciar aplicación</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" data-action="remove"><span>Masaüstüne Taşı (Kategoriden Çıkar)</span></div>
+        <div class="ctx-item" data-action="remove"><span>Mover al escritorio (Quitar de la categoría)</span></div>
       `;
       const x = Math.min(e.clientX, window.innerWidth - 230);
       const y = Math.min(e.clientY, window.innerHeight - 150);
@@ -1048,7 +1026,7 @@
         item.tabIndex = 0;
         item.setAttribute('role', 'button');
         item.setAttribute('data-app-id', app.id);
-        item.title = `${app.name} (${app.exec})\n${app.comment || ''}\n• Çift tıkla başlat\n• Sağ tıkla seçenekler`;
+        item.title = `${app.name} (${app.exec})\n${app.comment || ''}\n• Doble clic para iniciar\n• Clic derecho para opciones`;
 
         const svgIcon = this.getAppSvgIcon(app);
         item.innerHTML = safeHtml`
@@ -1206,7 +1184,7 @@
       SafeStorage.removeItem('ankora_icon_pos');
       this.layoutDesktopIcons();
       if (typeof ReportManager !== 'undefined') {
-        ReportManager.showToast('Masaüstü simgeleri hizalandı.');
+        ReportManager.showToast('Íconos del escritorio alineados.');
       }
     },
 
@@ -1291,7 +1269,7 @@
       SafeStorage.setItem('ankora_icon_pos', JSON.stringify(saved));
       this.layoutDesktopIcons(container);
       if (typeof ReportManager !== 'undefined') {
-        ReportManager.showToast(`Simgeler yeniden dizildi (${criterion === 'name' ? 'Ad' : criterion === 'size' ? 'Boyut' : criterion === 'type' ? 'Öğe Türü' : 'Tarih'}).`);
+        ReportManager.showToast(`Íconos reordenados (${criterion === 'name' ? 'Nombre' : criterion === 'size' ? 'Tamaño' : criterion === 'type' ? 'Tipo de elemento' : 'Fecha'}).`);
       }
     },
 
@@ -1411,7 +1389,7 @@
       }
 
       if (heading) heading.style.display = 'flex';
-      if (countEl) countEl.textContent = `${menuApps.length} Uygulama`;
+      if (countEl) countEl.textContent = `${menuApps.length} Apps`;
       container.style.display = 'grid';
 
       const frag = document.createDocumentFragment();
@@ -1423,7 +1401,7 @@
         card.setAttribute('role', 'button');
         card.setAttribute('data-app-id', app.id);
         card.setAttribute('data-open', app.id);
-        card.title = `${app.name} (${app.exec})\n${app.comment || ''}\n• Tıkla ve Başlat\n• Sağ tıkla seçenekler`;
+        card.title = `${app.name} (${app.exec})\n${app.comment || ''}\n• Clic para iniciar\n• Clic derecho para opciones`;
 
         const svgIcon = this.getAppSvgIcon(app);
         card.innerHTML = safeHtml`
@@ -1432,7 +1410,7 @@
           </div>
           <div class="pinned-app-meta">
             <span class="app-title">${app.name}</span>
-            <span class="app-desc">${app.comment || ((app.exec || '') + ' yazılımı')}</span>
+            <span class="app-desc">${app.comment || ('Aplicación ' + (app.exec || ''))}</span>
           </div>
         `;
         const pinIcon = card.querySelector('.pinned-icon-box');
@@ -1652,13 +1630,13 @@
     async launchApp(app) {
       if (!app) return;
       if (app.id === 'brave-browser' || app.exec === 'brave-browser') {
-        Terminal.log('[AYAZ BAŞLATICI] Brave Browser başlatılıyor...', 'cmd');
+        Terminal.log('[LANZADOR AURA] Iniciando Brave Browser...', 'cmd');
         try {
           WindowManager.ensureDesktopLayer(false);
           await TauriBridge.invoke('launch_application', { exec: 'brave-browser' });
           setTimeout(() => WindowManager.refreshNativeWindows(true), 600);
           setTimeout(() => WindowManager.refreshNativeWindows(true), 1800);
-          ReportManager.showToast('Brave Web Tarayıcı başlatıldı.');
+          ReportManager.showToast('Navegador web Brave iniciado.');
           return;
         } catch (e) {
           // Canlı ortamda kurulu değilse pencereye yönlendir
@@ -1690,22 +1668,22 @@
 
       if (isCli) {
         WindowManager.open('win-terminal');
-        Terminal.log(`[AYAZ BAŞLATICI] '${app.name}' terminal ortamında yürütülüyor: ${app.exec}`, 'cmd');
+        Terminal.log(`[LANZADOR AURA] Ejecutando '${app.name}' en terminal: ${app.exec}`, 'cmd');
         try {
           await Terminal.runCommand(app.exec || app.id);
         } catch (e) {
-          Terminal.log(`[BAŞLATMA BİLGİ] ${e}`, 'muted');
+          Terminal.log(`[INFO DE INICIO] ${e}`, 'muted');
         }
       } else {
-        Terminal.log(`[AYAZ BAŞLATICI] '${app.name}' yerel uygulama olarak başlatılıyor: ${app.exec}`, 'cmd');
+        Terminal.log(`[LANZADOR AURA] Iniciando '${app.name}' como aplicación nativa: ${app.exec}`, 'cmd');
         try {
           WindowManager.ensureDesktopLayer(false);
           await TauriBridge.invoke('launch_application', { exec: app.exec });
           setTimeout(() => WindowManager.refreshNativeWindows(true), 600);
           setTimeout(() => WindowManager.refreshNativeWindows(true), 1800);
-          Terminal.log(`[AYAZ OK] ${app.name} başlatıldı.`, 'success');
+          Terminal.log(`[AURA OK] ${app.name} iniciado.`, 'success');
         } catch (e) {
-          Terminal.log(`[BAŞLATMA HATASI] ${e}`, 'error');
+          Terminal.log(`[ERROR DE INICIO] ${e}`, 'error');
         }
       }
     },
@@ -1725,9 +1703,9 @@
           <span>${g.name}</span>
         </div>`);
       const groupSection = safeHtml`
-        <div class="context-menu-category">Kategoriye Taşı</div>
+        <div class="context-menu-category">Mover a categoría</div>
         ${groupRows}
-        <div class="ctx-item" data-action="group-new"><span>Yeni Kategori…</span></div>
+        <div class="ctx-item" data-action="group-new"><span>Nueva categoría…</span></div>
       `;
 
       const deskToggleGlyph = app.on_desktop === false
@@ -1736,37 +1714,37 @@
       menu.innerHTML = safeHtml`
         <div class="ctx-item" data-action="launch">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span>Uygulamayı Başlat</span>
+          <span>Iniciar aplicación</span>
         </div>
         <div class="ctx-item" data-action="run-program">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
-          <span>Program olarak çalıştır</span>
+          <span>Ejecutar como programa</span>
         </div>
         <div class="ctx-item" data-action="term">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
-          <span>Terminalde Aç</span>
+          <span>Abrir en Terminal</span>
         </div>
         <div class="ctx-item" data-action="store">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          <span>Mağazada Göster</span>
+          <span>Mostrar en la tienda</span>
         </div>
         <div class="ctx-item" data-action="pin-toggle">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 3h6l1 7 3 3h-4l-1 4h-4l-1-4H5l3-3z"></path></svg>
-          <span>${(app._pinned || (typeof AppPinManager !== 'undefined' && AppPinManager.isPinnedMenu(app.id))) ? 'Sabitlemeden Kaldır' : 'Başlat Menüsüne Sabitle'}</span>
+          <span>${(app._pinned || (typeof AppPinManager !== 'undefined' && AppPinManager.isPinnedMenu(app.id))) ? 'Desanclar del menú' : 'Anclar al menú de inicio'}</span>
         </div>
         <div class="ctx-item" data-action="taskbar-toggle">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="17" width="18" height="4" rx="1"></rect><rect x="5" y="10" width="14" height="4" rx="1"></rect></svg>
-          <span>${(typeof AppPinManager !== 'undefined' && AppPinManager.isPinnedTaskbar(app.id)) ? 'Araç Çubundan Kaldır' : 'Araç Çubuna Ekle'}</span>
+          <span>${(typeof AppPinManager !== 'undefined' && AppPinManager.isPinnedTaskbar(app.id)) ? 'Quitar de la barra de tareas' : 'Agregar a la barra de tareas'}</span>
         </div>
         <div class="ctx-item" data-action="desktop-toggle">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line>${trustedHtml(deskToggleGlyph)}</svg>
-          <span>${app.on_desktop === false ? 'Masaüstüne Ekle' : 'Masaüstünden Kaldır'}</span>
+          <span>${app.on_desktop === false ? 'Agregar al escritorio' : 'Quitar del escritorio'}</span>
         </div>
         ${groupSection}
         <div class="ctx-divider"></div>
         <div class="ctx-item ctx-danger" data-action="uninstall">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          <span>Masaüstünden ve Sistemden Kaldır</span>
+          <span>Desinstalar del escritorio y del sistema</span>
         </div>
       `;
 
@@ -1821,7 +1799,7 @@
           } else if (act === 'group-move') {
             this.moveAppToGroup(app.id, btn.getAttribute('data-group-id'));
           } else if (act === 'group-new') {
-            const name = prompt('Yeni kategori adı:', 'Yeni Kategori');
+            const name = prompt('Nombre de la nueva categoría:', 'Nueva Categoría');
             if (name && name.trim()) {
               const group = this.createGroup(name);
               this.moveAppToGroup(app.id, group.id);
@@ -1989,7 +1967,7 @@
           el.dataset.filePath = it.path;
           el.dataset.fileName = it.name;
           el.dataset.isDir = it.is_dir ? '1' : '0';
-          el.title = `${it.name}\n• Çift tıkla aç`;
+          el.title = `${it.name}\n• Doble clic para abrir`;
           const glyph = this.fileGlyph(it.name, it.is_dir);
           el.innerHTML = safeHtml`
             <div class="item-icon">
@@ -2056,12 +2034,12 @@
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
       el.setAttribute('data-app-id', 'sys:trash');
-      el.title = 'Çöp Kutusu\n• Çift tıkla aç';
+      el.title = 'Papelera\n• Doble clic para abrir';
       el.innerHTML = `
         <div class="item-icon">
           <img class="real-app-icon" src="icons/linux/trash.svg" alt="" draggable="false">
         </div>
-        <span class="item-name">Çöp Kutusu</span>
+        <span class="item-name">Papelera</span>
       `;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2115,7 +2093,7 @@
         }
       } catch (err) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(`Açılamadı: ${err.message || err}`, 'error');
+          ReportManager.showToast(`No se pudo abrir: ${err.message || err}`, 'error');
         }
       }
     },
@@ -2131,41 +2109,41 @@
         menu.className = 'desktop-context-menu';
         menu.innerHTML = `
           <div class="ctx-item" data-act="open">
-            <span>Aç</span>
+            <span>Abrir</span>
           </div>
           <div class="ctx-item" data-act="run-program">
-            <span>Program olarak çalıştır</span>
+            <span>Ejecutar como programa</span>
           </div>
           <div class="ctx-item" data-act="reveal">
-            <span>Dosya Yöneticisinde Göster</span>
+            <span>Mostrar en el Gestor de archivos</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-act="cut">
-            <span>Kes</span>
+            <span>Cortar</span>
           </div>
           <div class="ctx-item" data-act="copy">
-            <span>Kopyala</span>
+            <span>Copiar</span>
           </div>
           <div class="ctx-item" data-act="copy-to">
-            <span>Şuraya Kopyala...</span>
+            <span>Copiar a...</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-act="shortcut">
-            <span>Kısayol Oluştur</span>
+            <span>Crear acceso directo</span>
           </div>
           <div class="ctx-item" data-act="rename">
-            <span>Yeniden Adlandır</span>
+            <span>Renombrar</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item ctx-danger" data-act="trash">
-            <span>Çöp Kutusuna Taşı</span>
+            <span>Mover a la Papelera</span>
           </div>
           <div class="ctx-item ctx-danger" data-act="permanently-delete">
-            <span>Tamamen Sil</span>
+            <span>Eliminar permanentemente</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-act="properties">
-            <span>Özellikler</span>
+            <span>Propiedades</span>
           </div>
         `;
         document.body.appendChild(menu);
@@ -2178,8 +2156,8 @@
             DesktopFiles.openItem(target);
           } else if (act === 'run-program') {
             TauriBridge.invoke('execute_desktop_program', { path: target.path })
-              .then((msg) => ReportManager?.showToast(msg || 'Program olarak çalıştırıldı.'))
-              .catch((err) => ReportManager?.showToast(`Çalıştırılamadı: ${err.message || err}`, 'error'));
+              .then((msg) => ReportManager?.showToast(msg || 'Ejecutado como programa.'))
+              .catch((err) => ReportManager?.showToast(`No se pudo ejecutar: ${err.message || err}`, 'error'));
           } else if (act === 'reveal') {
             const dirPath = target.is_dir
               ? target.path
@@ -2196,7 +2174,7 @@
                 : [target];
               FileManager.clipboard = picks;
               FileManager.clipboardOp = act === 'cut' ? 'cut' : 'copy';
-              ReportManager.showToast(act === 'cut' ? `${picks.length} öge kesildi.` : `${picks.length} öge panoya kopyalandı.`);
+              ReportManager.showToast(act === 'cut' ? `${picks.length} elemento(s) cortado(s).` : `${picks.length} elemento(s) copiado(s) al portapapeles.`);
             }
           } else if (act === 'copy-to') {
             if (typeof FileManager !== 'undefined' && FileManager.promptCopyTo) {
@@ -2207,28 +2185,28 @@
               FileManager.createShortcut(target);
             }
           } else if (act === 'rename') {
-            const newName = prompt('Yeni ad:', target.name);
+            const newName = prompt('Nuevo nombre:', target.name);
             if (newName && newName.trim() && newName.trim() !== target.name) {
               const parent = String(target.path).replace(/\/[^/]+$/, '');
               TauriBridge.invoke('move_path', { sourcePath: target.path, destPath: `${parent}/${newName.trim()}` })
                 .then(() => DesktopFiles.refresh())
-                .catch(err => ReportManager.showToast(`Yeniden adlandırılamadı: ${err.message || err}`, 'error'));
+                .catch(err => ReportManager.showToast(`No se pudo renombrar: ${err.message || err}`, 'error'));
             }
           } else if (act === 'trash') {
             TauriBridge.invoke('move_to_trash', { path: target.path })
               .then(() => {
-                ReportManager.showToast(`'${target.name}' çöp kutusuna taşındı.`);
+                ReportManager.showToast(`'${target.name}' movido a la Papelera.`);
                 DesktopFiles.refresh();
               })
-              .catch(err => ReportManager.showToast(`Silinemedi: ${err.message || err}`, 'error'));
+              .catch(err => ReportManager.showToast(`No se pudo eliminar: ${err.message || err}`, 'error'));
           } else if (act === 'permanently-delete') {
-            if (!confirm(`'${target.name}' kalıcı olarak silinsin mi? Bu işlem geri alınamaz!`)) return;
+            if (!confirm(`¿Eliminar '${target.name}' permanentemente? ¡Esta acción no se puede deshacer!`)) return;
             TauriBridge.invoke('delete_file', { path: target.path })
               .then(() => {
-                ReportManager.showToast('Öge kalıcı olarak silindi.');
+                ReportManager.showToast('Elemento eliminado permanentemente.');
                 DesktopFiles.refresh();
               })
-              .catch(err => ReportManager.showToast(`Silinemedi: ${err.message || err}`, 'error'));
+              .catch(err => ReportManager.showToast(`No se pudo eliminar: ${err.message || err}`, 'error'));
           } else if (act === 'properties') {
             if (typeof FileManager !== 'undefined' && FileManager.promptProperties) {
               FileManager.promptProperties(target);

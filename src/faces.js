@@ -80,8 +80,8 @@
         bubble.id = 'face-ai-bubble';
         bubble.type = 'button';
         bubble.className = 'face-ai-bubble';
-        bubble.title = 'Ankora AI Konuşma Balonu';
-        bubble.setAttribute('aria-label', 'Ankora AI konuşma balonunu aç');
+        bubble.title = 'Burbuja de Aura AI';
+        bubble.setAttribute('aria-label', 'Abrir burbuja de Aura AI');
         bubble.setAttribute('aria-expanded', 'false');
         bubble.setAttribute('aria-controls', 'ai-mini-popover');
         const aiLogo = document.createElement('img');
@@ -93,7 +93,7 @@
         aiLogo.setAttribute('aria-hidden', 'true');
         const aiText = document.createElement('span');
         aiText.className = 'face-ai-text';
-        aiText.textContent = 'Ankora AI';
+        aiText.textContent = 'Aura AI';
         bubble.append(aiLogo, aiText);
         bubble.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -122,7 +122,7 @@
       if (persist && window.SafeStorage) {
         window.SafeStorage.setItem('ankora_face', this.currentFace);
         if (window.Terminal && window.Terminal.log) {
-          window.Terminal.log(`[ARAYÜZ YÜZÜ] Yeni mimari yüz uygulandı: ${this.currentFace}`, 'success');
+          window.Terminal.log(`[INTERFAZ] Nueva apariencia aplicada: ${this.currentFace}`, 'success');
         }
       }
 
@@ -225,21 +225,21 @@
         const raw = JSON.parse(window.SafeStorage?.getItem('ankora_weather_cache') || 'null');
         if (raw && raw.data && raw.city) {
           const cur = raw.data.current || {};
-          const city = raw.city.name || 'Ankara';
+          const city = raw.city.name || 'Santiago';
           const temp = Number.isFinite(Number(cur.temperature_2m)) ? Math.round(Number(cur.temperature_2m)) : 14;
           return { city, temp, ok: true };
         }
       } catch (e) {}
-      return { city: 'Ankara', temp: 14, ok: false };
+      return { city: 'Santiago', temp: 14, ok: false };
       },
 
     updateWeatherHero() {
       const wx = this.getLiveWeatherSnippet();
-      const city = wx.city || 'Ankara';
+      const city = wx.city || 'Santiago';
       const bW = document.querySelector('.bostan-hero-weather');
-      if (bW) bW.innerHTML = safeHtml`${city}'da <b>${wx.temp}°</b>, güncel hava durumu · serin esinti`;
+      if (bW) bW.innerHTML = safeHtml`${city} <b>${wx.temp}°</b>, clima actual · brisa fresca`;
       const cW = document.querySelector('.civata-hero-weather');
-      if (cW) cW.innerHTML = safeHtml`${city} <b>${wx.temp}°</b>, güncel hava durumu`;
+      if (cW) cW.innerHTML = safeHtml`${city} <b>${wx.temp}°</b>, clima actual`;
     },
 
     ensureMediaBar(topPanel) {
@@ -251,13 +251,13 @@
       bar.className = 'face-media-bar';
       bar.style.display = 'none';
       bar.innerHTML = `
-        <button type="button" class="face-media-btn" data-mpris="previous" title="Önceki Parça" aria-label="Önceki parça">
+        <button type="button" class="face-media-btn" data-mpris="previous" title="Pista anterior" aria-label="Pista anterior">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
         </button>
-        <button type="button" class="face-media-btn face-media-toggle" data-mpris="play-pause" title="Oynat / Duraklat" aria-label="Oynat veya duraklat">
+        <button type="button" class="face-media-btn face-media-toggle" data-mpris="play-pause" title="Reproducir / Pausar" aria-label="Reproducir o pausar">
           <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
         </button>
-        <button type="button" class="face-media-btn" data-mpris="next" title="Sonraki Parça" aria-label="Sonraki parça">
+        <button type="button" class="face-media-btn" data-mpris="next" title="Siguiente pista" aria-label="Siguiente pista">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
         </button>
         <div class="face-media-meta">
@@ -288,9 +288,9 @@
       const title = bar.querySelector('.face-media-title');
       const artist = bar.querySelector('.face-media-artist');
       const toggle = bar.querySelector('.face-media-toggle');
-      if (title) title.textContent = status.title || 'Bilinmeyen Parça';
+      if (title) title.textContent = status.title || 'Pista desconocida';
       if (artist) {
-        artist.textContent = [status.artist, status.player_name].filter(Boolean).join(' · ') || 'Medya';
+        artist.textContent = [status.artist, status.player_name].filter(Boolean).join(' · ') || 'Multimedia';
       }
       if (toggle) {
         const playing = String(status.playback_status || '').toLowerCase() === 'playing';
@@ -332,15 +332,15 @@
       const wsGroup = document.createElement('div');
       wsGroup.className = 'face-ws-group gnome-ws-dots';
       wsGroup.setAttribute('role', 'group');
-      wsGroup.setAttribute('aria-label', 'Çalışma Alanları');
+      wsGroup.setAttribute('aria-label', 'Espacios de trabajo');
       const activeWs = (window.WorkspaceManager && window.WorkspaceManager.active) || 1;
       for (let i = 1; i <= 4; i++) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `face-ws-btn gnome-ws-dot${i === activeWs ? ' active' : ''}`;
         btn.setAttribute('data-ws', String(i));
-        btn.title = `Çalışma Alanı ${i}`;
-        btn.setAttribute('aria-label', `Çalışma Alanı ${i}`);
+        btn.title = `Espacio de trabajo ${i}`;
+        btn.setAttribute('aria-label', `Espacio de trabajo ${i}`);
         btn.addEventListener('click', () => {
           if (window.WorkspaceManager) window.WorkspaceManager.set(i);
           wsGroup.querySelectorAll('.face-ws-btn').forEach((b, idx) => {
@@ -354,10 +354,10 @@
       const startBtn = document.createElement('button');
       startBtn.type = 'button';
       startBtn.className = 'bakir-start-btn ayaz-start-trigger';
-      startBtn.title = 'Uygulamalar Menüsü (Ctrl + Boşluk)';
-      startBtn.setAttribute('aria-label', 'Uygulamalar menüsünü aç');
+      startBtn.title = 'Menú de Aplicaciones (Ctrl + Espacio)';
+      startBtn.setAttribute('aria-label', 'Abrir menú de aplicaciones');
       const startLbl = document.createElement('span');
-      startLbl.textContent = 'Uygulamalar';
+      startLbl.textContent = 'Aplicaciones';
       startBtn.appendChild(startLbl);
       startBtn.addEventListener('click', (e) => this.toggleStartMenu(e));
       leftGroup.appendChild(startBtn);
@@ -365,7 +365,7 @@
       const activePill = document.createElement('span');
       activePill.className = 'bakir-win-pill';
       activePill.id = 'bakir-active-title';
-      activePill.textContent = 'Ankora Linux';
+      activePill.textContent = 'Aura Desktop';
       leftGroup.appendChild(activePill);
 
       topPanel.appendChild(leftGroup);
@@ -374,8 +374,8 @@
       const centerClock = document.createElement('button');
       centerClock.type = 'button';
       centerClock.className = 'bakir-tray-time gnome-center-clock';
-      centerClock.title = 'Takvim ve Bildirimler';
-      centerClock.setAttribute('aria-label', 'Saat ve Takvim');
+      centerClock.title = 'Calendario y Notificaciones';
+      centerClock.setAttribute('aria-label', 'Reloj y Calendario');
       centerClock.addEventListener('click', (e) => {
         e.stopPropagation();
         const clk = document.getElementById('tray-clock');
@@ -389,22 +389,18 @@
       const tray = document.createElement('div');
       tray.className = 'face-tray-group gnome-quick-pill';
       tray.innerHTML = `
-        <button type="button" class="bakir-tray-btn tray-click-ai" title="Ankora AI" aria-label="Ankora AI">
+        <button type="button" class="bakir-tray-btn tray-click-ai" title="Aura AI" aria-label="Aura AI">
           <img src="logo.svg" width="14" height="14" alt="" aria-hidden="true">
         </button>
-        <button type="button" class="bakir-tray-btn tray-click-wifi" title="Ağ Durumu ve Hızlı Ayarlar" aria-label="Ağ ve Hızlı Ayarlar">
+        <button type="button" class="bakir-tray-btn tray-click-wifi" title="Estado de Red y Ajustes Rápidos" aria-label="Red y Ajustes Rápidos">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a11 11 0 0 1 16 0M7.5 18a6 6 0 0 1 9 0"/><circle cx="12" cy="20.4" r=".9"/></svg>
         </button>
-        <button type="button" class="bakir-tray-btn tray-click-audio" title="Ses ve Parlaklık" aria-label="Ses ve Parlaklık">
+        <button type="button" class="bakir-tray-btn tray-click-audio" title="Audio y Brillo" aria-label="Audio y Brillo">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
-        <span class="bakir-tray-tag" title="Klavye Yerleşimi">TR</span>
+        <span class="bakir-tray-tag" title="Distribución del teclado">ES</span>
       `;
-      tray.querySelector('.tray-click-ai').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (typeof window.toggleAiMiniChat === 'function') window.toggleAiMiniChat();
-        else this.openApp('win-ai');
-      });
+      tray.querySelector('.tray-click-ai')?.setAttribute('hidden', 'true');
       tray.querySelector('.tray-click-wifi').addEventListener('click', (e) => {
         e.stopPropagation();
         const el = document.getElementById('tray-wifi-btn') || document.getElementById('tray-status-island');
@@ -417,15 +413,14 @@
       });
       topPanel.appendChild(tray);
 
-      // Alt COSMIC Dock (Colloid gerçek ikonlarla)
+      // Dock inferior (sin Tienda ni Brave durante estabilización)
       const apps = [
-        { id: 'files', winId: 'win-files', title: 'Dosyalar', action: () => this.openApp('win-files') },
-        { id: 'brave', winId: 'win-browser', title: 'Brave Web Tarayıcısı', action: () => this.launchOrToggleBrave() },
-        { id: 'store', winId: 'win-store', title: 'Yazılım Mağazası', action: () => this.openApp('win-store') },
-        { id: 'terminal', winId: 'win-terminal', title: 'Uçbirim', action: () => this.openApp('win-terminal') },
-        { id: 'settings', winId: 'win-settings', title: 'Sistem Ayarları', action: () => this.openApp('win-settings') },
+        { id: 'files', winId: 'win-files', title: 'Archivos', action: () => this.openApp('win-files') },
+        { id: 'terminal', winId: 'win-terminal', title: 'Terminal', action: () => this.openApp('win-terminal') },
+        { id: 'notes', winId: 'win-notepad', title: 'Bloc de Notas', action: () => this.openApp('win-notepad') },
+        { id: 'settings', winId: 'win-settings', title: 'Ajustes del Sistema', action: () => this.openApp('win-settings') },
         { sep: true },
-        { id: 'start', title: 'Tüm Uygulamalar', action: (e) => this.toggleStartMenu(e) }
+        { id: 'start', title: 'Todas las aplicaciones', action: (e) => this.toggleStartMenu(e) }
       ];
 
       apps.forEach(app => {
@@ -462,8 +457,8 @@
       const startBtn = document.createElement('button');
       startBtn.type = 'button';
       startBtn.className = 'bostan-start-btn ayaz-start-trigger mac-apple-btn';
-      startBtn.title = 'Uygulamalar Menüsü (Ctrl + Boşluk)';
-      startBtn.setAttribute('aria-label', 'Ankora menüsünü aç');
+      startBtn.title = 'Menú de Aplicaciones (Ctrl + Espacio)';
+      startBtn.setAttribute('aria-label', 'Abrir menú de Aura');
       const brandImg = document.createElement('img');
       brandImg.src = 'logo.svg';
       brandImg.alt = '';
@@ -478,27 +473,27 @@
       const topNote = document.createElement('span');
       topNote.className = 'bostan-top-note mac-active-app';
       topNote.id = 'bostan-active-title';
-      topNote.textContent = 'Ankora Masaüstü';
+      topNote.textContent = 'Aura Desktop';
       leftGroup.appendChild(topNote);
 
       const menuApps = document.createElement('button');
       menuApps.type = 'button';
       menuApps.className = 'mac-menu-item';
-      menuApps.textContent = 'Uygulamalar';
+      menuApps.textContent = 'Aplicaciones';
       menuApps.addEventListener('click', (e) => this.toggleStartMenu(e));
       leftGroup.appendChild(menuApps);
 
       const menuFiles = document.createElement('button');
       menuFiles.type = 'button';
       menuFiles.className = 'mac-menu-item';
-      menuFiles.textContent = 'Dosyalar';
+      menuFiles.textContent = 'Archivos';
       menuFiles.addEventListener('click', () => this.openApp('win-files'));
       leftGroup.appendChild(menuFiles);
 
       const menuSettings = document.createElement('button');
       menuSettings.type = 'button';
       menuSettings.className = 'mac-menu-item';
-      menuSettings.textContent = 'Ayarlar';
+      menuSettings.textContent = 'Ajustes';
       menuSettings.addEventListener('click', () => this.openApp('win-settings'));
       leftGroup.appendChild(menuSettings);
 
@@ -508,8 +503,8 @@
       const clk = document.createElement('button');
       clk.type = 'button';
       clk.className = 'bostan-top-clock bostan-top-date mac-center-clock';
-      clk.title = 'Takvim ve Bildirimler';
-      clk.setAttribute('aria-label', 'Saat ve Takvim');
+      clk.title = 'Calendario y Notificaciones';
+      clk.setAttribute('aria-label', 'Reloj y Calendario');
       clk.addEventListener('click', (e) => {
         e.stopPropagation();
         const targetClk = document.getElementById('tray-clock');
@@ -522,16 +517,16 @@
       const tray = document.createElement('div');
       tray.className = 'bostan-tray-group mac-menubar-right';
       tray.innerHTML = `
-        <button type="button" class="bostan-tray-btn bostan-tray-search" title="Hızlı Arama (Alt + Boşluk)" aria-label="Arama">
+        <button type="button" class="bostan-tray-btn bostan-tray-search" title="Búsqueda rápida (Alt + Espacio)" aria-label="Buscar">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
-        <button type="button" class="bostan-tray-btn bostan-tray-wifi" title="Ağ &amp; Hızlı Ayarlar" aria-label="Ağ ve Hızlı Ayarlar">
+        <button type="button" class="bostan-tray-btn bostan-tray-wifi" title="Red y Ajustes Rápidos" aria-label="Red y Ajustes Rápidos">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a11 11 0 0 1 16 0"></path><path d="M7.5 17.5a6 6 0 0 1 9 0"></path><circle cx="12" cy="20.4" r="1" fill="currentColor"></circle></svg>
         </button>
-        <button type="button" class="bostan-tray-btn bostan-tray-audio" title="Ses &amp; Parlaklık" aria-label="Ses ve Parlaklık">
+        <button type="button" class="bostan-tray-btn bostan-tray-audio" title="Audio y Brillo" aria-label="Audio y Brillo">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
         </button>
-        <button type="button" class="bostan-tray-btn bostan-tray-ai" title="Ankora AI" aria-label="Ankora AI">
+        <button type="button" class="bostan-tray-btn bostan-tray-ai" title="Aura AI" aria-label="Aura AI">
           <img src="logo.svg" width="14" height="14" alt="" aria-hidden="true">
         </button>
       `;
@@ -556,14 +551,12 @@
       });
       topPanel.appendChild(tray);
 
-      // macOS / Elementary Dock (gerçek 42px Colloid ikonları)
+      // Dock inferior (sin Tienda ni Brave durante estabilización)
       const apps = [
-        { id: 'files', winId: 'win-files', title: 'Dosyalar', action: () => this.openApp('win-files') },
-        { id: 'brave', winId: 'win-browser', title: 'Brave Web Tarayıcısı', action: () => this.launchOrToggleBrave() },
-        { id: 'store', winId: 'win-store', title: 'Yazılım Mağazası', action: () => this.openApp('win-store') },
-        { id: 'terminal', winId: 'win-terminal', title: 'Uçbirim', action: () => this.openApp('win-terminal') },
-        { id: 'notes', winId: 'win-notepad', title: 'Not Defteri', action: () => this.openApp('win-notepad') },
-        { id: 'settings', winId: 'win-settings', title: 'Sistem Ayarları', action: () => this.openApp('win-settings') }
+        { id: 'files', winId: 'win-files', title: 'Archivos', action: () => this.openApp('win-files') },
+        { id: 'terminal', winId: 'win-terminal', title: 'Terminal', action: () => this.openApp('win-terminal') },
+        { id: 'notes', winId: 'win-notepad', title: 'Bloc de Notas', action: () => this.openApp('win-notepad') },
+        { id: 'settings', winId: 'win-settings', title: 'Ajustes del Sistema', action: () => this.openApp('win-settings') }
       ];
 
       apps.forEach(app => {
@@ -590,10 +583,10 @@
 
       topPanel.innerHTML = `
         <div class="waybar-module waybar-left">
-          <button type="button" class="civata-brand civata-sys-tag ayaz-start-trigger" title="Uygulamalar (Ctrl + Boşluk)" aria-label="Ankora menüsünü aç">
+          <button type="button" class="civata-brand civata-sys-tag ayaz-start-trigger" title="Aplicaciones (Ctrl + Espacio)" aria-label="Abrir menú de Aura">
             <img src="logo.svg" alt="" width="14" height="14" class="face-brand-logo" aria-hidden="true">
           </button>
-          <div class="waybar-ws-group" role="group" aria-label="Çalışma Alanları">
+          <div class="waybar-ws-group" role="group" aria-label="Espacios de trabajo">
             <button type="button" class="face-ws-btn waybar-ws active" data-ws="1">1</button>
             <button type="button" class="face-ws-btn waybar-ws" data-ws="2">2</button>
             <button type="button" class="face-ws-btn waybar-ws" data-ws="3">3</button>
@@ -602,19 +595,19 @@
           <div class="civata-running-tabs" id="civata-running-tabs"></div>
         </div>
         <div class="waybar-module waybar-center">
-          <button type="button" class="civata-top-datetime" title="Takvim ve Bildirimler" aria-label="Saat ve Takvim"></button>
+          <button type="button" class="civata-top-datetime" title="Calendario y Notificaciones" aria-label="Reloj y Calendario"></button>
         </div>
         <div class="waybar-module waybar-right">
-          <button type="button" class="civata-tray-btn civata-btn-apps ayaz-start-trigger" title="Uygulamalar">Uygulamalar</button>
-          <button type="button" class="civata-tray-btn civata-btn-term" title="Uçbirim">Term</button>
-          <button type="button" class="civata-tray-btn civata-btn-ai" title="Ankora AI" aria-label="Ankora AI">AI</button>
-          <button type="button" class="civata-tray-btn civata-btn-wifi" title="Ağ &amp; Hızlı Ayarlar" aria-label="Ağ ve Hızlı Ayarlar">
+          <button type="button" class="civata-tray-btn civata-btn-apps ayaz-start-trigger" title="Aplicaciones">Aplicaciones</button>
+          <button type="button" class="civata-tray-btn civata-btn-term" title="Terminal">Term</button>
+          <button type="button" class="civata-tray-btn civata-btn-ai" title="Aura AI" aria-label="Aura AI">AI</button>
+          <button type="button" class="civata-tray-btn civata-btn-wifi" title="Red y Ajustes Rápidos" aria-label="Red y Ajustes Rápidos">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 14a11 11 0 0 1 16 0"></path><path d="M7.5 17.5a6 6 0 0 1 9 0"></path><circle cx="12" cy="20.4" r="1" fill="currentColor"></circle></svg>
           </button>
-          <button type="button" class="civata-tray-btn civata-btn-audio" title="Ses &amp; Parlaklık" aria-label="Ses ve Parlaklık">
+          <button type="button" class="civata-tray-btn civata-btn-audio" title="Audio y Brillo" aria-label="Audio y Brillo">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           </button>
-          <button type="button" class="civata-tray-btn civata-btn-settings" title="Ayarlar">Ayarlar</button>
+          <button type="button" class="civata-tray-btn civata-btn-settings" title="Ajustes">Ajustes</button>
         </div>
       `;
 
@@ -628,11 +621,7 @@
       topPanel.querySelector('.civata-brand').addEventListener('click', (e) => this.toggleStartMenu(e));
       topPanel.querySelector('.civata-btn-apps').addEventListener('click', (e) => this.toggleStartMenu(e));
       topPanel.querySelector('.civata-btn-term').addEventListener('click', () => this.openApp('win-terminal'));
-      topPanel.querySelector('.civata-btn-ai').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (typeof window.toggleAiMiniChat === 'function') window.toggleAiMiniChat();
-        else this.openApp('win-ai');
-      });
+      topPanel.querySelector('.civata-btn-ai')?.setAttribute('hidden', 'true');
       topPanel.querySelector('.civata-btn-settings').addEventListener('click', () => this.openApp('win-settings'));
       topPanel.querySelector('.civata-btn-wifi').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -676,7 +665,7 @@
       }
 
       if (window.XdgDesktopEngine && typeof window.XdgDesktopEngine.launchApp === 'function') {
-        await window.XdgDesktopEngine.launchApp({ id: 'brave-browser', name: 'Brave Web Tarayıcı', exec: 'brave-browser' });
+        await window.XdgDesktopEngine.launchApp({ id: 'brave-browser', name: 'Navegador Web Brave', exec: 'brave-browser' });
         if (wm && typeof wm.refreshNativeWindows === 'function') {
           setTimeout(() => wm.refreshNativeWindows(true), 600);
           setTimeout(() => wm.refreshNativeWindows(true), 1800);
@@ -840,7 +829,7 @@
           if (matchedInternal) btn.setAttribute('data-win-id', matchedInternal.id);
           if (matchedNative) btn.setAttribute('data-native-id', matchedNative.id);
           const pinLabel = resolved.name || resolved.id || 'Uygulama';
-          btn.title = `${pinLabel}${isRunning ? ' (Açık)' : ''}\nSağ tık: seçenekler`;
+          btn.title = `${pinLabel}${isRunning ? ' (Abierto)' : ''}\nClic derecho: opciones`;
           btn.setAttribute('aria-label', pinLabel);
           if (window.IconResolver && window.IconResolver.getIconSvg) {
             btn.innerHTML = window.IconResolver.getIconSvg(resolved);
@@ -856,7 +845,7 @@
           if (this.currentFace === '8') {
             const lbl = document.createElement('span');
             lbl.className = 'civata-strip-label';
-            lbl.textContent = pinLabel.substring(0, 14).toLocaleUpperCase('tr');
+            lbl.textContent = pinLabel.substring(0, 14).toLocaleUpperCase('es-CL');
             btn.appendChild(lbl);
           }
           btn.addEventListener('click', () => {
@@ -886,10 +875,10 @@
             e.stopPropagation();
             const items = [];
             if (matchedInternal) {
-              items.push({ label: matchedInternal.classList.contains('minimized') ? 'Geri yükle' : 'Küçült', run: () => this.openApp(matchedInternal.id) });
-              items.push({ label: 'Kapat', danger: true, run: () => wm.close(matchedInternal) });
+              items.push({ label: matchedInternal.classList.contains('minimized') ? 'Restaurar' : 'Minimizar', run: () => this.openApp(matchedInternal.id) });
+              items.push({ label: 'Cerrar', danger: true, run: () => wm.close(matchedInternal) });
             } else if (matchedNative) {
-              items.push({ label: matchedNative.is_active ? 'Küçült' : 'Öne getir', run: () => {
+              items.push({ label: matchedNative.is_active ? 'Minimizar' : 'Traer al frente', run: () => {
                 if (matchedNative.is_active) {
                   window.TauriBridge?.invoke('minimize_native_window', { id: matchedNative.id }).catch(() => {});
                 } else {
@@ -897,12 +886,12 @@
                   window.TauriBridge?.invoke('activate_native_window', { id: matchedNative.id }).catch(() => {});
                 }
               }});
-              items.push({ label: 'Kapat', danger: true, run: () => window.TauriBridge?.invoke('close_native_window', { id: matchedNative.id }).catch(() => {}) });
+              items.push({ label: 'Cerrar', danger: true, run: () => window.TauriBridge?.invoke('close_native_window', { id: matchedNative.id }).catch(() => {}) });
             } else {
-              items.push({ label: 'Aç', run: () => btn.click() });
+              items.push({ label: 'Abrir', run: () => btn.click() });
             }
             if (window.AppPinManager && window.AppPinManager.toggleTaskbarPin) {
-              items.push({ label: 'Docktan kaldır', run: () => {
+              items.push({ label: 'Quitar del dock', run: () => {
                 window.AppPinManager.toggleTaskbarPin(resolved);
                 this.syncRunningState();
               }});
@@ -915,7 +904,7 @@
         // 2) Statik ve sabit dock'ta yer almayan açık iç pencereler (Notlar, Ankora AI, Hesap Makinesi vb.)
         extraInternalWins.filter(w => !matchedWinIds.has(w.id)).forEach(win => {
           const titleSpan = win.querySelector('.window-meta span');
-          const title = titleSpan ? titleSpan.textContent.split(/ [—–-] /)[0].trim() : (win.id || 'Pencere');
+          const title = titleSpan ? titleSpan.textContent.split(/ [—–-] /)[0].trim() : (win.id || 'Ventana');
           const headerImg = win.querySelector('.window-meta img.win-header-icon');
           const svg = win.querySelector('.window-meta svg');
           const isActive = win.classList.contains('active') && !win.classList.contains('minimized');
@@ -929,7 +918,7 @@
           if (this.currentFace === '8') {
             const stripLbl = document.createElement('span');
             stripLbl.className = 'civata-strip-label';
-            stripLbl.textContent = title.substring(0, 14).toLocaleUpperCase('tr');
+            stripLbl.textContent = title.substring(0, 14).toLocaleUpperCase('es-CL');
             btn.appendChild(stripLbl);
           } else if (win.id === 'win-welcome' || win.id === 'win-ai') {
             const logoImg = document.createElement('img');
@@ -956,7 +945,7 @@
           } else {
             const letterSpan = document.createElement('span');
             letterSpan.className = 'face-dock-letter';
-            letterSpan.textContent = title.charAt(0).toLocaleUpperCase('tr');
+            letterSpan.textContent = title.charAt(0).toLocaleUpperCase('es-CL');
             btn.appendChild(letterSpan);
           }
           btn.addEventListener('click', () => this.openApp(win.id));
@@ -971,9 +960,9 @@
             e.preventDefault();
             e.stopPropagation();
             wm.showTabMenu(e, [
-              { label: win.classList.contains('minimized') ? 'Geri yükle' : 'Küçült', run: () => this.openApp(win.id) },
-              { label: win.classList.contains('maximized') ? 'Eski boyut' : 'Büyüt', run: () => wm.toggleMaximize(win) },
-              { label: 'Kapat', danger: true, run: () => wm.close(win) }
+              { label: win.classList.contains('minimized') ? 'Restaurar' : 'Minimizar', run: () => this.openApp(win.id) },
+              { label: win.classList.contains('maximized') ? 'Restaurar' : 'Maximizar', run: () => wm.toggleMaximize(win) },
+              { label: 'Cerrar', danger: true, run: () => wm.close(win) }
             ]);
           });
           dock.appendChild(btn);
@@ -981,10 +970,10 @@
 
         // 3) Sabit dock dışı açık harici X11 pencereleri (Brave, VLC, LibreOffice, GIMP vb.)
         nativeWins.filter(nw => !matchedNativeIds.has(nw.id)).forEach(nw => {
-          const rawTitle = nw.title || nw.app_name || 'Uygulama';
-          const shortTitle = rawTitle.split(/ [—–-] /).pop().trim().substring(0, 28) || nw.app_name || 'Uygulama';
+          const rawTitle = nw.title || nw.app_name || 'Aplicación';
+          const shortTitle = rawTitle.split(/ [—–-] /).pop().trim().substring(0, 28) || nw.app_name || 'Aplicación';
           const appKey = String(nw.app_name || nw.wm_class || shortTitle).toLowerCase();
-          const letter = String(nw.app_name || shortTitle || '?').charAt(0).toLocaleUpperCase('tr');
+          const letter = String(nw.app_name || shortTitle || '?').charAt(0).toLocaleUpperCase('es-CL');
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1016,7 +1005,7 @@
           if (this.currentFace === '8') {
             const lbl = document.createElement('span');
             lbl.className = 'civata-strip-label';
-            lbl.textContent = shortTitle.substring(0, 14).toLocaleUpperCase('tr');
+            lbl.textContent = shortTitle.substring(0, 14).toLocaleUpperCase('es-CL');
             btn.appendChild(lbl);
           }
 
@@ -1049,9 +1038,9 @@
             e.preventDefault();
             e.stopPropagation();
             wm.showTabMenu(e, [
-              { label: 'Öne getir', run: activate },
-              { label: 'Küçült', run: minimize },
-              { label: 'Kapat', danger: true, run: close }
+              { label: 'Traer al frente', run: activate },
+              { label: 'Minimizar', run: minimize },
+              { label: 'Cerrar', danger: true, run: close }
             ]);
           });
           dock.appendChild(btn);
@@ -1074,9 +1063,9 @@
         activeTitle = spanT ? spanT.textContent.split(/ [—–-] /)[0].trim().substring(0, 32) : '';
       }
       const bostanTitle = document.getElementById('bostan-active-title');
-      if (bostanTitle) bostanTitle.textContent = activeTitle || 'Masaüstü';
+      if (bostanTitle) bostanTitle.textContent = activeTitle || 'Escritorio';
       const bakirTitle = document.getElementById('bakir-active-title');
-      if (bakirTitle) bakirTitle.textContent = activeTitle || 'Masaüstü';
+      if (bakirTitle) bakirTitle.textContent = activeTitle || 'Escritorio';
 
       // Yüz 8: Açık pencere sayısı ve üst çubuk sekme hapları
       const countEl = document.querySelector('.civata-open-count');
@@ -1089,7 +1078,7 @@
         civataTabs.replaceChildren();
         openWins.forEach(win => {
           const titleSpan = win.querySelector('.window-meta span');
-          const title = titleSpan ? titleSpan.textContent.split(/ [—–-] /)[0].trim() : 'Pencere';
+          const title = titleSpan ? titleSpan.textContent.split(/ [—–-] /)[0].trim() : 'Ventana';
           const isActive = win.classList.contains('active') && !win.classList.contains('minimized');
           const pill = document.createElement('button');
           pill.type = 'button';
@@ -1101,8 +1090,8 @@
         });
 
         nativeWins.forEach(nw => {
-          const rawTitle = nw.title || nw.app_name || 'Uygulama';
-          const shortTitle = rawTitle.split(/ [—–-] /).pop().trim().substring(0, 22) || nw.app_name || 'Uygulama';
+          const rawTitle = nw.title || nw.app_name || 'Aplicación';
+          const shortTitle = rawTitle.split(/ [—–-] /).pop().trim().substring(0, 22) || nw.app_name || 'Aplicación';
           const pill = document.createElement('button');
           pill.type = 'button';
           pill.className = `civata-tab-pill native-task-tab${nw.is_active ? ' active' : ''}`;
@@ -1138,8 +1127,8 @@
       const pad = (n) => String(n).padStart(2, '0');
       const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
-      const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
       const dayName = days[now.getDay()];
       const dayNum = now.getDate();
@@ -1153,21 +1142,21 @@
       const bakirTrayTime = document.querySelector('.bakir-tray-time');
       if (bakirTrayTime) {
         bakirTrayTime.textContent = compactDateTime;
-        bakirTrayTime.title = `${dayNum} ${monthName} ${dayName} · Takvim ve Bildirimler`;
+        bakirTrayTime.title = `${dayNum} ${monthName} ${dayName} · Calendario y Notificaciones`;
       }
 
       // Yüz 3 (macOS / Elementary — ortalanmış tarih ve saat)
       const bostanDate = document.querySelector('.bostan-top-date');
       if (bostanDate) {
         bostanDate.textContent = compactDateTime;
-        bostanDate.title = `${dayNum} ${monthName} ${dayName} · Takvim ve Bildirimler`;
+        bostanDate.title = `${dayNum} ${monthName} ${dayName} · Calendario y Notificaciones`;
       }
 
       // Yüz 8 (Hyprland / Waybar — ortalanmış tarih ve saat)
       const civataTop = document.querySelector('.civata-top-datetime');
       if (civataTop) {
         civataTop.textContent = `${dayNum} ${monthName} · ${timeStr}`;
-        civataTop.title = `${dayNum} ${monthName} ${dayName} · Takvim ve Bildirimler`;
+        civataTop.title = `${dayNum} ${monthName} ${dayName} · Calendario y Notificaciones`;
       }
     }
   };

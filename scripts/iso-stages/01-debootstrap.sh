@@ -11,7 +11,7 @@ if [ "${GITHUB_ACTIONS:-}" = "true" ] && { [ "$ANKORA_DE" = "all" ] || [ "$ANKOR
 fi
 
 # 2. Gerekli Host Paketlerinin Denetimi
-REQUIRED_HOST_PKGS=(debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-efi grub-pc-bin grub-efi-amd64-bin mtools dosfstools wget gpgv)
+REQUIRED_HOST_PKGS=(debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-efi grub-pc-bin grub-efi-amd64-bin mtools dosfstools wget gpgv gnupg)
 MISSING_HOST_PKGS=()
 for pkg in "${REQUIRED_HOST_PKGS[@]}"; do
     if ! dpkg -s "$pkg" &>/dev/null; then

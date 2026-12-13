@@ -1,6 +1,4 @@
-use std::net::IpAddr;
 use crate::common::*;
-use crate::ai::is_private_or_restricted_ip;
 use crate::security::{compute_salted_pin_hash, decrypt_vault_payload, encrypt_vault_payload, pbkdf2_hmac_sha256};
 use crate::store::{find_icon_file, is_valid_flatpak_app_id};
 use crate::system::split_nmcli_terse_fields;
@@ -102,21 +100,6 @@ fn test_salted_pin_hash() {
     let h3 = compute_salted_pin_hash(&salt, "5678");
     assert_eq!(h1, h2);
     assert_ne!(h1, h3);
-}
-
-#[test]
-fn test_ssrf_ip_filtering() {
-    let link_local = IpAddr::V4(std::net::Ipv4Addr::new(169, 254, 169, 254));
-    assert!(is_private_or_restricted_ip(&link_local));
-
-    let priv_10 = IpAddr::V4(std::net::Ipv4Addr::new(10, 0, 0, 1));
-    assert!(is_private_or_restricted_ip(&priv_10));
-
-    let priv_192 = IpAddr::V4(std::net::Ipv4Addr::new(192, 168, 1, 1));
-    assert!(is_private_or_restricted_ip(&priv_192));
-
-    let pub_ip = IpAddr::V4(std::net::Ipv4Addr::new(8, 8, 8, 8));
-    assert!(!is_private_or_restricted_ip(&pub_ip));
 }
 
 #[test]

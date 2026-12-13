@@ -510,7 +510,7 @@ mod x11_lock {
 
             let mut want_normal: [c_long; 18] = [0; 18];
             if lock {
-                if let Some((w, h)) = dims.filter(|(w, h)| *w > 0 && *h > 0 && *w <= 4096 && *h <= 4096) {
+                if let Some((w, h)) = dims.filter(|(w, h)| *w > 0 && *h > 0 && *w <= 16384 && *h <= 16384) {
                     want_normal[0] = US_POSITION | P_POSITION | P_MIN_SIZE | P_MAX_SIZE | P_WIN_GRAVITY;
                     want_normal[5] = w as c_long;
                     want_normal[6] = h as c_long;

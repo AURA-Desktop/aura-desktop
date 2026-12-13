@@ -424,6 +424,8 @@ pub async fn launch_interactive_terminal(
     #[cfg(target_os = "linux")]
     {
         let terminal_candidates = [
+            "terax",
+            "terax-ai",
             "x-terminal-emulator",
             "xterm",
             "lxterminal",
@@ -446,8 +448,8 @@ pub async fn launch_interactive_terminal(
         let term_bin = chosen_term.unwrap_or_else(|| "xterm".to_string());
         let cmd_str = command.unwrap_or_default().trim().to_string();
         if !cmd_str.is_empty() {
-            // Güvenlik Denetimi: Shell metakarakter ve enjeksiyon engeli
-            let forbidden_chars = [';', '&', '|', '`', '$', '\n', '\r', '>', '<', '(', ')'];
+            // Bloqueo estricto de metacaracteres de shell (incluidas comillas, backslashes y comentarios)
+            let forbidden_chars = [';', '&', '|', '`', '$', '\n', '\r', '>', '<', '(', ')', '\'', '"', '\\', '*', '?', '{', '}', '~', '#'];
             for fc in forbidden_chars {
                 if cmd_str.contains(fc) {
                     return Err(format!("Güvenlik İlkesi İhlali: Terminal komutunda yasaklı kabuk karakteri ('{}') tespit edildi.", fc));
@@ -794,20 +796,28 @@ pub async fn launch_application(exec: String) -> Result<String, String> {
             "links", "newsboat", "tig", "gdb", "ipython3", "gh", "http",
         ];
         if CLI_APPS.contains(&base_bin) {
+            let term_candidates = ["terax", "terax-ai", "x-terminal-emulator", "xterm", "xfce4-terminal", "kitty", "alacritty"];
+            let mut chosen_term = "xterm".to_string();
+            for tc in term_candidates {
+                if let Ok(o) = Command::new("which").arg(tc).output() {
+                    if o.status.success() {
+                        chosen_term = tc.to_string();
+                        break;
+                    }
+                }
+            }
             let mut x_args: Vec<String> = vec![
-                "-title".to_string(),
-                base_bin.to_string(),
                 "-e".to_string(),
                 bin_name.to_string(),
             ];
             x_args.extend(args.iter().cloned());
-            let mut cmd = Command::new("xterm");
+            let mut cmd = Command::new(&chosen_term);
             cmd.args(&x_args)
                 .env("DISPLAY", dsp)
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null());
-            spawn_reaped(&mut cmd).map_err(|e| format!("Uygulama başlatılamadı: {}", e))?;
+            spawn_reaped(&mut cmd).map_err(|e| format!("No se pudo iniciar la aplicación: {}", e))?;
         } else {
             let mut cmd = Command::new(bin_name);
             cmd.args(args)

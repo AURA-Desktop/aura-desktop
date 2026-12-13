@@ -206,21 +206,21 @@
             this.pendingRequests.delete(id);
             this.pendingRequests.delete(Number(id));
             this.pendingRequests.delete(String(id));
-            p.reject(new Error(payload.error || 'Bilinmeyen IPC hatası'));
+            p.reject(new Error(payload.error || 'Error de IPC desconocido'));
           }
         };
         // İndirme tamam bildirimi (yerel köprüden gelir).
         window.__AYAZ_DOWNLOAD_DONE__ = (path) => {
           try {
-            const name = String(path || '').split('/').pop() || 'dosya';
+            const name = String(path || '').split('/').pop() || 'archivo';
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`İndirildi: ${name}`);
+              ReportManager.showToast(`Descargado: ${name}`);
             }
             if (typeof DynamicIsland !== 'undefined' && DynamicIsland.showDownload) {
               DynamicIsland.showDownload(name, 100);
             }
             if (typeof Terminal !== 'undefined' && Terminal.log) {
-              Terminal.log(`[İNDİRME] Tamamlandı: ${path}`, 'success');
+              Terminal.log(`[DESCARGA] Completado: ${path}`, 'success');
             }
           } catch (e) {}
           try {
@@ -296,7 +296,7 @@
           setTimeout(() => {
             if (this.pendingRequests.has(id)) {
               this.pendingRequests.delete(id);
-              reject(new Error(`İşlem zaman aşımı: '${cmd}'`));
+              reject(new Error(`Tiempo de espera agotado para '${cmd}'`));
             }
           }, this.longTimeouts[cmd] || 30000);
         });
@@ -321,12 +321,12 @@
             : undefined
         });
       } catch (netErr) {
-        console.warn(`[IPC] '${cmd}' için yerel köprüye ulaşılamadı, simülasyona düşülüyor.`, netErr);
+        console.warn(`[IPC] No se pudo conectar al puente local para '${cmd}', pasando a simulación.`, netErr);
         return this.fallback(cmd, args);
       }
 
       if (!res.ok) {
-        throw new Error(`Yerel köprü '${cmd}' isteğini ${res.status} koduyla reddetti.`);
+        throw new Error(`El puente local rechazó la solicitud '${cmd}' con el código ${res.status}.`);
       }
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -340,16 +340,16 @@
           return 'gpu';
 
         case 'system_poweroff':
-          return 'Sistem kapatılıyor...';
+          return 'Apagando el sistema...';
 
         case 'system_reboot':
-          return 'Sistem yeniden başlatılıyor...';
+          return 'Reiniciando el sistema...';
 
         case 'system_suspend':
-          return 'Sistem askıya alınıyor...';
+          return 'Suspendiendo el sistema...';
 
         case 'system_logout':
-          return 'Oturum kapatılıyor...';
+          return 'Cerrando sesión...';
 
         case 'take_screenshot':
           return {
@@ -368,7 +368,7 @@
           return [];
 
         case 'execute_system_installation':
-          throw new Error('Sistem kurulumu yalnızca canlı Ankora Linux ortamında yerel köprü üzerinden çalıştırılabilir. Yerel IPC köprüsüne bağlanılamadı.');
+          throw new Error('La instalación del sistema solo puede ejecutarse en el entorno en vivo de Aura Desktop mediante el puente local. No se pudo conectar al puente IPC local.');
 
         case 'get_region_settings':
           return {
@@ -386,16 +386,16 @@
         case 'set_system_keyboard':
         case 'set_system_language':
         case 'sync_time_ntp':
-          throw new Error('Bölge/dil/saat ayarı için yerel sistem köprüsü gereklidir.');
+          throw new Error('Se requiere el puente del sistema local para ajustar la región, el idioma o la hora.');
 
         case 'install_deb_package':
-          throw new Error('Paket kurulumu için yerel sistem köprüsü gereklidir.');
+          throw new Error('Se requiere el puente del sistema local para instalar paquetes.');
 
         case 'install_meb_certificate':
-          throw new Error('MEB sertifikası için yerel sistem köprüsü gereklidir.');
+          throw new Error('Se requiere el puente del sistema local para el certificado MEB.');
 
         case 'remove_meb_certificate':
-          throw new Error('MEB sertifikası kaldırma için yerel sistem köprüsü gereklidir.');
+          throw new Error('Se requiere el puente del sistema local para eliminar el certificado MEB.');
 
         case 'get_app_icon':
           return null;
@@ -414,12 +414,12 @@
         }
 
         case 'remove_deb_package':
-          throw new Error('Paket kaldırma için yerel sistem köprüsü gereklidir.');
+          throw new Error('Se requiere el puente del sistema local para desinstalar paquetes.');
 
         case 'get_desktop_environment':
           return {
             id: 'ayaz',
-            label: 'Ayaz DE',
+            label: 'Aura Desktop',
             raw: 'Ayaz',
             is_standalone: Boolean(window.__AYAZ_STANDALONE_WIN__),
             has_calamares: false,
@@ -431,7 +431,7 @@
 
         case 'get_system_telemetry':
           return {
-            os_name: 'Ankora Linux 5.0',
+            os_name: 'Aura Desktop 5.0',
             kernel: 'Linux 6.12.0-amd64 (Tauri Native)',
             init_system: 'SysVinit (systemd-free)',
             memory_used_mb: 110,
@@ -448,10 +448,10 @@
           };
 
         case 'get_processes':
-          throw new Error('Süreç listesi yalnızca yerel sistem üzerinden okunabilir (köprü kapalı).');
+          throw new Error('La lista de procesos solo puede leerse desde el sistema local (puente desconectado).');
 
         case 'kill_process':
-          throw new Error('Süreç sonlandırma yalnızca yerel sistem üzerinden yapılabilir (köprü kapalı).');
+          throw new Error('La finalización de procesos solo puede realizarse desde el sistema local (puente desconectado).');
 
         case 'optimize_system_memory':
           return {
@@ -459,7 +459,7 @@
             freed_mb: 48,
             current_used_mb: 110,
             current_total_mb: 8192,
-            message: 'Sistem ve uygulama önbellekleri boşaltıldı (Simüle).'
+            message: 'Cachés del sistema y aplicaciones liberadas (Simulado).'
           };
 
         case 'check_first_run':
@@ -479,45 +479,45 @@
             has_update: false,
             current_version: '5.0.2',
             latest_version: '5.0.2',
-            release_name: 'Ankora Linux 5.0.2 (Bora)',
-            release_notes: '## Ankora Linux 5.0\n- Ayaz DE, KDE Plasma ve Xfce masaüstü desteği.\n- SysVinit hafif sistem çekirdeği.\n- Merkezi güncelleme paneli ve yerel Ankora AI entegrasyonu.',
+            release_name: 'Aura Desktop 5.0.2 (Bora)',
+            release_notes: '## Aura Desktop 5.0\n- Soporte de escritorios Aura Desktop, KDE Plasma y Xfce.\n- Núcleo de sistema ligero con SysVinit.\n- Panel de actualizaciones centralizado e integración local con Aura AI.',
             download_url: null,
             published_at: new Date().toISOString(),
             package_size_bytes: 0,
-            source: 'Ankora Merkezi Panel'
+            source: 'Panel Central de Aura'
           };
 
         case 'query_local_ai': {
           const pLow = String(args.prompt || '').toLowerCase();
-          if (pLow.includes('doktor') || pLow.includes('sağlık') || pLow.includes('teftiş')) {
+          if (pLow.includes('doktor') || pLow.includes('sağlık') || pLow.includes('teftiş') || pLow.includes('doctor') || pLow.includes('salud') || pLow.includes('diagnóstico')) {
             return {
-              reply: 'Ankora Sistem Doktoru (Teşhis Modu) tarama başlatmaya hazır. Sistem sağlık kontrolünü çalıştırmak için aşağıdaki eylemi onaylayın.',
+              reply: 'El Doctor del Sistema Aura (Modo Diagnóstico) está listo para iniciar el análisis. Confirma la acción a continuación para ejecutar el chequeo de salud del sistema.',
               has_action: true,
               action_command: '/usr/local/bin/ankora-doctor',
-              action_desc: 'Ankora Sistem Doktoru tam sağlık ve güvenlik taraması çalıştırılacak.',
+              action_desc: 'Se ejecutará un análisis completo de salud y seguridad con el Doctor del Sistema Aura.',
               action_token: 'sim-token'
             };
           }
-          if (pLow.includes('önbellek') || pLow.includes('temizle') || pLow.includes('ram')) {
+          if (pLow.includes('önbellek') || pLow.includes('temizle') || pLow.includes('ram') || pLow.includes('caché') || pLow.includes('limpiar') || pLow.includes('memoria')) {
             return {
-              reply: 'Bellek ve disk durumu denetlenmek üzere hazır. Güvenli bellek ve disk raporunu görmek için onay verin.',
+              reply: 'El estado de la memoria y el disco está listo para revisarse. Confirma para ver el informe seguro de memoria y disco.',
               has_action: true,
               action_command: 'df -h /',
-              action_desc: 'Kök dosya sistemi ve disk kullanım raporu okunacak.',
+              action_desc: 'Se leerá el informe de uso del sistema de archivos raíz y del disco.',
               action_token: 'sim-token'
             };
           }
-          if (pLow.includes('zram') || pLow.includes('swap') || pLow.includes('takas')) {
+          if (pLow.includes('zram') || pLow.includes('swap') || pLow.includes('takas') || pLow.includes('intercambio')) {
             return {
-              reply: 'ZRAM sıkıştırmalı bellek ve disk swap hiyerarşisini sorgulamak için aşağıdaki komutu onaylayabilirsiniz.',
+              reply: 'Puedes confirmar el siguiente comando para consultar la jerarquía de memoria comprimida ZRAM y swap en disco.',
               has_action: true,
               action_command: 'swapon --show',
-              action_desc: 'Aktif ZRAM ve disk takas alanları listelenecek.',
+              action_desc: 'Se listarán las áreas activas de ZRAM e intercambio (swap) en disco.',
               action_token: 'sim-token'
             };
           }
           return {
-            reply: 'Ankora AI Yerel Teşhis Motoru (v5.0) aktif.\n• Çekirdek: Linux 6.12 LTS (Ankora Linux 5.0)\n• İnit: SysVinit (PID 1)\nSistem doktoru, bellek/disk analizi, uygulama açma veya ZRAM sorguları için hızlı etiketleri kullanabilir ya da API Ayarları üzerinden bulut anahtarı bağlayabilirsiniz.',
+            reply: 'Motor de Diagnóstico Local Aura AI (v5.0) activo.\n• Kernel: Linux 6.12 LTS (Aura Desktop 5.0)\n• Init: SysVinit (PID 1)\nPuedes usar las etiquetas rápidas para el doctor del sistema, análisis de memoria/disco, abrir aplicaciones o consultas ZRAM, o conectar una clave en la nube desde Configuración de API.',
             has_action: false,
             action_command: null,
             action_desc: null,
@@ -526,7 +526,7 @@
         }
 
         case 'execute_agent_confirmed_action':
-          return `Komut yürütüldü (${args.command || 'onaylı eylem'}): Sistem durumu sağlıklı (Çıkış kodu: 0).`;
+          return `Comando ejecutado (${args.command || 'acción confirmada'}): Estado del sistema saludable (Código de salida: 0).`;
 
         case 'is_lock_configured':
           return false;
@@ -539,23 +539,23 @@
           return true;
 
         case 'verify_lock_credentials':
-          throw new Error('Kilit doğrulaması yalnızca native backend üzerinden yapılabilir.');
+          throw new Error('La verificación de bloqueo solo puede realizarse mediante el backend nativo.');
 
         case 'set_lock_credentials':
-          throw new Error('Kilit kurulumu yalnızca native backend üzerinden yapılabilir.');
+          throw new Error('La configuración de bloqueo solo puede realizarse mediante el backend nativo.');
 
         case 'lock_with_lightdm':
           return false;
 
         case 'lock_x11_session':
-          return 'Oturum kilitlendi.';
+          return 'Sesión bloqueada.';
 
         case 'unlock_x11_session':
           SafeStorage.removeItem('ankora_session_locked');
-          return 'Oturum kilidi açıldı.';
+          return 'Sesión desbloqueada.';
 
         case 'download_and_apply_de_update':
-          throw new Error('Güncelleme yardımcısına (Tauri IPC) ulaşılamadı. Paket kurulmadı.');
+          throw new Error('No se pudo contactar al asistente de actualizaciones (Tauri IPC). El paquete no fue instalado.');
 
         case 'restart_desktop_process':
           window.location.reload();
@@ -583,16 +583,16 @@
         }
 
         case 'create_folder':
-          return `Klasör oluşturuldu: ${args.path}`;
+          return `Carpeta creada: ${args.path}`;
 
         case 'write_text_file':
-          return `Dosya kaydedildi: ${args.path}`;
+          return `Archivo guardado: ${args.path}`;
 
         case 'open_path':
-          return `Açıldı: ${args.path}`;
+          return `Abierto: ${args.path}`;
 
         case 'delete_file':
-          return `Silindi: ${args.path}`;
+          return `Eliminado: ${args.path}`;
 
         case 'inspect_package_file': {
           const fn = (args.filePath || '').split('/').pop() || 'paket.deb';
@@ -605,12 +605,12 @@
             version: '1.0.0',
             arch: 'amd64',
             size_human: '14.2 MB',
-            description: isDeb ? 'Debian sistemi ikili kurulum paketi.' : 'Taşınabilir Linux uygulaması (AppImage).'
+            description: isDeb ? 'Paquete de instalación binario para sistema Debian.' : 'Aplicación portátil de Linux (AppImage).'
           };
         }
 
         case 'install_local_deb_package':
-          return `${args.filePath || 'Paket'} başarıyla kuruldu.`;
+          return `${args.filePath || 'Paquete'} instalado correctamente.`;
 
         case 'webapp_list': {
           let apps = [];
@@ -649,11 +649,11 @@
           try { apps = JSON.parse(SafeStorage.getItem('ankora_preview_webapps') || '[]') || []; } catch (e) {}
           const next = Array.isArray(apps) ? apps.filter((a) => a && a.slug !== args.slug) : [];
           SafeStorage.setItem('ankora_preview_webapps', JSON.stringify(next));
-          return `${args.slug || 'WebApp'} kaldırıldı (önizleme).`;
+          return `${args.slug || 'WebApp'} eliminado (vista previa).`;
         }
 
         case 'webapp_launch':
-          return `${args.slug || 'WebApp'} önizleme modunda açıldı.`;
+          return `${args.slug || 'WebApp'} abierto en modo vista previa.`;
 
         case 'phone_connect_status':
           return {
@@ -664,10 +664,10 @@
           };
 
         case 'phone_connect_setup':
-          return 'KDE Connect önizleme modunda hazır.';
+          return 'KDE Connect listo en modo vista previa.';
 
         case 'phone_connect_action':
-          return `Telefon işlemi (${args.action || 'refresh'}) önizleme modunda tamamlandı.`;
+          return `Acción de teléfono (${args.action || 'refresh'}) completada en modo vista previa.`;
 
         case 'gaming_hub_status':
           return {
@@ -690,7 +690,7 @@
           return [];
 
         case 'launch_interactive_terminal':
-          return 'Sistem terminali (simüle) başlatıldı.';
+          return 'Terminal del sistema (simulada) iniciada.';
 
         case 'get_all_monitors':
           return {
@@ -710,7 +710,7 @@
           };
 
         case 'set_multi_monitor_layout':
-          return `Ekran düzeni uygulandı (simüle): ${args.layout || 'auto'}`;
+          return `Disposición de pantalla aplicada (simulada): ${args.layout || 'auto'}`;
 
         default:
           return null;

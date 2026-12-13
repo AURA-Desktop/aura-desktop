@@ -28,7 +28,7 @@
     activeProfile: 'daily',
     desktopEnv: {
       id: 'ayaz',
-      label: 'Ayaz DE',
+      label: 'Aura Desktop',
       is_standalone: false,
       has_calamares: false,
       is_live: false
@@ -36,28 +36,28 @@
 
     profiles: {
       daily: [
-        { id: 'brave', name: 'Brave Tarayıcı', desc: 'Reklam engelleyicili hızlı web tarayıcısı', vendor: 'brave', deb: 'brave-browser' },
-        { id: 'libreoffice', name: 'LibreOffice', desc: 'Word, Excel ve PowerPoint uyumlu tam ofis', deb: 'libreoffice' },
-        { id: 'vlc', name: 'VLC Media Player', desc: 'Her ses ve video biçimini açan oynatıcı', deb: 'vlc' },
-        { id: 'p7zip-full', name: '7-Zip Arşiv', desc: 'ZIP, 7z ve RAR arşiv açma ve sıkıştırma aracı', deb: '7zip' }
+        { id: 'brave', name: 'Navegador Brave', desc: 'Navegador web rápido con bloqueador de anuncios', vendor: 'brave', deb: 'brave-browser' },
+        { id: 'libreoffice', name: 'LibreOffice', desc: 'Suite ofimática completa compatible con Word, Excel y PowerPoint', deb: 'libreoffice' },
+        { id: 'vlc', name: 'VLC Media Player', desc: 'Reproductor compatible con todos los formatos de audio y video', deb: 'vlc' },
+        { id: 'p7zip-full', name: '7-Zip Archivo', desc: 'Herramienta para abrir y comprimir archivos ZIP, 7z y RAR', deb: '7zip' }
       ],
       student: [
-        { id: 'libreoffice', name: 'LibreOffice', desc: 'Ödev, sunum ve tablo düzenleme ofis paketi', deb: 'libreoffice' },
-        { id: 'geogebra', name: 'GeoGebra', desc: 'Matematik ve geometri çizim aracı', deb: 'geogebra' },
-        { id: 'anki', name: 'Anki', desc: 'Aralıklı tekrar bilgi kartı uygulaması', deb: 'anki' },
-        { id: 'evince', name: 'Evince PDF', desc: 'Hızlı PDF ve belge okuyucu', deb: 'evince' }
+        { id: 'libreoffice', name: 'LibreOffice', desc: 'Paquete ofimático para tareas, presentaciones y planillas', deb: 'libreoffice' },
+        { id: 'geogebra', name: 'GeoGebra', desc: 'Herramienta de dibujo matemático y geométrico', deb: 'geogebra' },
+        { id: 'anki', name: 'Anki', desc: 'Aplicación de tarjetas de estudio con repetición espaciada', deb: 'anki' },
+        { id: 'evince', name: 'Evince PDF', desc: 'Lector rápido de PDF y documentos', deb: 'evince' }
       ],
       dev: [
-        { id: 'git', name: 'Git', desc: 'Dağıtık sürüm kontrol sistemi', deb: 'git' },
-        { id: 'geany', name: 'Geany IDE', desc: 'Hafif ve hızlı kod düzenleyici', deb: 'geany' },
-        { id: 'python3-venv', name: 'Python 3 Geliştirme', desc: 'Python sanal ortam ve paket araçları', deb: 'python3-venv' },
-        { id: 'neovim', name: 'Neovim', desc: 'Modern uçbirim kod düzenleyici', deb: 'neovim' }
+        { id: 'git', name: 'Git', desc: 'Sistema de control de versiones distribuido', deb: 'git' },
+        { id: 'geany', name: 'Geany IDE', desc: 'Editor de código ligero y rápido', deb: 'geany' },
+        { id: 'python3-venv', name: 'Desarrollo Python 3', desc: 'Entorno virtual y herramientas de paquetes para Python', deb: 'python3-venv' },
+        { id: 'neovim', name: 'Neovim', desc: 'Editor de código moderno para terminal', deb: 'neovim' }
       ],
       school: [
-        { id: 'gcompris', name: 'GCompris', desc: 'İlköğretim için etkileşimli eğitim etkinlikleri', deb: 'gcompris-qt' },
-        { id: 'tuxmath', name: 'TuxMath', desc: 'Eğitici matematik alıştırma oyunu', deb: 'tuxmath' },
-        { id: 'stellarium', name: 'Stellarium', desc: 'Etkileşimli gökyüzü ve astronomi haritası', deb: 'stellarium' },
-        { id: 'xournalpp', name: 'Xournal++', desc: 'Akıllı tahta ve kalem not alma uygulaması', deb: 'xournalpp' }
+        { id: 'gcompris', name: 'GCompris', desc: 'Actividades educativas interactivas para enseñanza básica', deb: 'gcompris-qt' },
+        { id: 'tuxmath', name: 'TuxMath', desc: 'Juego educativo de práctica matemática', deb: 'tuxmath' },
+        { id: 'stellarium', name: 'Stellarium', desc: 'Mapa interactivo del cielo y astronomía', deb: 'stellarium' },
+        { id: 'xournalpp', name: 'Xournal++', desc: 'Aplicación de pizarra interactiva y toma de notas con lápiz', deb: 'xournalpp' }
       ]
     },
 
@@ -80,7 +80,7 @@
     },
 
     applyDesktopAdaptation() {
-      const de = this.desktopEnv || { id: 'ayaz', label: 'Ayaz DE' };
+      const de = this.desktopEnv || { id: 'ayaz', label: 'Aura Desktop' };
       const isAyaz = de.id === 'ayaz';
 
       const badge = document.getElementById('welcome-de-badge');
@@ -93,27 +93,28 @@
       const extNote = document.getElementById('welcome-ext-de-note');
       const instDesc = document.getElementById('welcome-installer-desc');
 
-      if (badge) badge.textContent = de.label || 'Ayaz DE';
-      if (nameEl) nameEl.textContent = de.label || 'Ayaz DE';
-      if (subEl) subEl.textContent = `Bora · ${de.label || 'Ayaz DE'}`;
+      const displayDeLabel = (de.label === 'Ayaz DE') ? 'Aura Desktop' : (de.label || 'Aura Desktop');
+      if (badge) badge.textContent = displayDeLabel;
+      if (nameEl) nameEl.textContent = displayDeLabel;
+      if (subEl) subEl.textContent = `Bora · ${displayDeLabel}`;
 
       if (descEl) {
         if (de.id === 'kde') {
-          descEl.textContent = 'KDE Plasma masaüstü, yüzer görev çubuğu, KWin efektleri ve FairyWren simge seti ile hazır.';
+          descEl.textContent = 'Escritorio KDE Plasma listo con barra de tareas flotante, efectos KWin e íconos FairyWren.';
         } else if (de.id === 'xfce') {
-          descEl.textContent = 'Xfce masaüstü, düşük bellek tüketimi, alt panel düzeni ve FairyWren simgeleriyle kararlı çalışma sunar.';
+          descEl.textContent = 'Escritorio Xfce con bajo consumo de memoria, diseño de panel inferior y funcionamiento estable con íconos FairyWren.';
         } else {
-          descEl.textContent = 'Düşük bellek tüketimli yerleşik Ayaz masaüstü, çoklu yüz profilleri ve tek tıkla araç erişimi.';
+          descEl.textContent = 'Escritorio integrado Aura Desktop de bajo consumo de memoria, perfiles múltiples y acceso a herramientas en un clic.';
         }
       }
 
       if (aiBubbleDesc) {
         if (de.id === 'kde') {
-          aiBubbleDesc.textContent = 'KDE Plasma alt dock üzerindeki Ankora AI simgesine tıklayarak mevcut pencerenden çıkmadan hızlı sohbet balonunu açabilirsin.';
+          aiBubbleDesc.textContent = 'Haz clic en el ícono de Aura AI en el dock inferior de KDE Plasma para abrir la burbuja de chat rápido sin salir de tu ventana actual.';
         } else if (de.id === 'xfce') {
-          aiBubbleDesc.textContent = 'Xfce görev çubuğundaki Ankora AI simgesine tıklayarak hızlı sohbet balonunu açıp kapatabilirsin.';
+          aiBubbleDesc.textContent = 'Haz clic en el ícono de Aura AI en la barra de tareas de Xfce para abrir o cerrar la burbuja de chat rápido.';
         } else {
-          aiBubbleDesc.textContent = 'Ayaz DE görev çubuğundaki Ankora AI simgesiyle sistem teşhisi ve günlük sorular için sohbet balonunu anında açabilirsin.';
+          aiBubbleDesc.textContent = 'Con el ícono de Aura AI en la barra de tareas de Aura Desktop puedes abrir al instante la burbuja de chat para diagnóstico del sistema y consultas diarias.';
         }
       }
 
@@ -123,17 +124,17 @@
       if (extBox) {
         extBox.hidden = isAyaz;
         if (!isAyaz) {
-          if (extLabel) extLabel.textContent = `${de.label} Görünüm Uyumu`;
+          if (extLabel) extLabel.textContent = `Adaptación de apariencia de ${displayDeLabel}`;
           if (extNote) {
             extNote.textContent = de.id === 'kde'
-              ? 'Ankora uygulamaları açık/koyu mod seçimini saklar. Panel, duvar kağıdı ve KWin ayarlarını KDE Sistem Ayarlarından yönetebilirsin.'
-              : 'Ankora uygulamaları açık/koyu mod seçimini saklar. Panel, duvar kağıdı ve tema ayarlarını Xfce Ayar Yöneticisinden yönetebilirsin.';
+              ? 'Las aplicaciones de Aura conservan tu elección de modo claro/oscuro. Puedes administrar el panel, fondo de pantalla y ajustes de KWin desde Preferencias del Sistema de KDE.'
+              : 'Las aplicaciones de Aura conservan tu elección de modo claro/oscuro. Puedes administrar el panel, fondo de pantalla y tema desde el Administrador de configuración de Xfce.';
           }
         }
       }
 
       if (instDesc && de.has_calamares) {
-        instDesc.textContent = 'Calamares kurulum sihirbazı ile Ankora Linux 5.0 sistemini diske kurabilir, tarayıcı ve paket gruplarını seçebilirsin.';
+        instDesc.textContent = 'Con el asistente de instalación Calamares puedes instalar Aura Desktop 5.0 en el disco y elegir el navegador y los grupos de paquetes.';
       }
     },
 
@@ -177,10 +178,10 @@
           const kbStatus = document.getElementById('welcome-kb-status');
           try {
             await TauriBridge.invoke('set_keyboard_layout', { layout });
-            if (kbStatus) kbStatus.textContent = `${btn.textContent} klavye düzeni etkinleştirildi.`;
-            toast(`Klavye düzeni: ${btn.textContent}`, 'success');
+            if (kbStatus) kbStatus.textContent = `Distribución de teclado ${btn.textContent} activada.`;
+            toast(`Distribución de teclado: ${btn.textContent}`, 'success');
           } catch (err) {
-            if (kbStatus) kbStatus.textContent = `${btn.textContent} seçildi (oturum dışında önizleme).`;
+            if (kbStatus) kbStatus.textContent = `${btn.textContent} seleccionado (vista previa fuera de sesión).`;
           }
         });
       });
@@ -239,7 +240,7 @@
           try {
             const launched = await TauriBridge.invoke('launch_calamares_installer', {});
             if (launched) {
-              toast('Calamares kurulum sihirbazı başlatılıyor.', 'info');
+              toast('Iniciando asistente de instalación Calamares.', 'info');
               return;
             }
           } catch (err) {}
@@ -291,25 +292,25 @@
       const status = document.getElementById('oobe-wifi-status');
       if (!list) return;
       list.textContent = '';
-      if (status) status.textContent = 'Yakındaki kablosuz ağlar taranıyor...';
+      if (status) status.textContent = 'Buscando redes inalámbricas cercanas...';
 
       try {
         const nets = await TauriBridge.invoke('scan_wifi_networks', {});
         if (!Array.isArray(nets) || nets.length === 0) {
-          if (status) status.textContent = 'Kablosuz ağ algılanmadı veya kablolu bağlantı kullanıyorsunuz.';
-          list.appendChild(makeEl('div', 'oobe-empty-note', 'Ağ bulunamadı. Kablolu ağ kullanıyorsanız doğrudan sonraki adıma geçebilirsiniz.'));
+          if (status) status.textContent = 'No se detectaron redes Wi-Fi o estás usando conexión por cable.';
+          list.appendChild(makeEl('div', 'oobe-empty-note', 'No se encontraron redes. Si usas red por cable, puedes pasar directamente al siguiente paso.'));
           return;
         }
-        if (status) status.textContent = `${nets.length} kablosuz ağ bulundu.`;
+        if (status) status.textContent = `Se encontraron ${nets.length} redes inalámbricas.`;
         nets.slice(0, 8).forEach((net) => {
           const row = makeEl('div', 'oobe-wifi-row');
           const left = makeEl('div', 'oobe-wifi-info');
-          const nameEl = makeEl('span', 'oobe-wifi-ssid', net.ssid || 'Gizli Ağ');
-          const metaEl = makeEl('span', 'oobe-wifi-meta', `Sinyal %${net.signal || 0} · ${net.security || 'Açık'}`);
+          const nameEl = makeEl('span', 'oobe-wifi-ssid', net.ssid || 'Red oculta');
+          const metaEl = makeEl('span', 'oobe-wifi-meta', `Señal ${net.signal || 0}% · ${net.security || 'Abierta'}`);
           left.appendChild(nameEl);
           left.appendChild(metaEl);
 
-          const btn = makeEl('button', `preview-action-btn${net.active ? ' is-connected' : ''}`, net.active ? 'Bağlı' : 'Bağlan');
+          const btn = makeEl('button', `preview-action-btn${net.active ? ' is-connected' : ''}`, net.active ? 'Conectado' : 'Conectar');
           btn.type = 'button';
           btn.disabled = Boolean(net.active);
           btn.addEventListener('click', () => {
@@ -324,7 +325,7 @@
               const box = document.getElementById('oobe-wifi-connect-box');
               const lbl = document.getElementById('oobe-wifi-ssid-label');
               const passInput = document.getElementById('oobe-wifi-pass');
-              if (lbl) lbl.textContent = `Ağ parolası: ${net.ssid}`;
+              if (lbl) lbl.textContent = `Contraseña de red: ${net.ssid}`;
               if (box) box.hidden = false;
               if (passInput) {
                 passInput.value = '';
@@ -337,8 +338,8 @@
           list.appendChild(row);
         });
       } catch (err) {
-        if (status) status.textContent = 'Wi-Fi taraması bu ortamda desteklenmiyor; adımı atlayabilirsiniz.';
-        list.appendChild(makeEl('div', 'oobe-empty-note', String((err && err.message) || err || 'Ağ taraması yapılamadı.')));
+        if (status) status.textContent = 'El escaneo Wi-Fi no es compatible en este entorno; puedes omitir este paso.';
+        list.appendChild(makeEl('div', 'oobe-empty-note', String((err && err.message) || err || 'No se pudo escanear la red.')));
       }
     },
 
@@ -350,15 +351,15 @@
       const password = passInput && passInput.value ? passInput.value : null;
 
       if (btn) btn.disabled = true;
-      if (status) status.textContent = `${this._wifiSelectedSsid} ağına bağlanılıyor...`;
+      if (status) status.textContent = `Conectando a la red ${this._wifiSelectedSsid}...`;
       try {
         await TauriBridge.invoke('wifi_connect', { ssid: this._wifiSelectedSsid, password });
         const box = document.getElementById('oobe-wifi-connect-box');
         if (box) box.hidden = true;
-        toast(`${this._wifiSelectedSsid} ağına bağlandı.`, 'success');
+        toast(`Conectado a la red ${this._wifiSelectedSsid}.`, 'success');
         await this.scanWifi();
       } catch (err) {
-        const msg = String((err && err.message) || err || 'Bağlantı başarısız.');
+        const msg = String((err && err.message) || err || 'Error de conexión.');
         if (status) status.textContent = msg;
         toast(msg, 'error');
       } finally {
@@ -391,7 +392,7 @@
         txt.appendChild(makeEl('span', 'feature-name', item.name));
         txt.appendChild(makeEl('span', 'feature-desc', item.desc));
 
-        const state = makeEl('span', `oobe-starter-badge${isInstalled ? ' is-done' : ''}`, isInstalled ? 'Kurulu' : 'Seçili');
+        const state = makeEl('span', `oobe-starter-badge${isInstalled ? ' is-done' : ''}`, isInstalled ? 'Instalado' : 'Seleccionado');
         state.id = `oobe-badge-${item.id}`;
 
         row.appendChild(chk);
@@ -405,7 +406,7 @@
       if (this._installingBundle) return;
       const checks = Array.from(document.querySelectorAll('.oobe-starter-chk:checked:not(:disabled)'));
       if (checks.length === 0) {
-        toast('Kurulacak yeni başlangıç paketi seçilmedi.', 'info');
+        toast('No se seleccionó ningún paquete inicial nuevo para instalar.', 'info');
         return;
       }
 
@@ -414,7 +415,7 @@
       const status = document.getElementById('oobe-bundle-status');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Paketler Kuruluyor...';
+        btn.textContent = 'Instalando paquetes...';
       }
 
       let okCount = 0;
@@ -425,9 +426,9 @@
         const badge = document.getElementById(`oobe-badge-${pkg.id}`);
         if (badge) {
           badge.className = 'oobe-starter-badge is-busy';
-          badge.textContent = 'Kuruluyor...';
+          badge.textContent = 'Instalando...';
         }
-        if (status) status.textContent = `${pkg.name} kuruluyor...`;
+        if (status) status.textContent = `Instalando ${pkg.name}...`;
         try {
           if (pkg.vendor) {
             await TauriBridge.invoke('install_vendor_package', { vendor: pkg.vendor });
@@ -438,7 +439,7 @@
           chk.disabled = true;
           if (badge) {
             badge.className = 'oobe-starter-badge is-done';
-            badge.textContent = 'Kuruldu';
+            badge.textContent = 'Instalado';
           }
           if (typeof StoreManager !== 'undefined' && typeof StoreManager.syncInstalledState === 'function') {
             StoreManager.syncInstalledState(pkg.id, true);
@@ -448,7 +449,7 @@
           failCount++;
           if (badge) {
             badge.className = 'oobe-starter-badge is-err';
-            badge.textContent = 'Hata';
+            badge.textContent = 'Error';
           }
         }
       }
@@ -456,12 +457,12 @@
       this._installingBundle = false;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Seçili Paketleri Tek Tıkla Kur';
+        btn.textContent = 'Instalar paquetes seleccionados en un clic';
       }
       if (typeof XdgDesktopEngine !== 'undefined' && typeof XdgDesktopEngine.rescanXdgApps === 'function') {
         XdgDesktopEngine.rescanXdgApps(false);
       }
-      const summary = `${okCount} paket kuruldu${failCount ? `, ${failCount} paket atlandı` : ''}.`;
+      const summary = `${okCount} paquete(s) instalado(s)${failCount ? `, ${failCount} omitido(s)` : ''}.`;
       if (status) status.textContent = summary;
       toast(summary, failCount ? 'info' : 'success');
     },
@@ -475,7 +476,7 @@
       try {
         await TauriBridge.invoke('set_first_run_completed', { dontShowAgain: dontShow });
       } catch (e) {}
-      toast('Ankora Karşılayıcı tamamlandı.', 'success');
+      toast('Asistente de bienvenida de Aura completado.', 'success');
       if (typeof WindowManager !== 'undefined') WindowManager.close('win-welcome');
     }
   };
@@ -501,12 +502,12 @@
       const statusEl = document.getElementById('phone-action-log');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'KDE Connect Kuruluyor...';
+        btn.textContent = 'Instalando KDE Connect...';
       }
-      if (statusEl) statusEl.textContent = 'KDE Connect (.deb) indiriliyor ve eşleştirme servisi başlatılıyor...';
+      if (statusEl) statusEl.textContent = 'Descargando KDE Connect (.deb) e iniciando el servicio de emparejamiento...';
       try {
         const msg = await TauriBridge.invoke('phone_connect_setup', {});
-        toast(msg || 'KDE Connect hazır.', 'success');
+        toast(msg || 'KDE Connect listo.', 'success');
         if (statusEl) statusEl.textContent = msg;
         if (typeof StoreManager !== 'undefined' && StoreManager.syncInstalledState) {
           StoreManager.syncInstalledState('kdeconnect', true);
@@ -514,14 +515,14 @@
         }
         await this.refresh(true);
       } catch (err) {
-        const msg = String((err && err.message) || err || 'Kurulum başarısız.');
+        const msg = String((err && err.message) || err || 'Error en la instalación.');
         if (statusEl) statusEl.textContent = msg;
         toast(msg, 'error');
       } finally {
         this._busy = false;
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'KDE Connect Kur';
+          btn.textContent = 'Instalar KDE Connect';
         }
       }
     },
@@ -541,22 +542,22 @@
         if (banner) banner.hidden = Boolean(st && st.installed);
         if (pill) {
           if (st && st.demo) {
-            pill.textContent = 'Önizleme Modu';
+            pill.textContent = 'Modo vista previa';
           } else if (st && st.installed) {
-            pill.textContent = st.daemon_running ? 'Servis Aktif' : 'Servis Hazır';
+            pill.textContent = st.daemon_running ? 'Servicio activo' : 'Servicio listo';
           } else {
-            pill.textContent = 'Kurulu Değil';
+            pill.textContent = 'No instalado';
           }
         }
 
         list.textContent = '';
         const devices = (st && Array.isArray(st.devices)) ? st.devices : [];
         if (!st || !st.installed) {
-          list.appendChild(makeEl('div', 'eco-empty-card', 'Başlamak için yukarıdan "KDE Connect Kur" düğmesine tıklayın ve telefonunuza Android Play Store / F-Droid veya iOS App Store üzerinden KDE Connect yükleyin.'));
+          list.appendChild(makeEl('div', 'eco-empty-card', 'Para comenzar, haz clic arriba en "Instalar KDE Connect" e instala KDE Connect en tu teléfono desde Android Play Store / F-Droid o iOS App Store.'));
           return;
         }
         if (devices.length === 0) {
-          list.appendChild(makeEl('div', 'eco-empty-card', 'Aynı Wi-Fi ağında cihaz aranıyor. Telefonunuzda KDE Connect uygulamasını açıp "Yeni Cihaz Ekle" bölümünden bu bilgisayarı seçebilirsiniz.'));
+          list.appendChild(makeEl('div', 'eco-empty-card', 'Buscando dispositivos en la misma red Wi-Fi. Abre KDE Connect en tu teléfono y selecciona este equipo en "Agregar nuevo dispositivo".'));
           return;
         }
 
@@ -565,9 +566,9 @@
           const head = makeEl('div', 'eco-device-head');
           const titleWrap = makeEl('div', 'eco-device-titles');
           titleWrap.appendChild(makeEl('strong', 'eco-device-name', dev.name || dev.id));
-          titleWrap.appendChild(makeEl('span', 'eco-device-sub', `${dev.paired ? 'Eşleştirildi' : 'Eşleşme Bekliyor'} · ${dev.reachable ? 'Çevrimiçi' : 'Ulaşılamıyor'}`));
+          titleWrap.appendChild(makeEl('span', 'eco-device-sub', `${dev.paired ? 'Emparejado' : 'Esperando emparejamiento'} · ${dev.reachable ? 'En línea' : 'Inalcanzable'}`));
 
-          const badge = makeEl('span', `eco-state-chip${dev.reachable ? ' is-ready' : ''}`, dev.reachable ? 'Bağlı' : 'Çevrimdışı');
+          const badge = makeEl('span', `eco-state-chip${dev.reachable ? ' is-ready' : ''}`, dev.reachable ? 'Conectado' : 'Desconectado');
           head.appendChild(titleWrap);
           head.appendChild(badge);
           card.appendChild(head);
@@ -586,11 +587,11 @@
                   deviceId: dev.id,
                   payload
                 });
-                if (logEl) logEl.textContent = res || `${label} gönderildi.`;
-                toast(`${dev.name || 'Cihaz'}: ${label} tamamlandı.`, 'success');
+                if (logEl) logEl.textContent = res || `${label} enviado.`;
+                toast(`${dev.name || 'Dispositivo'}: ${label} completado.`, 'success');
                 if (act === 'pair' || act === 'unpair') this.refresh(false);
               } catch (err) {
-                const errStr = String((err && err.message) || err || 'İşlem başarısız.');
+                const errStr = String((err && err.message) || err || 'La operación falló.');
                 if (logEl) logEl.textContent = errStr;
                 toast(errStr, 'error');
               } finally {
@@ -601,12 +602,12 @@
           };
 
           if (dev.paired) {
-            addBtn('Ping Gönder', 'ping');
-            addBtn('Telefonu Çaldır', 'ring');
-            addBtn('Panoyu Gönder', 'send-clipboard');
-            addBtn('Eşleşmeyi Kaldır', 'unpair');
+            addBtn('Enviar ping', 'ping');
+            addBtn('Hacer sonar teléfono', 'ring');
+            addBtn('Enviar portapapeles', 'send-clipboard');
+            addBtn('Desvincular', 'unpair');
           } else {
-            addBtn('Eşleştirme İsteği Gönder', 'pair');
+            addBtn('Enviar solicitud de emparejamiento', 'pair');
           }
           card.appendChild(actions);
 
@@ -615,8 +616,8 @@
             const txtInput = document.createElement('input');
             txtInput.type = 'text';
             txtInput.className = 'eco-input';
-            txtInput.placeholder = 'Telefona metin veya bağlantı gönder...';
-            const btnTxt = makeEl('button', 'btn-pkg-sm', 'Metin Gönder');
+            txtInput.placeholder = 'Enviar texto o enlace al teléfono...';
+            const btnTxt = makeEl('button', 'btn-pkg-sm', 'Enviar texto');
             btnTxt.type = 'button';
             btnTxt.addEventListener('click', async () => {
               const val = txtInput.value.trim();
@@ -629,7 +630,7 @@
                   payload: val
                 });
                 txtInput.value = '';
-                toast('Metin telefona gönderildi.', 'success');
+                toast('Texto enviado al teléfono.', 'success');
               } catch (err) {
                 toast(String((err && err.message) || err), 'error');
               } finally {
@@ -640,8 +641,8 @@
             const fileInput = document.createElement('input');
             fileInput.type = 'text';
             fileInput.className = 'eco-input';
-            fileInput.placeholder = 'Dosya yolu (/home/ankora/...)';
-            const btnFile = makeEl('button', 'btn-pkg-sm', 'Dosya Gönder');
+            fileInput.placeholder = 'Ruta del archivo (/home/ankora/...)';
+            const btnFile = makeEl('button', 'btn-pkg-sm', 'Enviar archivo');
             btnFile.type = 'button';
             btnFile.addEventListener('click', async () => {
               const val = fileInput.value.trim();
@@ -653,7 +654,7 @@
                   deviceId: dev.id,
                   payload: val
                 });
-                toast('Dosya aktarımı başlatıldı.', 'success');
+                toast('Transferencia de archivo iniciada.', 'success');
               } catch (err) {
                 toast(String((err && err.message) || err), 'error');
               } finally {
@@ -687,26 +688,26 @@
     _defaultEngine: 'brave-browser',
 
     presets: [
-      { slug: 'instagram', name: 'Instagram', url: 'https://www.instagram.com', category: 'Sosyal', desc: 'Fotoğraf, Reels ve mesajlaşma için ayrı pencereli Instagram WebApp' },
-      { slug: 'whatsapp-web', name: 'WhatsApp Web', url: 'https://web.whatsapp.com', category: 'Sosyal', desc: 'QR kodla masaüstünden kesintisiz WhatsApp sohbet penceresi' },
-      { slug: 'x-twitter', name: 'X (Twitter)', url: 'https://x.com', category: 'Sosyal', desc: 'Canlı akış ve gündem takibi için özel X masaüstü uygulaması' },
-      { slug: 'telegram-web', name: 'Telegram Web', url: 'https://web.telegram.org', category: 'Sosyal', desc: 'Kurulum gerektirmeden tarayıcı tabanlı hızlı Telegram istemcisi' },
-      { slug: 'discord-web', name: 'Discord Web', url: 'https://discord.com/app', category: 'Sosyal', desc: 'Tarayıcı tabanlı Discord ses ve topluluk kanalları penceresi' },
-      { slug: 'youtube', name: 'YouTube', url: 'https://www.youtube.com', category: 'Medya', desc: 'Reklamsız tam ekran hissiyatlı ayrı YouTube video uygulaması' },
-      { slug: 'youtube-music', name: 'YouTube Music', url: 'https://music.youtube.com', category: 'Medya', desc: 'Çalma listeleri ve albümler için hafif masaüstü müzik çalar' },
-      { slug: 'spotify-web', name: 'Spotify Web Player', url: 'https://open.spotify.com', category: 'Medya', desc: 'Flatpak kurmadan Spotify müzik ve podcast masaüstü penceresi' },
-      { slug: 'netflix', name: 'Netflix', url: 'https://www.netflix.com', category: 'Medya', desc: 'Dizi ve filmler için izole masaüstü izleme penceresi' },
-      { slug: 'twitch', name: 'Twitch', url: 'https://www.twitch.tv', category: 'Medya', desc: 'Canlı yayınlar ve sohbet takibi için masaüstü uygulaması' },
-      { slug: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com', category: 'Yapay Zekâ', desc: 'OpenAI ChatGPT sohbet ve kod asistanına tek tıkla erişim' },
-      { slug: 'gemini', name: 'Google Gemini', url: 'https://gemini.google.com', category: 'Yapay Zekâ', desc: 'Google Gemini masaüstü WebApp çalışma alanı' },
-      { slug: 'claude', name: 'Claude AI', url: 'https://claude.ai', category: 'Yapay Zekâ', desc: 'Anthropic Claude yapay zekâ sohbet ve analiz penceresi' },
-      { slug: 'eba', name: 'EBA (Eğitim Bilişim Ağı)', url: 'https://www.eba.gov.tr', category: 'Okul & MEB', desc: 'Öğretmen ve öğrenciler için ders içeriklerine doğrudan masaüstü kısayolu' },
-      { slug: 'e-okul-vbs', name: 'e-Okul VBS', url: 'https://eokulyd.meb.gov.tr', category: 'Okul & MEB', desc: 'MEB e-Okul veli ve öğrenci bilgilendirme sistemi uygulaması' },
-      { slug: 'canva', name: 'Canva Tasarım', url: 'https://www.canva.com', category: 'Ofis & Tasarım', desc: 'Sunum, afiş ve sosyal medya tasarımı için masaüstü uygulaması' },
-      { slug: 'figma', name: 'Figma', url: 'https://www.figma.com', category: 'Ofis & Tasarım', desc: 'Arayüz ve ortak tasarım çalışmaları için izole Figma penceresi' },
-      { slug: 'notion', name: 'Notion', url: 'https://www.notion.so', category: 'Ofis & Tasarım', desc: 'Notlar, proje takibi ve dokümanlar için Notion masaüstü penceresi' },
-      { slug: 'google-docs', name: 'Google Dokümanlar', url: 'https://docs.google.com', category: 'Ofis & Tasarım', desc: 'Bulut tabanlı belge düzenleyici için doğrudan masaüstü kısayolu' },
-      { slug: 'gmail', name: 'Gmail', url: 'https://mail.google.com', category: 'Ofis & Tasarım', desc: 'E-posta kutunuzu tarayıcı sekmelerinden ayrı pencerede tutun' }
+      { slug: 'instagram', name: 'Instagram', url: 'https://www.instagram.com', category: 'Sosyal', desc: 'WebApp de Instagram en ventana independiente para fotos, Reels y mensajes' },
+      { slug: 'whatsapp-web', name: 'WhatsApp Web', url: 'https://web.whatsapp.com', category: 'Sosyal', desc: 'Ventana de chat de WhatsApp fluida desde el escritorio con código QR' },
+      { slug: 'x-twitter', name: 'X (Twitter)', url: 'https://x.com', category: 'Sosyal', desc: 'Aplicación de escritorio dedicada para el feed en vivo y tendencias de X' },
+      { slug: 'telegram-web', name: 'Telegram Web', url: 'https://web.telegram.org', category: 'Sosyal', desc: 'Cliente rápido de Telegram basado en navegador sin necesidad de instalación' },
+      { slug: 'discord-web', name: 'Discord Web', url: 'https://discord.com/app', category: 'Sosyal', desc: 'Ventana para canales de voz y comunidad de Discord desde el navegador' },
+      { slug: 'youtube', name: 'YouTube', url: 'https://www.youtube.com', category: 'Medya', desc: 'Aplicación independiente de YouTube con sensación de pantalla completa sin distracciones' },
+      { slug: 'youtube-music', name: 'YouTube Music', url: 'https://music.youtube.com', category: 'Medya', desc: 'Reproductor de música ligero de escritorio para listas y álbumes' },
+      { slug: 'spotify-web', name: 'Spotify Web Player', url: 'https://open.spotify.com', category: 'Medya', desc: 'Ventana de escritorio para música y podcasts de Spotify sin instalar Flatpak' },
+      { slug: 'netflix', name: 'Netflix', url: 'https://www.netflix.com', category: 'Medya', desc: 'Ventana de escritorio aislada para ver series y películas' },
+      { slug: 'twitch', name: 'Twitch', url: 'https://www.twitch.tv', category: 'Medya', desc: 'Aplicación de escritorio para transmisiones en vivo y seguimiento del chat' },
+      { slug: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com', category: 'Yapay Zekâ', desc: 'Acceso en un clic al chat y asistente de código de OpenAI ChatGPT' },
+      { slug: 'gemini', name: 'Google Gemini', url: 'https://gemini.google.com', category: 'Yapay Zekâ', desc: 'Espacio de trabajo WebApp de escritorio para Google Gemini' },
+      { slug: 'claude', name: 'Claude AI', url: 'https://claude.ai', category: 'Yapay Zekâ', desc: 'Ventana de chat y análisis de inteligencia artificial Anthropic Claude' },
+      { slug: 'eba', name: 'EBA (Red de Educación)', url: 'https://www.eba.gov.tr', category: 'Okul & MEB', desc: 'Acceso directo en el escritorio a contenidos educativos para docentes y estudiantes' },
+      { slug: 'e-okul-vbs', name: 'e-Okul VBS', url: 'https://eokulyd.meb.gov.tr', category: 'Okul & MEB', desc: 'Aplicación del sistema de información escolar para apoderados y estudiantes' },
+      { slug: 'canva', name: 'Canva Diseño', url: 'https://www.canva.com', category: 'Ofis & Tasarım', desc: 'Aplicación de escritorio para presentaciones, afiches y diseño para redes sociales' },
+      { slug: 'figma', name: 'Figma', url: 'https://www.figma.com', category: 'Ofis & Tasarım', desc: 'Ventana aislada de Figma para interfaces y diseño colaborativo' },
+      { slug: 'notion', name: 'Notion', url: 'https://www.notion.so', category: 'Ofis & Tasarım', desc: 'Ventana de escritorio de Notion para notas, seguimiento de proyectos y documentos' },
+      { slug: 'google-docs', name: 'Documentos de Google', url: 'https://docs.google.com', category: 'Ofis & Tasarım', desc: 'Acceso directo en el escritorio para el editor de documentos en la nube' },
+      { slug: 'gmail', name: 'Gmail', url: 'https://mail.google.com', category: 'Ofis & Tasarım', desc: 'Mantén tu bandeja de correo en una ventana separada de las pestañas del navegador' }
     ],
 
     init() {
@@ -751,12 +752,12 @@
       const sel = document.getElementById('webapp-engine-select');
       const pill = document.getElementById('webapp-engine-pill');
       const labels = {
-        'brave-browser': 'Brave (App Modu)',
-        'chromium': 'Chromium (App Modu)',
+        'brave-browser': 'Brave (Modo App)',
+        'chromium': 'Chromium (Modo App)',
         'google-chrome': 'Google Chrome',
         'firefox-esr': 'Firefox ESR',
         'firefox': 'Firefox',
-        'xdg-open': 'Sistem Tarayıcısı'
+        'xdg-open': 'Navegador del sistema'
       };
       if (sel && Array.isArray(engines) && engines.length > 0) {
         const prev = sel.value;
@@ -804,12 +805,12 @@
       const category = (catEl && catEl.value) ? catEl.value : 'Web';
 
       if (!name) {
-        toast('Lütfen WebApp için bir uygulama adı girin.', 'error');
+        toast('Ingresa un nombre de aplicación para la WebApp.', 'error');
         nameEl.focus();
         return;
       }
       if (!normalizedUrl) {
-        toast('Lütfen geçerli bir http:// veya https:// adresi girin.', 'error');
+        toast('Ingresa una dirección http:// o https:// válida.', 'error');
         urlEl.focus();
         return;
       }
@@ -833,7 +834,7 @@
       const addDesktop = deskEl ? deskEl.checked : true;
       const engine = (engEl && engEl.value) ? engEl.value : this._defaultEngine;
 
-      if (logEl) logEl.textContent = `${item.name} masaüstü WebApp olarak kuruluyor...`;
+      if (logEl) logEl.textContent = `Instalando ${item.name} como WebApp de escritorio...`;
       try {
         await TauriBridge.invoke('webapp_install', {
           name: item.name,
@@ -843,15 +844,15 @@
           isolated,
           addDesktop
         });
-        toast(`${item.name} WebApp olarak kuruldu ve menüye eklendi.`, 'success');
-        if (logEl) logEl.textContent = `${item.name} hazır (${item.url}).`;
+        toast(`${item.name} se instaló como WebApp y se agregó al menú.`, 'success');
+        if (logEl) logEl.textContent = `${item.name} listo (${item.url}).`;
         if (typeof XdgDesktopEngine !== 'undefined' && typeof XdgDesktopEngine.rescanXdgApps === 'function') {
           XdgDesktopEngine.rescanXdgApps(false);
         }
         await this.refresh();
         return true;
       } catch (err) {
-        const msg = String((err && err.message) || err || 'WebApp kurulumu başarısız.');
+        const msg = String((err && err.message) || err || 'Error al instalar la WebApp.');
         if (logEl) logEl.textContent = msg;
         toast(msg, 'error');
         return false;
@@ -864,17 +865,17 @@
       if (this._busy) return;
       this._busy = true;
       const logEl = document.getElementById('webapp-status-log');
-      if (logEl) logEl.textContent = `${name} kaldırılıyor...`;
+      if (logEl) logEl.textContent = `Desinstalando ${name}...`;
       try {
         const msg = await TauriBridge.invoke('webapp_remove', { slug });
-        toast(msg || `${name} kaldırıldı.`, 'success');
-        if (logEl) logEl.textContent = msg || `${name} kaldırıldı.`;
+        toast(msg || `${name} desinstalada.`, 'success');
+        if (logEl) logEl.textContent = msg || `${name} desinstalada.`;
         if (typeof XdgDesktopEngine !== 'undefined' && typeof XdgDesktopEngine.rescanXdgApps === 'function') {
           XdgDesktopEngine.rescanXdgApps(true);
         }
         await this.refresh();
       } catch (err) {
-        const msg = String((err && err.message) || err || 'Kaldırılamadı.');
+        const msg = String((err && err.message) || err || 'No se pudo desinstalar.');
         if (logEl) logEl.textContent = msg;
         toast(msg, 'error');
       } finally {
@@ -886,10 +887,10 @@
       const logEl = document.getElementById('webapp-status-log');
       try {
         const msg = await TauriBridge.invoke('webapp_launch', { slug });
-        toast(`${name} başlatıldı.`, 'success');
-        if (logEl) logEl.textContent = msg || `${name} açıldı.`;
+        toast(`${name} iniciada.`, 'success');
+        if (logEl) logEl.textContent = msg || `${name} abierta.`;
       } catch (err) {
-        const msg = String((err && err.message) || err || 'Başlatılamadı.');
+        const msg = String((err && err.message) || err || 'No se pudo iniciar.');
         if (logEl) logEl.textContent = msg;
         toast(msg, 'error');
       }
@@ -927,7 +928,7 @@
           slug: app.slug,
           name: app.name || app.slug,
           url: app.url,
-          category: app.category || 'Özel Site',
+          category: app.category || 'Sitio personalizado',
           desc: app.url,
           installed: true,
           custom: true,
@@ -953,17 +954,25 @@
       });
 
       if (items.length === 0) {
-        grid.appendChild(makeEl('div', 'eco-empty-card', 'Bu filtreyle eşleşen WebApp bulunamadı. Yukarıdaki formdan dilediğiniz web adresini doğrudan ekleyebilirsiniz.'));
+        grid.appendChild(makeEl('div', 'eco-empty-card', 'No se encontraron WebApps que coincidan con este filtro. Puedes agregar directamente cualquier dirección web desde el formulario superior.'));
         return;
       }
+
+      const catLabels = {
+        'Sosyal': 'Social',
+        'Medya': 'Multimedia',
+        'Yapay Zekâ': 'Inteligencia Artificial',
+        'Okul & MEB': 'Educación',
+        'Ofis & Tasarım': 'Oficina y Diseño'
+      };
 
       items.forEach((item) => {
         const card = makeEl('article', 'eco-gaming-card webapp-card');
         const top = makeEl('div', 'eco-gaming-top');
         const titles = makeEl('div', 'eco-gaming-titles');
         titles.appendChild(makeEl('strong', 'eco-gaming-name', item.name));
-        titles.appendChild(makeEl('span', 'eco-gaming-cat', item.category));
-        const pill = makeEl('span', `eco-state-chip${item.installed ? ' is-ready' : ''}`, item.installed ? 'Kurulu' : 'WebApp');
+        titles.appendChild(makeEl('span', 'eco-gaming-cat', catLabels[item.category] || item.category));
+        const pill = makeEl('span', `eco-state-chip${item.installed ? ' is-ready' : ''}`, item.installed ? 'Instalado' : 'WebApp');
         top.appendChild(titles);
         top.appendChild(pill);
 
@@ -972,11 +981,11 @@
         const footer = makeEl('div', 'eco-gaming-footer');
 
         if (item.installed) {
-          const btnOpen = makeEl('button', 'btn-pkg btn-pkg-open', 'Aç');
+          const btnOpen = makeEl('button', 'btn-pkg btn-pkg-open', 'Abrir');
           btnOpen.type = 'button';
           btnOpen.addEventListener('click', () => this.launchApp(item.slug, item.name));
 
-          const btnDel = makeEl('button', 'btn-pkg installed', 'Kaldır');
+          const btnDel = makeEl('button', 'btn-pkg installed', 'Desinstalar');
           btnDel.type = 'button';
           btnDel.disabled = this._busy;
           btnDel.addEventListener('click', () => this.removeApp(item.slug, item.name));
@@ -984,7 +993,7 @@
           footer.appendChild(btnOpen);
           footer.appendChild(btnDel);
         } else {
-          const btnInst = makeEl('button', 'btn-pkg', 'Uygulama Kur');
+          const btnInst = makeEl('button', 'btn-pkg', 'Instalar app');
           btnInst.type = 'button';
           btnInst.disabled = this._busy;
           btnInst.addEventListener('click', () => this.installApp(item));
@@ -1009,7 +1018,7 @@
         }
         const pill = document.getElementById('webapp-engine-pill');
         if (pill && st && st.demo) {
-          pill.textContent = 'Önizleme Modu';
+          pill.textContent = 'Modo vista previa';
         }
         this.renderGrid();
       } catch (err) {
@@ -1025,21 +1034,21 @@
     _busy: false,
 
     catalog: [
-      { key: 'steam', storeId: 'steam', name: 'Steam (Proton)', flatpak: 'com.valvesoftware.Steam', cat: 'Oyun Platformu', desc: 'Valve resmi istemcisi ve Windows oyunları için Proton katmanı' },
-      { key: 'heroic', storeId: 'flatpak-heroic', name: 'Heroic Games Launcher', flatpak: 'com.heroicgameslauncher.hgl', cat: 'Epic & GOG', desc: 'Epic Games ve GOG kütüphaneleri için açık kaynak başlatıcı' },
-      { key: 'lutris', storeId: 'flatpak-lutris', name: 'Lutris', flatpak: 'net.lutris.Lutris', cat: 'Evrensel', desc: 'Tüm oyun ve emülatör kütüphanelerini tek yerden yönetir' },
-      { key: 'bottles', storeId: 'flatpak-bottles', name: 'Bottles', flatpak: 'com.usebottles.bottles', cat: 'Windows Kapsayıcı', desc: '.exe program ve oyunları izole Wine şişelerinde çalıştırır' },
-      { key: 'wine', storeId: 'wine', name: 'Wine', deb: 'wine', cat: 'Uyumluluk', desc: 'Windows ikili dosyalarını (.exe / .msi) doğrudan çalıştırır', exec: 'winecfg' },
-      { key: 'winetricks', storeId: 'winetricks', name: 'Winetricks', deb: 'winetricks', cat: 'Ek Bileşen', desc: 'DirectX, VC++ Runtime ve .NET yardımcılarını kurar' },
-      { key: 'gamemode', storeId: 'gamemode', name: 'Feral GameMode', deb: 'gamemode', cat: 'Performans', desc: 'Oyun sırasında işlemci ve G/Ç önceliğini otomatik artırır' },
-      { key: 'win_fonts', storeId: 'fonts-liberation', name: 'Temel Windows Yazı Tipleri', debs: ['fonts-liberation', 'fonts-crosextra-carlito', 'fonts-crosextra-caladea'], cat: 'Yazı Tipi Uyumu', desc: 'Calibri, Cambria ve Arial metrikleriyle birebir uyumlu açık yazı tipleri' },
-      { key: 'vulkan_tools', storeId: 'vulkan-tools', name: 'Vulkan Araçları', deb: 'vulkan-tools', cat: 'Grafik API', desc: 'Proton/DXVK donanım uyumluluğunu ve Vulkan desteğini doğrular' }
+      { key: 'steam', storeId: 'steam', name: 'Steam (Proton)', flatpak: 'com.valvesoftware.Steam', cat: 'Plataforma de juegos', desc: 'Cliente oficial de Valve y capa Proton para juegos de Windows' },
+      { key: 'heroic', storeId: 'flatpak-heroic', name: 'Heroic Games Launcher', flatpak: 'com.heroicgameslauncher.hgl', cat: 'Epic & GOG', desc: 'Lanzador de código abierto para bibliotecas de Epic Games y GOG' },
+      { key: 'lutris', storeId: 'flatpak-lutris', name: 'Lutris', flatpak: 'net.lutris.Lutris', cat: 'Universal', desc: 'Administra todas tus bibliotecas de juegos y emuladores desde un solo lugar' },
+      { key: 'bottles', storeId: 'flatpak-bottles', name: 'Bottles', flatpak: 'com.usebottles.bottles', cat: 'Contenedor Windows', desc: 'Ejecuta programas y juegos .exe en botellas Wine aisladas' },
+      { key: 'wine', storeId: 'wine', name: 'Wine', deb: 'wine', cat: 'Compatibilidad', desc: 'Ejecuta directamente archivos binarios de Windows (.exe / .msi)', exec: 'winecfg' },
+      { key: 'winetricks', storeId: 'winetricks', name: 'Winetricks', deb: 'winetricks', cat: 'Componente adicional', desc: 'Instala DirectX, VC++ Runtime y utilidades de .NET' },
+      { key: 'gamemode', storeId: 'gamemode', name: 'Feral GameMode', deb: 'gamemode', cat: 'Rendimiento', desc: 'Aumenta automáticamente la prioridad de CPU y E/S durante los juegos' },
+      { key: 'win_fonts', storeId: 'fonts-liberation', name: 'Fuentes básicas de Windows', debs: ['fonts-liberation', 'fonts-crosextra-carlito', 'fonts-crosextra-caladea'], cat: 'Compatibilidad tipográfica', desc: 'Fuentes libres con métricas compatibles con Calibri, Cambria y Arial' },
+      { key: 'vulkan_tools', storeId: 'vulkan-tools', name: 'Herramientas Vulkan', deb: 'vulkan-tools', cat: 'API gráfica', desc: 'Verifica la compatibilidad de hardware con Proton/DXVK y el soporte de Vulkan' }
     ],
 
     profiles: {
-      gamer: { label: 'Standart Oyuncu Paketi', keys: ['steam', 'gamemode', 'vulkan_tools'] },
-      epic: { label: 'Epic / GOG & Lutris Paketi', keys: ['heroic', 'lutris', 'gamemode'] },
-      windows: { label: 'Windows Program Uyumu Paketi', keys: ['bottles', 'wine', 'winetricks', 'win_fonts'] }
+      gamer: { label: 'Paquete Gamer Estándar', keys: ['steam', 'gamemode', 'vulkan_tools'] },
+      epic: { label: 'Paquete Epic / GOG y Lutris', keys: ['heroic', 'lutris', 'gamemode'] },
+      windows: { label: 'Paquete de compatibilidad Windows', keys: ['bottles', 'wine', 'winetricks', 'win_fonts'] }
     },
 
     init() {
@@ -1075,14 +1084,14 @@
       if (!prof || this._busy) return;
       this._busy = true;
       const statusEl = document.getElementById('gaming-status-log');
-      if (statusEl) statusEl.textContent = `${prof.label} kuruluyor...`;
+      if (statusEl) statusEl.textContent = `Instalando ${prof.label}...`;
 
       let ok = 0;
       let errCount = 0;
       for (const k of prof.keys) {
         const item = this.catalog.find((c) => c.key === k);
         if (!item) continue;
-        if (statusEl) statusEl.textContent = `${prof.label}: ${item.name} kuruluyor...`;
+        if (statusEl) statusEl.textContent = `${prof.label}: instalando ${item.name}...`;
         try {
           await this.installEntry(item);
           ok++;
@@ -1095,7 +1104,7 @@
       if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.rescanXdgApps) {
         XdgDesktopEngine.rescanXdgApps(false);
       }
-      const msg = `${prof.label}: ${ok} bileşen kuruldu${errCount ? `, ${errCount} başarısız` : ''}.`;
+      const msg = `${prof.label}: ${ok} componente(s) instalado(s)${errCount ? `, ${errCount} con error` : ''}.`;
       if (statusEl) statusEl.textContent = msg;
       toast(msg, errCount ? 'info' : 'success');
       await this.refresh();
@@ -1115,7 +1124,7 @@
         const titles = makeEl('div', 'eco-gaming-titles');
         titles.appendChild(makeEl('strong', 'eco-gaming-name', item.name));
         titles.appendChild(makeEl('span', 'eco-gaming-cat', item.cat));
-        const pill = makeEl('span', `eco-state-chip${isInstalled ? ' is-ready' : ''}`, isInstalled ? 'Kurulu' : 'Kurulabilir');
+        const pill = makeEl('span', `eco-state-chip${isInstalled ? ' is-ready' : ''}`, isInstalled ? 'Instalado' : 'Disponible');
         top.appendChild(titles);
         top.appendChild(pill);
 
@@ -1123,7 +1132,7 @@
         const footer = makeEl('div', 'eco-gaming-footer');
 
         if (isInstalled && (item.flatpak || item.exec)) {
-          const btnOpen = makeEl('button', 'btn-pkg btn-pkg-open', 'Aç');
+          const btnOpen = makeEl('button', 'btn-pkg btn-pkg-open', 'Abrir');
           btnOpen.type = 'button';
           btnOpen.addEventListener('click', () => {
             const execCmd = item.flatpak ? `flatpak run ${item.flatpak}` : item.exec;
@@ -1135,24 +1144,24 @@
         }
 
         if (!isInstalled) {
-          const btnInstall = makeEl('button', 'btn-pkg', 'Tek Tıkla Kur');
+          const btnInstall = makeEl('button', 'btn-pkg', 'Instalar en un clic');
           btnInstall.type = 'button';
           btnInstall.disabled = this._busy;
           btnInstall.addEventListener('click', async () => {
             if (this._busy) return;
             this._busy = true;
             btnInstall.disabled = true;
-            btnInstall.textContent = 'Kuruluyor...';
-            if (statusEl) statusEl.textContent = `${item.name} kuruluyor...`;
+            btnInstall.textContent = 'Instalando...';
+            if (statusEl) statusEl.textContent = `Instalando ${item.name}...`;
             try {
               await this.installEntry(item);
-              toast(`${item.name} kuruldu.`, 'success');
-              if (statusEl) statusEl.textContent = `${item.name} başarıyla kuruldu.`;
+              toast(`${item.name} instalado.`, 'success');
+              if (statusEl) statusEl.textContent = `${item.name} instalado correctamente.`;
               if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.rescanXdgApps) {
                 XdgDesktopEngine.rescanXdgApps(false);
               }
             } catch (err) {
-              const msg = String((err && err.message) || err || 'Kurulum başarısız.');
+              const msg = String((err && err.message) || err || 'Error en la instalación.');
               if (statusEl) statusEl.textContent = msg;
               toast(msg, 'error');
             } finally {
@@ -1162,7 +1171,7 @@
           });
           footer.appendChild(btnInstall);
         } else {
-          footer.appendChild(makeEl('span', 'eco-ready-note', 'Kullanıma hazır'));
+          footer.appendChild(makeEl('span', 'eco-ready-note', 'Listo para usar'));
         }
 
         card.appendChild(top);
@@ -1187,10 +1196,10 @@
         const itemsState = (st && st.items) ? st.items : {};
         if (vulkanBadge) {
           if (st && st.demo) {
-            vulkanBadge.textContent = 'Önizleme Modu';
+            vulkanBadge.textContent = 'Modo vista previa';
           } else {
             vulkanBadge.className = `eco-state-chip${st && st.vulkan_ready ? ' is-ready' : ''}`;
-            vulkanBadge.textContent = (st && st.vulkan_ready) ? 'Vulkan ICD Hazır' : 'Vulkan Kontrol Edilmedi';
+            vulkanBadge.textContent = (st && st.vulkan_ready) ? 'Vulkan ICD listo' : 'Vulkan no verificado';
           }
         }
         this.renderCatalog(itemsState);

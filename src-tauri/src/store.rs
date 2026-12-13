@@ -788,47 +788,6 @@ fn install_appimage_blocking(file_path: &str) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub async fn install_ollama() -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(|| {
-        #[cfg(target_os = "linux")]
-        {
-            let helper = Path::new("/usr/local/bin/ankora-ollama-install");
-            if !helper.exists() {
-                return Err(
-                    "Ollama kurulum yardımcısı bu sistemde bulunamadı; kurulum yalnızca Ankora ISO üzerinde yapılabilir."
-                        .to_string(),
-                );
-            }
-            match root_command("/usr/local/bin/ankora-ollama-install", &[]) {
-                Ok(o) => {
-                    let out = String::from_utf8_lossy(&o.stdout).trim().to_string();
-                    let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
-                    if o.status.success() {
-                        Ok(if out.is_empty() {
-                            "Ollama kuruldu ve servis başlatıldı.".to_string()
-                        } else {
-                            out
-                        })
-                    } else {
-                        Err(format!(
-                            "Ollama kurulumu başarısız:\n{}",
-                            if err.is_empty() { out } else { err }
-                        ))
-                    }
-                }
-                Err(e) => Err(format!("Kurulum komutu yürütülemedi: {}", e)),
-            }
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            Err("Bu platformda Ollama kurulumu desteklenmez.".to_string())
-        }
-    })
-    .await
-    .map_err(|e| format!("Ollama kurulum işlemi hatası: {}", e))?
-}
-
-#[tauri::command]
 pub async fn install_meb_certificate() -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(install_meb_certificate_blocking)
         .await

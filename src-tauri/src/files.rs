@@ -632,23 +632,35 @@ pub async fn open_path(path: String) -> Result<String, String> {
         #[cfg(target_os = "linux")]
         {
             let canonical =
-                fs::canonicalize(clean).map_err(|_| "Geçersiz dosya yolu.".to_string())?;
+                fs::canonicalize(clean).map_err(|_| "Ruta de archivo inválida.".to_string())?;
             let canon_str = canonical.to_string_lossy().to_string();
             let home_str = dirs::home_dir()
                 .unwrap_or_else(|| PathBuf::from("/home/aura"))
                 .to_string_lossy()
                 .to_string();
-            // AppImage yalnız kullanıcı ev dizini veya /tmp altından çalıştırılabilir
-            if !canon_str.starts_with(&format!("{}/", home_str)) && !canon_str.starts_with("/tmp/")
-            {
-                return Err("Güvenlik Hatası: AppImage yalnızca kullanıcı çalışma alanından çalıştırılabilir.".to_string());
+            let has_hidden = canonical.components().any(|c| {
+                c.as_os_str()
+                    .to_str()
+                    .map(|s| s.starts_with('.') && s != "." && s != "..")
+                    .unwrap_or(false)
+            });
+            if !canon_str.starts_with(&format!("{}/", home_str)) || has_hidden {
+                return Err("Error de seguridad: AppImage solo puede ejecutarse desde el directorio del usuario (sin rutas ocultas).".to_string());
             }
-            let _ = Command::new("chmod").args(["+x", &canon_str]).output();
+            use std::io::Read;
+            let mut magic = [0u8; 4];
+            let is_elf = fs::File::open(&canonical)
+                .and_then(|mut f| f.read_exact(&mut magic))
+                .map(|_| magic == [0x7f, b'E', b'L', b'F'])
+                .unwrap_or(false);
+            if !is_elf {
+                return Err("Error de seguridad: El archivo AppImage no tiene una cabecera ELF válida.".to_string());
+            }
             let dsp = std::env::var("DISPLAY").unwrap_or_else(|_| ":0".to_string());
             let mut cmd = Command::new(&canon_str);
             cmd.env("DISPLAY", dsp);
             spawn_reaped(&mut cmd).map_err(|e| e.to_string())?;
-            return Ok(format!("AppImage başlatıldı: {}", canon_str));
+            return Ok(format!("AppImage iniciado: {}", canon_str));
         }
     }
     #[cfg(target_os = "linux")]
@@ -721,10 +733,10 @@ pub async fn delete_file(path: String) -> Result<String, String> {
         return Ok(format!("Sembolik bağlantı kaldırıldı: {}", clean));
     }
 
-    if p.is_dir() {
-        fs::remove_dir_all(p).map_err(|e| e.to_string())?;
+    if canonical.is_dir() {
+        fs::remove_dir_all(&canonical).map_err(|e| e.to_string())?;
     } else {
-        fs::remove_file(p).map_err(|e| e.to_string())?;
+        fs::remove_file(&canonical).map_err(|e| e.to_string())?;
     }
     Ok(format!("Silindi: {}", clean))
 }

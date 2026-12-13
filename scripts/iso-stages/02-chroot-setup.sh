@@ -361,7 +361,33 @@ apt-get install -y --no-install-recommends \
     btop \
     htop \
     flameshot \
-    vlc
+    vlc \
+    labwc \
+    xwayland \
+    wl-clipboard \
+    grim \
+    swaybg \
+    wlr-randr \
+    swaylock
+
+# Terminal por defecto: Terax v0.9.0
+echo "[AURA] Descargando e instalando Terax v0.9.0..."
+TERAX_DEB="/tmp/terax-0.9.0-amd64.deb"
+if curl -fsSL --retry 3 -o "$TERAX_DEB" "https://github.com/crynta/terax-ai/releases/download/v0.9.0/Terax_0.9.0_amd64.deb" && [ -s "$TERAX_DEB" ]; then
+    dpkg -i "$TERAX_DEB" || apt-get install -f -y
+    rm -f "$TERAX_DEB"
+    for _tbin in /usr/bin/terax /usr/bin/terax-ai /usr/local/bin/terax; do
+        if [ -x "$_tbin" ]; then
+            update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator "$_tbin" 200 || true
+            update-alternatives --set x-terminal-emulator "$_tbin" || true
+            break
+        fi
+    done
+    unset _tbin
+else
+    echo "[ADVERTENCIA] No se pudo descargar Terax v0.9.0; se conserva terminal de respaldo." >&2
+    rm -f "$TERAX_DEB"
+fi
 
 # Runtime moderno JS/TS para Aura Desktop: Bun (reemplaza Node.js; sin neovim/tmux)
 if ! command -v bun >/dev/null 2>&1; then
@@ -415,9 +441,8 @@ else
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 fi
 
-# Brave Browser Resmi Deposu Kurulumu (Varsayılan Web Tarayıcı — APT 3.0 deb822)
-# Brave zorunludur: kurulamazsa derleme durur. Eskiden hata sessizce
-# yutuluyor, ISO Brave'siz çıkıyor ama mimeapps yine Brave'i gösteriyordu.
+# Brave Browser (desactivado por defecto en estabilización; habilitar con AURA_WITH_BRAVE=1)
+if [ "${AURA_WITH_BRAVE:-0}" = "1" ]; then
 mkdir -p /usr/share/keyrings /etc/apt/sources.list.d
 BRAVE_KEY=/usr/share/keyrings/brave-browser-archive-keyring.gpg
 BRAVE_URL=https://brave-browser-apt-release.s3.brave.com
@@ -425,7 +450,7 @@ for i in 1 2 3; do
     curl -fsSL --retry 3 -o "$BRAVE_KEY" "$BRAVE_URL/brave-browser-archive-keyring.gpg" && [ -s "$BRAVE_KEY" ] && break
     sleep 5
 done
-[ -s "$BRAVE_KEY" ] || { echo "[HATA] Brave imza anahtarı indirilemedi." >&2; exit 1; }
+[ -s "$BRAVE_KEY" ] || { echo "[ERROR] No se pudo descargar la llave GPG de Brave." >&2; exit 1; }
 chmod 0644 "$BRAVE_KEY"
 rm -f /etc/apt/sources.list.d/brave-browser-release.list
 if ! curl -fsSL --retry 3 -o /etc/apt/sources.list.d/brave-browser-release.sources "$BRAVE_URL/brave-browser.sources" || [ ! -s /etc/apt/sources.list.d/brave-browser-release.sources ]; then
@@ -449,7 +474,7 @@ done
 rm -f /etc/apt/sources.list.d/brave-browser-release.list 2>/dev/null || true
 chmod 0644 "$BRAVE_KEY" 2>/dev/null || true
 if [ "$BRAVE_OK" != 1 ] || [ ! -x /usr/bin/brave-browser ]; then
-    echo "[HATA] brave-browser kurulamadı; ISO varsayılan tarayıcısız çıkmasın diye derleme durduruldu." >&2
+    echo "[ERROR] No se pudo instalar brave-browser." >&2
     exit 1
 fi
 update-alternatives --install /usr/bin/x-www-browser x-www-browser /usr/bin/brave-browser 200
@@ -466,7 +491,10 @@ application/xhtml+xml=brave-browser.desktop
 MIME_GLOBAL
 mkdir -p /usr/share/applications
 cp /etc/xdg/mimeapps.list /usr/share/applications/mimeapps.list
-echo "[BİLGİ] Brave kuruldu ve varsayılan tarayıcı yapıldı: $(dpkg-query -W -f='${Version}' brave-browser)"
+echo "[INFO] Brave instalado: $(dpkg-query -W -f='${Version}' brave-browser)"
+else
+echo "[INFO] Brave omitido (AURA_WITH_BRAVE=0)."
+fi
 
 # -----------------------------------------------------------------------
 # FARZ 3B: LightDM Oturum Seçici ve İsteğe Bağlı Xfce / KDE Plasma 6
@@ -1365,35 +1393,27 @@ KIOSKMD
 chown -R 1000:1000 "$BDIR"
 echo "[BELGE] Belgeler/ icerigi: $(ls "$BDIR" | tr '\n' ' ')"
 
-# 6.c Türkçe XDG klasörleri
+# 6.c Carpetas XDG en español
 XDG_HOME="$CHROOT_DIR/home/ankora"
-for xdg_d in Masaüstü İndirilenler Belgeler Müzik Resimler Videolar; do
+for xdg_d in Escritorio Descargas Documentos Música Imágenes Vídeos; do
     mkdir -p "$XDG_HOME/$xdg_d"
 done
 mkdir -p "$XDG_HOME/.config"
 cat << 'USERDIRS' > "$XDG_HOME/.config/user-dirs.dirs"
-XDG_DESKTOP_DIR="$HOME/Masaüstü"
-XDG_DOWNLOAD_DIR="$HOME/İndirilenler"
-XDG_DOCUMENTS_DIR="$HOME/Belgeler"
-XDG_MUSIC_DIR="$HOME/Müzik"
-XDG_PICTURES_DIR="$HOME/Resimler"
-XDG_VIDEOS_DIR="$HOME/Videolar"
+XDG_DESKTOP_DIR="$HOME/Escritorio"
+XDG_DOWNLOAD_DIR="$HOME/Descargas"
+XDG_DOCUMENTS_DIR="$HOME/Documentos"
+XDG_MUSIC_DIR="$HOME/Música"
+XDG_PICTURES_DIR="$HOME/Imágenes"
+XDG_VIDEOS_DIR="$HOME/Vídeos"
 USERDIRS
-cat << 'MIME_USER' > "$XDG_HOME/.config/mimeapps.list"
-[Default Applications]
-x-scheme-handler/http=brave-browser.desktop
-x-scheme-handler/https=brave-browser.desktop
-text/html=brave-browser.desktop
-application/xhtml+xml=brave-browser.desktop
-MIME_USER
 mkdir -p "$CHROOT_DIR/etc/skel/.config"
-cp "$XDG_HOME/.config/mimeapps.list" "$CHROOT_DIR/etc/skel/.config/mimeapps.list"
-for xdg_d in Masaüstü İndirilenler Belgeler Müzik Resimler Videolar; do
+for xdg_d in Escritorio Descargas Documentos Música Imágenes Vídeos; do
     mkdir -p "$CHROOT_DIR/etc/skel/$xdg_d"
 done
-cp -f "$BDIR/"* "$CHROOT_DIR/etc/skel/Belgeler/" 2>/dev/null || true
+cp -f "$BDIR/"* "$CHROOT_DIR/etc/skel/Documentos/" 2>/dev/null || true
 cp "$XDG_HOME/.config/user-dirs.dirs" "$CHROOT_DIR/etc/skel/.config/user-dirs.dirs"
 chown -R 1000:1000 "$XDG_HOME/.config" \
-    "$XDG_HOME/Masaüstü" "$XDG_HOME/İndirilenler" "$XDG_HOME/Belgeler" \
-    "$XDG_HOME/Müzik" "$XDG_HOME/Resimler" "$XDG_HOME/Videolar"
-echo "[XDG] Türkçe klasörler: $(ls "$XDG_HOME" | tr '\n' ' ')"
+    "$XDG_HOME/Escritorio" "$XDG_HOME/Descargas" "$XDG_HOME/Documentos" \
+    "$XDG_HOME/Música" "$XDG_HOME/Imágenes" "$XDG_HOME/Vídeos"
+echo "[XDG] Carpetas en español: $(ls "$XDG_HOME" | tr '\n' ' ')"

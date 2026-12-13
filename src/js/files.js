@@ -12,17 +12,17 @@
   ];
 
   const TERMINAL_HELP = [
-    'Çıktı doğrudan sistem kabuğundan gelir. İzin verilenler:',
+    'La salida proviene directamente del shell del sistema. Comandos permitidos:',
     '',
-    'Sistem   uname -a, uptime, whoami, hostname, id, date, arch, w, who, lscpu',
-    'Bellek   free -h, ps aux, top -b -n 1, sync',
-    'Disk     df -h, ls, ls -la, lsblk',
-    'Dosya    cat/head/tail/grep/wc — mutlak yol yalnız izinli telemetri dosyaları, pwd',
-    'Paket    apt-get update, apt-get clean, apt-cache search <ad>',
-    'Kabuk    echo, clear, help',
+    'Sistema  uname -a, uptime, whoami, hostname, id, date, arch, w, who, lscpu',
+    'Memoria  free -h, ps aux, top -b -n 1, sync',
+    'Disco    df -h, ls, ls -la, lsblk',
+    'Archivo  cat/head/tail/grep/wc — ruta absoluta solo archivos de telemetría permitidos, pwd',
+    'Paquete  apt-get update, apt-get clean, apt-cache search <nombre>',
+    'Shell    echo, clear, help',
     '',
-    'Tab komut adını tamamlar, ↑ ↓ geçmişe gider, "Sistem Terminali" xterm açar.',
-    'Kabuk metakarakterleri (; | & > ` $) ve liste dışı ikililer reddedilir.',
+    'Tab completa el nombre del comando, ↑ ↓ navega por el historial, "Terminal del sistema" abre xterm.',
+    'Se rechazan los metacaracteres de shell (; | & > ` $) y binarios fuera de la lista.',
   ];
 
   // ============================================================================
@@ -130,10 +130,10 @@
     async openSystemTerminal() {
       try {
         await TauriBridge.invoke('launch_interactive_terminal', { command: null });
-        this.log('Sistem terminali canlı pencerede açıldı (xterm / x-terminal-emulator).', 'success');
+        this.log('La terminal del sistema se abrió en una ventana activa (xterm / x-terminal-emulator).', 'success');
         return 'xterm';
       } catch (e) {
-        this.log(`Sistem terminali açılamadı: ${e.message || e}`, 'error');
+        this.log(`No se pudo abrir la terminal del sistema: ${e.message || e}`, 'error');
         return null;
       }
     },
@@ -174,13 +174,13 @@
       ];
 
       if (interactiveCmds.includes(targetVerb)) {
-        this.log(`Etkileşimli TUI aracı tespit edildi (${targetVerb}). Canlı etkileşimli sistem terminalinde açılıyor...`, 'cmd');
+        this.log(`Se detectó una herramienta TUI interactiva (${targetVerb}). Abriendo en la terminal interactiva del sistema...`, 'cmd');
         try {
           await TauriBridge.invoke('launch_interactive_terminal', { command: clean });
-          this.log(`✓ '${clean}' harici sistem terminali penceresinde başarıyla açıldı.`, 'success');
+          this.log(`✓ '${clean}' se abrió correctamente en la ventana de terminal externa del sistema.`, 'success');
           return '';
         } catch (e) {
-          this.log(`Terminal başlatılamadı: ${e.message || e}`, 'error');
+          this.log(`No se pudo iniciar la terminal: ${e.message || e}`, 'error');
           return '';
         }
       }
@@ -235,7 +235,7 @@
     formatTimestamp(ts) {
       if (!ts) return '-';
       try {
-        return new Date(ts * 1000).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+        return new Date(ts * 1000).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' });
       } catch (e) { return String(ts); }
     },
 
@@ -259,8 +259,8 @@
         let r = 0;
         if (key === 'size') r = (a.size_bytes || 0) - (b.size_bytes || 0);
         else if (key === 'mtime') r = (a.mtime || 0) - (b.mtime || 0);
-        else if (key === 'ext') r = String(a.ext || '').localeCompare(String(b.ext || ''), 'tr');
-        else r = String(a.name || '').localeCompare(String(b.name || ''), 'tr', { sensitivity: 'base' });
+        else if (key === 'ext') r = String(a.ext || '').localeCompare(String(b.ext || ''), 'es-CL');
+        else r = String(a.name || '').localeCompare(String(b.name || ''), 'es-CL', { sensitivity: 'base' });
         return r * dir;
       });
       return list;
@@ -280,7 +280,7 @@
     toggleHiddenFiles() {
       this.showHidden = !this.showHidden;
       this.refresh();
-      ReportManager?.showToast(this.showHidden ? 'Gizli dosyalar gösteriliyor.' : 'Gizli dosyalar gizlendi.');
+      ReportManager?.showToast(this.showHidden ? 'Mostrando archivos ocultos.' : 'Archivos ocultos ocultados.');
     },
 
     setSort(key) {
@@ -425,14 +425,14 @@
       cards.forEach(c => c.classList.add('selected'));
       const statusSelected = document.getElementById('files-status-selected');
       if (statusSelected) {
-        statusSelected.textContent = `${this.selectedItems.length} öge seçili`;
+        statusSelected.textContent = `${this.selectedItems.length} elementos seleccionados`;
       }
     },
 
     async trashSelected() {
       const picks = this.getSelectedTargets();
       if (!picks.length) {
-        ReportManager?.showToast('Önce bir öge seçin.', 'error');
+        ReportManager?.showToast('Selecciona un elemento primero.', 'error');
         return;
       }
       if (this.isTrashView) {
@@ -445,11 +445,11 @@
           await TauriBridge.invoke('move_to_trash', { path: it.path });
           okCount++;
         } catch (e) {
-          ReportManager?.showToast(`Çöpe taşınamadı (${it.name}): ${e.message || e}`, 'error');
+          ReportManager?.showToast(`No se pudo mover a la papelera (${it.name}): ${e.message || e}`, 'error');
         }
       }
       if (okCount > 0) {
-        ReportManager?.showToast(okCount > 1 ? `${okCount} öge çöp kutusuna taşındı.` : 'Öge çöp kutusuna taşındı.');
+        ReportManager?.showToast(okCount > 1 ? `${okCount} elementos movidos a la papelera.` : 'Elemento movido a la papelera.');
         this.refresh();
         DesktopFiles?.refresh?.();
       }
@@ -458,12 +458,12 @@
     async permanentDeleteSelected() {
       const picks = this.getSelectedTargets();
       if (!picks.length) {
-        ReportManager?.showToast('Önce bir öge seçin.', 'error');
+        ReportManager?.showToast('Selecciona un elemento primero.', 'error');
         return;
       }
       const msg = picks.length > 1
-        ? `Seçili ${picks.length} öge kalıcı olarak silinsin mi? Bu işlem geri alınamaz!`
-        : `'${picks[0].name}' kalıcı olarak silinsin mi? Bu işlem geri alınamaz!`;
+        ? `¿Eliminar permanentemente los ${picks.length} elementos seleccionados? ¡Esta acción no se puede deshacer!`
+        : `¿Eliminar permanentemente '${picks[0].name}'? ¡Esta acción no se puede deshacer!`;
       if (!confirm(msg)) return;
       let okCount = 0;
       for (const it of picks) {
@@ -471,11 +471,11 @@
           await TauriBridge.invoke('delete_file', { path: it.path });
           okCount++;
         } catch (e) {
-          ReportManager?.showToast(`Silinemedi (${it.name}): ${e.message || e}`, 'error');
+          ReportManager?.showToast(`No se pudo eliminar (${it.name}): ${e.message || e}`, 'error');
         }
       }
       if (okCount > 0) {
-        ReportManager?.showToast(okCount > 1 ? `${okCount} öge kalıcı olarak silindi.` : 'Öge kalıcı olarak silindi.');
+        ReportManager?.showToast(okCount > 1 ? `${okCount} elementos eliminados permanentemente.` : 'Elemento eliminado permanentemente.');
         if (this.isTrashView) this.loadTrash();
         else this.refresh();
         DesktopFiles?.refresh?.();
@@ -563,46 +563,46 @@
       let items = '';
       if (name === 'file') {
         items = `
-          <div class="ctx-item" data-act="new-folder"><span>Klasör Oluştur</span></div>
-          <div class="ctx-item" data-act="new-doc"><span>Belge Oluştur</span></div>
-          <div class="ctx-item" data-act="new-file"><span>Dosya Oluştur</span></div>
-          <div class="ctx-item" data-act="term"><span>Burada Terminal Aç</span></div>
+          <div class="ctx-item" data-act="new-folder"><span>Crear carpeta</span></div>
+          <div class="ctx-item" data-act="new-doc"><span>Crear documento</span></div>
+          <div class="ctx-item" data-act="new-file"><span>Crear archivo</span></div>
+          <div class="ctx-item" data-act="term"><span>Abrir terminal aquí</span></div>
           <div class="ctx-divider"></div>
-          <div class="ctx-item" data-act="props-here"><span>Özellikler</span></div>
-          <div class="ctx-item" data-act="close"><span>Kapat</span></div>
+          <div class="ctx-item" data-act="props-here"><span>Propiedades</span></div>
+          <div class="ctx-item" data-act="close"><span>Cerrar</span></div>
         `;
       } else if (name === 'edit') {
         items = `
-          <div class="ctx-item" data-act="copy"><span>Kopyala</span></div>
-          <div class="ctx-item" data-act="paste"><span>Yapıştır</span></div>
-          <div class="ctx-item" data-act="cut"><span>Kes</span></div>
+          <div class="ctx-item" data-act="copy"><span>Copiar</span></div>
+          <div class="ctx-item" data-act="paste"><span>Pegar</span></div>
+          <div class="ctx-item" data-act="cut"><span>Cortar</span></div>
           <div class="ctx-divider"></div>
-          <div class="ctx-item" data-act="trash"><span>Çöpe Taşı</span></div>
-          <div class="ctx-item" data-act="delete"><span>Tamamen Sil</span></div>
+          <div class="ctx-item" data-act="trash"><span>Mover a la papelera</span></div>
+          <div class="ctx-item" data-act="delete"><span>Eliminar permanentemente</span></div>
           <div class="ctx-divider"></div>
-          <div class="ctx-item" data-act="shortcut"><span>Kısayol Oluştur</span></div>
+          <div class="ctx-item" data-act="shortcut"><span>Crear acceso directo</span></div>
         `;
       } else if (name === 'view') {
         items = `
-          <div class="context-menu-category">Öğeleri Sırala</div>
-          <div class="ctx-item" data-act="sort-name"><span>Ad</span></div>
-          <div class="ctx-item" data-act="sort-size"><span>Boyut</span></div>
-          <div class="ctx-item" data-act="sort-ext"><span>Tür</span></div>
-          <div class="ctx-item" data-act="sort-mtime"><span>Tarih</span></div>
-          <div class="ctx-item" data-act="sort-dir-toggle"><span>Artan / Azalan (${this.sortDir === 'asc' ? 'artan' : 'azalan'})</span></div>
+          <div class="context-menu-category">Ordenar elementos</div>
+          <div class="ctx-item" data-act="sort-name"><span>Nombre</span></div>
+          <div class="ctx-item" data-act="sort-size"><span>Tamaño</span></div>
+          <div class="ctx-item" data-act="sort-ext"><span>Tipo</span></div>
+          <div class="ctx-item" data-act="sort-mtime"><span>Fecha</span></div>
+          <div class="ctx-item" data-act="sort-dir-toggle"><span>Ascendente / Descendente (${this.sortDir === 'asc' ? 'ascendente' : 'descendente'})</span></div>
           <div class="ctx-divider"></div>
-          <div class="ctx-item" data-act="zoom-in"><span>Yaklaştır</span></div>
-          <div class="ctx-item" data-act="zoom-out"><span>Uzaklaştır</span></div>
-          <div class="ctx-item" data-act="zoom-reset"><span>Olağan Boyut</span></div>
+          <div class="ctx-item" data-act="zoom-in"><span>Acercar</span></div>
+          <div class="ctx-item" data-act="zoom-out"><span>Alejar</span></div>
+          <div class="ctx-item" data-act="zoom-reset"><span>Tamaño normal</span></div>
           <div class="ctx-divider"></div>
-          <div class="ctx-item" data-act="view-icons"><span>Simge Görünümü</span></div>
-          <div class="ctx-item" data-act="view-list"><span>Liste Görünümü</span></div>
-          <div class="ctx-item" data-act="view-compact"><span>Sıkı Görünüm</span></div>
-          <div class="ctx-item" data-act="hidden"><span>Gizli dosyaları göster (Ctrl+H)</span></div>
+          <div class="ctx-item" data-act="view-icons"><span>Vista de íconos</span></div>
+          <div class="ctx-item" data-act="view-list"><span>Vista de lista</span></div>
+          <div class="ctx-item" data-act="view-compact"><span>Vista compacta</span></div>
+          <div class="ctx-item" data-act="hidden"><span>Mostrar archivos ocultos (Ctrl+H)</span></div>
         `;
       } else if (name === 'about') {
         items = `
-          <div class="ctx-item" data-act="about"><span>Ankora Linux Hakkında</span></div>
+          <div class="ctx-item" data-act="about"><span>Acerca de Aura Desktop</span></div>
         `;
       }
       menu.innerHTML = items;
@@ -624,8 +624,8 @@
     handleMenuAction(act) {
       switch (act) {
         case 'new-folder': this.promptNewFolder(); break;
-        case 'new-doc': this.promptCreateFile('Yeni Belge', 'doc'); break;
-        case 'new-file': this.promptCreateFile('Yeni Dosya', 'file'); break;
+        case 'new-doc': this.promptCreateFile('Nuevo documento', 'doc'); break;
+        case 'new-file': this.promptCreateFile('Nuevo archivo', 'file'); break;
         case 'term': this.openTerminalHere(); break;
         case 'props-here': this.promptProperties(this.selectedItem || { name: this.currentPath || '/', path: this.currentPath || '/', is_dir: true }); break;
         case 'close': WindowManager.close('win-files'); break;
@@ -659,15 +659,15 @@
     },
 
     nextUniqueLeaf(baseName) {
-      const existing = new Set((this.items || []).map(it => String(it.name || '').toLocaleLowerCase('tr')));
-      if (!existing.has(baseName.toLocaleLowerCase('tr'))) return baseName;
+      const existing = new Set((this.items || []).map(it => String(it.name || '').toLocaleLowerCase('es-CL')));
+      if (!existing.has(baseName.toLocaleLowerCase('es-CL'))) return baseName;
       const dotIdx = baseName.lastIndexOf('.');
       const hasExt = dotIdx > 0;
       const stem = hasExt ? baseName.slice(0, dotIdx) : baseName;
       const ext = hasExt ? baseName.slice(dotIdx) : '';
       for (let n = 2; n <= 99; n++) {
         const cand = `${stem} (${n})${ext}`;
-        if (!existing.has(cand.toLocaleLowerCase('tr'))) return cand;
+        if (!existing.has(cand.toLocaleLowerCase('es-CL'))) return cand;
       }
       return `${stem} (${Date.now().toString().slice(-4)})${ext}`;
     },
@@ -675,11 +675,11 @@
     // Klasör/belge oluştur: hem boş-alan sağ tığı hem Dosya menüsünden.
     async promptCreateFile(kind, what) {
       if (this.isTrashView) {
-        ReportManager?.showToast('Çöp kutusunun içinde yeni dosya oluşturulamaz.', 'error');
+        ReportManager?.showToast('No se pueden crear archivos nuevos dentro de la papelera.', 'error');
         return;
       }
-      const defName = this.nextUniqueLeaf(what === 'doc' ? 'Yeni Belge.md' : 'Yeni Dosya.txt');
-      const name = prompt(what === 'doc' ? 'Belge adı: (ör. Notlar.md)' : 'Dosya adı:', defName);
+      const defName = this.nextUniqueLeaf(what === 'doc' ? 'Nuevo documento.md' : 'Nuevo archivo.txt');
+      const name = prompt(what === 'doc' ? 'Nombre del documento: (ej. Notas.md)' : 'Nombre del archivo:', defName);
       if (!name || !name.trim()) return;
       const clean = this.nextUniqueLeaf(name.trim().replace(/[\\/:*?"<>|\0]/g, '-'));
       let content = '';
@@ -687,16 +687,16 @@
       const target = `${baseDir === '/' ? '' : baseDir}/${clean}`;
       if (what === 'doc') {
         if (clean.toLowerCase().endsWith('.md')) content = `# ${clean.replace(/\.[^.]+$/, '')}\n\n`;
-        else if (clean.toLowerCase().endsWith('.html')) content = '<!DOCTYPE html>\n<html lang="tr">\n<head><meta charset="utf-8"><title>Belge</title></head>\n<body>\n\n</body>\n</html>\n';
+        else if (clean.toLowerCase().endsWith('.html')) content = '<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="utf-8"><title>Documento</title></head>\n<body>\n\n</body>\n</html>\n';
         else content = '';
       }
       try {
         await TauriBridge.invoke('write_text_file', { path: target, content });
-        ReportManager?.showToast(`'${clean}' oluşturuldu.`);
+        ReportManager?.showToast(`'${clean}' creado.`);
         this.refresh();
       } catch (e) {
         // write_text_file yoksa fallback: dosya üstünde touch benzeri create_folder mekanizması kullanılamaz; hata göster.
-        ReportManager?.showToast(`Oluşturulamadı: ${e.message || e}`, 'error');
+        ReportManager?.showToast(`No se pudo crear: ${e.message || e}`, 'error');
       }
     },
 
@@ -706,12 +706,12 @@
         ? this.selectedItems.slice()
         : (this.selectedItem ? [this.selectedItem] : []);
       if (!picks.length) {
-        ReportManager?.showToast('Önce bir öge seçin.', 'error');
+        ReportManager?.showToast('Selecciona un elemento primero.', 'error');
         return;
       }
       this.clipboard = picks;
       this.clipboardOp = op;
-      ReportManager?.showToast(op === 'cut'? `${this.clipboard.length} öge kesildi (yapıştırmayı bekliyor).`: `${this.clipboard.length} öge panoya kopyalandı.`);
+      ReportManager?.showToast(op === 'cut'? `${this.clipboard.length} elementos cortados (esperando para pegar).` : `${this.clipboard.length} elementos copiados al portapapeles.`);
       this.updateClipboardStatus();
     },
 
@@ -722,17 +722,17 @@
         el.textContent = '';
         return;
       }
-      const suffix = this.clipboardOp === 'cut' ? 'kesildi' : 'kopyalandı';
-      el.textContent = `${this.clipboard.length} öge ${suffix}`;
+      const suffix = this.clipboardOp === 'cut' ? 'cortado(s)' : 'copiado(s)';
+      el.textContent = `${this.clipboard.length} elementos ${suffix}`;
     },
 
     async pasteClipboard() {
       if (!this.clipboard.length) {
-        ReportManager?.showToast('Panoda öge yok.', 'error');
+        ReportManager?.showToast('No hay elementos en el portapapeles.', 'error');
         return;
       }
       if (this.isTrashView) {
-        ReportManager?.showToast('Çöp kutusunun içine yapıştırılamaz.', 'error');
+        ReportManager?.showToast('No se puede pegar dentro de la papelera.', 'error');
         return;
       }
       const wasCut = this.clipboardOp === 'cut';
@@ -745,9 +745,9 @@
             destPath: this.currentPath || this.userHome,
             moveOp: wasCut
           });
-          ReportManager?.showToast(res || 'İşlem tamamlandı.');
+          ReportManager?.showToast(res || 'Operación completada.');
         } catch (e) {
-          ReportManager?.showToast(`İşlem başarısız: ${e.message || e}`, 'error');
+          ReportManager?.showToast(`Operación fallida: ${e.message || e}`, 'error');
         }
       }
       if (wasCut) { this.clipboard = []; this.clipboardOp = null; }
@@ -757,37 +757,37 @@
 
     async createShortcut(item) {
       if (!item || this.isTrashView) {
-        ReportManager?.showToast('Kısayol için önce bir öge seçin.', 'error');
+        ReportManager?.showToast('Selecciona primero un elemento para crear el acceso directo.', 'error');
         return;
       }
       // Masaüstü XDG adı İngilizce olabilir: gerçek dizin adı XDG'den alınır.
       const deskDir = (this.xdgDirs && this.xdgDirs.desktop) || `${this.userHome}/Masaüstü`;
       const base = item.name.replace(/\s+/g, ' ').trim();
-      const candidates = [base, `${base} (bağ)`, `${base} (bağ)2`, `${base} (bağ)3`];
+      const candidates = [base, `${base} (enlace)`, `${base} (enlace)2`, `${base} (enlace)3`];
       for (const leaf of candidates) {
         const link = `${deskDir}/${leaf}`;
         try {
           await TauriBridge.invoke('create_symlink', { sourcePath: item.path, linkPath: link });
-          ReportManager?.showToast(`Kısayol oluşturuldu: ${link}`);
+          ReportManager?.showToast(`Acceso directo creado: ${link}`);
           DesktopFiles?.refresh?.();
           return;
         } catch (e) {
           // Aynı adlı kısayol var: sonraki adı dene.
         }
       }
-      ReportManager?.showToast('Kısayol oluşturulamadı: uygun ad yok.', 'error');
+      ReportManager?.showToast('No se pudo crear el acceso directo: no hay un nombre disponible.', 'error');
     },
 
     async permanentDelete(item) {
       if (!item) return;
-      if (!confirm(`'${item.name}' kalıcı olarak silinsin mi? Bu işlem geri alınamaz!`)) return;
+      if (!confirm(`¿Eliminar permanentemente '${item.name}'? ¡Esta acción no se puede deshacer!`)) return;
       try {
         await TauriBridge.invoke('delete_file', { path: item.path });
-        ReportManager?.showToast('Öge kalıcı olarak silindi.');
+        ReportManager?.showToast('Elemento eliminado permanentemente.');
         if (this.isTrashView) this.loadTrash();
         else this.refresh();
       } catch (e) {
-        ReportManager?.showToast(`Silinemedi: ${e.message || e}`, 'error');
+        ReportManager?.showToast(`No se pudo eliminar: ${e.message || e}`, 'error');
       }
     },
 
@@ -802,7 +802,7 @@
         this.selectedItem = null;
         this.selectedItems = [];
         const statusSelected = document.getElementById('files-status-selected');
-        if (statusSelected) statusSelected.textContent = this.clipboard.length ? '' : 'Seçili öge yok';
+        if (statusSelected) statusSelected.textContent = this.clipboard.length ? '' : 'Ningún elemento seleccionado';
       });
       area.addEventListener('contextmenu', (e) => {
         if (e.target.closest('.files-item-card')) return;
@@ -820,30 +820,30 @@
         document.body.appendChild(menu);
       }
       menu.innerHTML = `
-        <div class="ctx-item" data-act="new-folder"><svg class="glyph"><use href="#ico-folder"></use></svg><span>Klasör Oluştur</span></div>
-        <div class="ctx-item" data-act="new-doc"><svg class="glyph"><use href="#ico-file-text"></use></svg><span>Belge Oluştur</span></div>
-        <div class="ctx-item" data-act="new-file"><svg class="glyph"><use href="#ico-file"></use></svg><span>Dosya Oluştur</span></div>
+        <div class="ctx-item" data-act="new-folder"><svg class="glyph"><use href="#ico-folder"></use></svg><span>Crear carpeta</span></div>
+        <div class="ctx-item" data-act="new-doc"><svg class="glyph"><use href="#ico-file-text"></use></svg><span>Crear documento</span></div>
+        <div class="ctx-item" data-act="new-file"><svg class="glyph"><use href="#ico-file"></use></svg><span>Crear archivo</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" data-act="paste"><svg class="glyph"><use href="#ico-copy"></use></svg><span>Yapıştır</span></div>
+        <div class="ctx-item" data-act="paste"><svg class="glyph"><use href="#ico-copy"></use></svg><span>Pegar</span></div>
         <div class="ctx-divider"></div>
-        <div class="context-menu-category">Öğeleri Sırala</div>
-        <div class="ctx-item" data-act="sort-name"><span>Ad</span></div>
-        <div class="ctx-item" data-act="sort-size"><span>Boyut</span></div>
-        <div class="ctx-item" data-act="sort-ext"><span>Tür</span></div>
-        <div class="ctx-item" data-act="sort-mtime"><span>Tarih</span></div>
-        <div class="ctx-item" data-act="sort-dir-toggle"><span>Artan / Azalan (${this.sortDir === 'asc' ? 'artan' : 'azalan'})</span></div>
+        <div class="context-menu-category">Ordenar elementos</div>
+        <div class="ctx-item" data-act="sort-name"><span>Nombre</span></div>
+        <div class="ctx-item" data-act="sort-size"><span>Tamaño</span></div>
+        <div class="ctx-item" data-act="sort-ext"><span>Tipo</span></div>
+        <div class="ctx-item" data-act="sort-mtime"><span>Fecha</span></div>
+        <div class="ctx-item" data-act="sort-dir-toggle"><span>Ascendente / Descendente (${this.sortDir === 'asc' ? 'ascendente' : 'descendente'})</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" data-act="zoom-in"><span>Yaklaştır</span></div>
-        <div class="ctx-item" data-act="zoom-out"><span>Uzaklaştır</span></div>
-        <div class="ctx-item" data-act="zoom-reset"><span>Olağan Boyut</span></div>
+        <div class="ctx-item" data-act="zoom-in"><span>Acercar</span></div>
+        <div class="ctx-item" data-act="zoom-out"><span>Alejar</span></div>
+        <div class="ctx-item" data-act="zoom-reset"><span>Tamaño normal</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" data-act="view-icons"><span>Simge Görünümü</span></div>
-        <div class="ctx-item" data-act="view-list"><span>Liste Görünümü</span></div>
-        <div class="ctx-item" data-act="view-compact"><span>Sıkı Görünüm</span></div>
-        <div class="ctx-item" data-act="hidden"><span>Gizli Dosyalar</span></div>
+        <div class="ctx-item" data-act="view-icons"><span>Vista de íconos</span></div>
+        <div class="ctx-item" data-act="view-list"><span>Vista de lista</span></div>
+        <div class="ctx-item" data-act="view-compact"><span>Vista compacta</span></div>
+        <div class="ctx-item" data-act="hidden"><span>Archivos ocultos</span></div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" data-act="term"><svg class="glyph"><use href="#ico-terminal"></use></svg><span>Burada Terminal Aç</span></div>
-        <div class="ctx-item" data-act="props-here"><svg class="glyph"><use href="#ico-settings"></use></svg><span>Özellikler</span></div>
+        <div class="ctx-item" data-act="term"><svg class="glyph"><use href="#ico-terminal"></use></svg><span>Abrir terminal aquí</span></div>
+        <div class="ctx-item" data-act="props-here"><svg class="glyph"><use href="#ico-settings"></use></svg><span>Propiedades</span></div>
       `;
       const x = Math.min(e.clientX, window.innerWidth - 250);
       const y = Math.min(e.clientY, window.innerHeight - 400);
@@ -876,7 +876,7 @@
         const elapsed = Math.round((now - this._progStart) / 1000);
         const msg = p.op === 'print'
           ? p.current
-          : `${this.formatBytes(p.bytes_done)} / ${this.formatBytes(p.total_bytes)} — ${p.files_done}/${p.total_files} öge — ${elapsed} sn`;
+          : `${this.formatBytes(p.bytes_done)} / ${this.formatBytes(p.total_bytes)} — ${p.files_done}/${p.total_files} elementos — ${elapsed} s`;
         const el = document.getElementById('files-status-count');
         if (el) el.textContent = msg;
       });
@@ -923,7 +923,7 @@
           const rootCrumb = document.createElement('span');
           rootCrumb.className = `files-crumb ${parts.length === 0 ? 'active' : ''}`;
           rootCrumb.textContent = '/';
-          rootCrumb.title = 'Kök Dizin (/)';
+          rootCrumb.title = 'Directorio raíz (/)';
           rootCrumb.addEventListener('click', () => this.loadDirectory('/'));
           breadcrumbs.appendChild(rootCrumb);
 
@@ -947,10 +947,10 @@
         }
 
         if (statusCount) {
-          statusCount.textContent = `${visibleItems.length} öge`;
+          statusCount.textContent = `${visibleItems.length} elementos`;
         }
         if (statusSelected) {
-          statusSelected.textContent = 'Seçili öge yok';
+          statusSelected.textContent = 'Ningún elemento seleccionado';
         }
 
         if (grid) {
@@ -960,8 +960,8 @@
             emptyNotice.className = 'files-empty-state';
             emptyNotice.innerHTML = `
               <div style="font-size: 38px; opacity: 0.5; margin-bottom: 8px;"><svg class="glyph" aria-hidden="true"><use href="#ico-folder-open"></use></svg></div>
-              <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Bu klasör boş</div>
-              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">"Yeni Klasör" butonunu kullanarak yeni dizin ekleyebilirsiniz.</div>
+              <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Esta carpeta está vacía</div>
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Puedes agregar un nuevo directorio usando el botón "Nueva carpeta".</div>
             `;
             grid.appendChild(emptyNotice);
             return;
@@ -980,10 +980,10 @@
               icon = '<img class="files-native-folder-icon" src="icons/linux/folder.svg" width="38" height="38" alt="" draggable="false">';
             } else if (item.ext === 'deb') {
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-package"></use></svg>';
-              badge = '<span class="file-card-badge deb">DEB PAKET</span>';
+              badge = '<span class="file-card-badge deb">PAQUETE DEB</span>';
             } else if (item.ext === 'exe' || item.ext === 'msi') {
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-package"></use></svg>';
-              badge = '<span class="file-card-badge" style="background:rgba(59,130,246,0.18);color:#60a5fa;border-color:rgba(59,130,246,0.3);">WIN UYG</span>';
+              badge = '<span class="file-card-badge" style="background:rgba(59,130,246,0.18);color:#60a5fa;border-color:rgba(59,130,246,0.3);">APP WIN</span>';
             } else if (['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'].includes(item.ext)) {
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-image"></use></svg>';
             } else if (['pdf', 'doc', 'docx', 'odt'].includes(item.ext)) {
@@ -992,7 +992,7 @@
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-edit"></use></svg>';
             } else if (['zip', 'tar', 'gz', 'xz', '7z', 'bz2'].includes(item.ext)) {
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-archive"></use></svg>';
-              badge = '<span class="file-card-badge" style="background:rgba(234,179,8,0.2);color:#fde047;border-color:rgba(234,179,8,0.3);">ARŞİV</span>';
+              badge = '<span class="file-card-badge" style="background:rgba(234,179,8,0.2);color:#fde047;border-color:rgba(234,179,8,0.3);">ARCHIVO</span>';
             } else if (['mp3', 'ogg', 'wav', 'flac'].includes(item.ext)) {
               icon = '<svg class="glyph" aria-hidden="true"><use href="#ico-music"></use></svg>';
             } else if (['mp4', 'mkv', 'avi', 'webm', 'mov'].includes(item.ext)) {
@@ -1002,7 +1002,7 @@
             card.innerHTML = safeHtml`
               <div class="files-item-icon">${trustedHtml(icon)}</div>
               <div class="files-item-name">${item.name}</div>
-              <div class="files-item-size">${item.size_str || (item.is_dir ? 'Klasör' : '-')}</div>
+              <div class="files-item-size">${item.size_str || (item.is_dir ? 'Carpeta' : '-')}</div>
               ${trustedHtml(badge)}
             `;
 
@@ -1045,8 +1045,8 @@
                 this.selectedItem = item;
                 if (statusSelected) {
                   statusSelected.textContent = this.selectedItems.length > 1
-                    ? `${this.selectedItems.length} öge seçili`
-                    : `${item.name} (${item.is_dir ? 'Klasör' : item.size_str})`;
+                    ? `${this.selectedItems.length} elementos seleccionados`
+                    : `${item.name} (${item.is_dir ? 'Carpeta' : item.size_str})`;
                 }
                 return;
               }
@@ -1055,7 +1055,7 @@
               this.selectedItem = item;
               this.selectedItems = [item];
               if (statusSelected) {
-                statusSelected.textContent = `${item.name} (${item.is_dir ? 'Klasör' : item.size_str})`;
+                statusSelected.textContent = `${item.name} (${item.is_dir ? 'Carpeta' : item.size_str})`;
               }
             });
 
@@ -1078,11 +1078,11 @@
         this.applyViewMode();
 
       } catch (err) {
-        Terminal.log(`[DOSYA HATASI] Dizin okunamadı: ${err}`, 'error');
+        Terminal.log(`[ERROR DE ARCHIVO] No se pudo leer el directorio: ${err}`, 'error');
         // Dizin bulunamadığında arka planda sessizce ev dizinine düşülüyordu;
         // kullanıcı her klasörde aynı dosyaları görüyordu.
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(`Klasör açılamadı: ${err.message || err}`, 'error');
+          ReportManager.showToast(`No se pudo abrir la carpeta: ${err.message || err}`, 'error');
         }
       }
     },
@@ -1119,13 +1119,13 @@
             NotepadManager.textarea.value = String(text);
             NotepadManager.updateCounts();
             WindowManager.open('win-notepad');
-            Terminal.log(`[NOT DEFTERİ] '${item.name}' açıldı.`, 'muted');
+            Terminal.log(`[BLOC DE NOTAS] '${item.name}' abierto.`, 'muted');
             return;
           }
         } catch (e) {
-          Terminal.log(`[NOT DEFTERİ] Dosya açılamadı: ${e}`, 'error');
+          Terminal.log(`[BLOC DE NOTAS] No se pudo abrir el archivo: ${e}`, 'error');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(`Dosya açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir el archivo: ${e.message || e}`, 'error');
           }
           return;
         }
@@ -1138,15 +1138,15 @@
           if (doc && doc.file_type === 'image') {
             OfficeManager.renderDocument(doc);
             WindowManager.open('win-office');
-            Terminal.log(`[GÖRSEL] '${item.name}' görüntülendi.`, 'muted');
+            Terminal.log(`[IMAGEN] '${item.name}' mostrada.`, 'muted');
           } else if (doc && typeof doc === 'object') {
             OfficeManager.renderDocument(doc);
             WindowManager.open('win-office');
           }
         } catch (e) {
-          Terminal.log(`[GÖRSEL] Dosya açılamadı: ${e}`, 'error');
+          Terminal.log(`[IMAGEN] No se pudo abrir el archivo: ${e}`, 'error');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(`Görsel açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir la imagen: ${e.message || e}`, 'error');
           }
         }
         return;
@@ -1160,26 +1160,26 @@
           if (doc && typeof doc === 'object') {
             OfficeManager.renderDocument(doc);
             WindowManager.open('win-office');
-            Terminal.log(`[OFİS] '${item.name}' Office ile açıldı.`, 'success');
+            Terminal.log(`[OFICINA] '${item.name}' abierto con Office.`, 'success');
           }
         } catch (e) {
-          Terminal.log(`[OFİS] PDF açılamadı: ${e}`, 'error');
+          Terminal.log(`[OFICINA] No se pudo abrir el PDF: ${e}`, 'error');
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(`PDF açılamadı: ${e.message || e}`, 'error');
+            ReportManager.showToast(`No se pudo abrir el PDF: ${e.message || e}`, 'error');
           }
         }
         return;
       }
 
       // 5. Diğer dosyalar
-      Terminal.log(`[AÇILIYOR] ${item.name}...`, 'cmd');
+      Terminal.log(`[ABRIENDO] ${item.name}...`, 'cmd');
       try {
         await TauriBridge.invoke('open_path', { path: item.path });
-        Terminal.log(`[BAŞARILI] ${item.name} açıldı.`, 'success');
+        Terminal.log(`[ÉXITO] ${item.name} abierto.`, 'success');
       } catch (e) {
-        Terminal.log(`[HATA] Dosya açılamadı: ${e}`, 'error');
+        Terminal.log(`[ERROR] No se pudo abrir el archivo: ${e}`, 'error');
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(`Dosya açılamadı: ${e.message || e}`, 'error');
+          ReportManager.showToast(`No se pudo abrir el archivo: ${e.message || e}`, 'error');
         }
       }
     },
@@ -1188,14 +1188,14 @@
       if (!item || !item.path) return;
       try {
         await TauriBridge.invoke('launch_application', { exec: `wine "${item.path}"` });
-        ReportManager?.showToast(`'${item.name}' Wine ile başlatılıyor...`);
+        ReportManager?.showToast(`Iniciando '${item.name}' con Wine...`);
       } catch (e) {
         const msg = String(e && (e.message || e) || '');
         const installWine = confirm(
-          `'${item.name}' bir Windows (.${item.ext || 'exe'}) dosyasıdır.\n\n` +
-          `Linux üzerinde doğrudan çalışmaz, ancak Ankora Mağaza'daki Wine uyumluluk katmanı ile çalıştırabilirsiniz.\n\n` +
-          `(${msg || 'Wine kurulu değil'})\n\n` +
-          `Ankora Mağaza'da Wine sayfasını açmak ister misiniz?`
+          `'${item.name}' es un archivo de Windows (.${item.ext || 'exe'}).\n\n` +
+          `No funciona directamente en Linux, pero puedes ejecutarlo con la capa de compatibilidad Wine desde la Tienda de Aura Desktop.\n\n` +
+          `(${msg || 'Wine no está instalado'})\n\n` +
+          `¿Deseas abrir la página de Wine en la Tienda de Aura Desktop?`
         );
         if (installWine) {
           WindowManager.open('win-store');
@@ -1217,38 +1217,38 @@
 
     async promptNewFolder() {
       if (this.isTrashView) {
-        ReportManager?.showToast('Çöp kutusunun içinde yeni klasör oluşturulamaz.', 'error');
+        ReportManager?.showToast('No se puede crear una carpeta nueva dentro de la papelera.', 'error');
         return;
       }
-      const defName = this.nextUniqueLeaf('Yeni Klasör');
-      const folderName = prompt('Yeni Klasör Adı:', defName);
+      const defName = this.nextUniqueLeaf('Nueva carpeta');
+      const folderName = prompt('Nombre de la nueva carpeta:', defName);
       if (!folderName || !folderName.trim()) return;
 
       const cleanName = folderName.trim().replace(/[\\/:*?"<>|\0]/g, '');
       if (!cleanName) {
-        ReportManager?.showToast('Geçersiz klasör adı.', 'error');
+        ReportManager?.showToast('Nombre de carpeta inválido.', 'error');
         return;
       }
-      const existing = (this.items || []).some(it => String(it.name || '').toLocaleLowerCase('tr') === cleanName.toLocaleLowerCase('tr'));
+      const existing = (this.items || []).some(it => String(it.name || '').toLocaleLowerCase('es-CL') === cleanName.toLocaleLowerCase('es-CL'));
       const finalName = existing ? this.nextUniqueLeaf(cleanName) : cleanName;
 
       const baseDir = this.currentPath || this.userHome || '/home/ankora';
       const targetPath = (baseDir.endsWith('/') ? baseDir : baseDir + '/') + finalName;
-      Terminal.log(`[KLASÖR] '${targetPath}' oluşturuluyor...`, 'cmd');
+      Terminal.log(`[CARPETA] Creando '${targetPath}'...`, 'cmd');
 
       try {
         await TauriBridge.invoke('create_folder', { path: targetPath });
-        Terminal.log(`[KLASÖR] '${finalName}' başarıyla oluşturuldu.`, 'success');
+        Terminal.log(`[CARPETA] '${finalName}' creada correctamente.`, 'success');
         if (finalName !== cleanName) {
-          ReportManager?.showToast(`'${cleanName}' zaten var olduğu için '${finalName}' oluşturuldu.`);
+          ReportManager?.showToast(`'${cleanName}' ya existía, así que se creó '${finalName}'.`);
         } else {
-          ReportManager?.showToast(`'${finalName}' klasörü oluşturuldu.`);
+          ReportManager?.showToast(`Carpeta '${finalName}' creada.`);
         }
         await this.refresh();
         DesktopFiles?.refresh?.();
       } catch (err) {
-        Terminal.log(`[HATA] Klasör oluşturulamadı: ${err}`, 'error');
-        ReportManager?.showToast(`Klasör oluşturulamadı: ${err}`, 'error');
+        Terminal.log(`[ERROR] No se pudo crear la carpeta: ${err}`, 'error');
+        ReportManager?.showToast(`No se pudo crear la carpeta: ${err}`, 'error');
       }
     },
 
@@ -1272,12 +1272,12 @@
       const targetDir = dirOverride || this.currentPath || this.userHome || '/home/ankora';
       TauriBridge.invoke('launch_interactive_terminal', { command: null, cwd: targetDir })
         .then(() => {
-          Terminal.log(`[TERMİNAL] '${targetDir}' konumunda sistem terminali açıldı.`, 'success');
-          ReportManager?.showToast(`Terminal açıldı: ${targetDir}`);
+          Terminal.log(`[TERMINAL] Terminal del sistema abierta en '${targetDir}'.`, 'success');
+          ReportManager?.showToast(`Terminal abierta: ${targetDir}`);
         })
         .catch(() => {
           WindowManager.open('win-terminal');
-          Terminal.log(`[TERMİNAL] Çalışma dizini: ${targetDir}`, 'muted');
+          Terminal.log(`[TERMINAL] Directorio de trabajo: ${targetDir}`, 'muted');
         });
     },
 
@@ -1292,7 +1292,7 @@
         clearEl(breadcrumbs);
         const crumb = document.createElement('span');
         crumb.className = 'files-crumb active';
-        crumb.textContent = 'Çöp Kutusu';
+        crumb.textContent = 'Papelera';
         breadcrumbs.appendChild(crumb);
       }
 
@@ -1300,7 +1300,7 @@
         clearEl(grid);
         const loading = document.createElement('div');
         loading.style.cssText = 'padding:20px;text-align:center;color:var(--text-muted);font-size:13px;';
-        loading.textContent = 'Çöp kutusu yükleniyor...';
+        loading.textContent = 'Cargando papelera...';
         grid.appendChild(loading);
       }
 
@@ -1309,8 +1309,8 @@
         this.items = items;
         this.selectedItem = null;
 
-        if (statusCount) statusCount.textContent = `${items.length} öge`;
-        if (statusSelected) statusSelected.textContent = 'Seçili öge yok';
+        if (statusCount) statusCount.textContent = `${items.length} elementos`;
+        if (statusSelected) statusSelected.textContent = 'Ningún elemento seleccionado';
 
         if (!grid) return;
         grid.replaceChildren();
@@ -1318,8 +1318,8 @@
         const banner = document.createElement('div');
         banner.className = 'trash-banner';
         banner.innerHTML = safeHtml`
-          <span><strong>Çöp Kutusu</strong> (${items.length} öge): Silinen dosyalar burada saklanır.</span>
-          <button class="btn-pkg" id="btn-empty-trash-action" style="background:#ef4444;border:none;color:#fff;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:11.5px;font-weight:600;">Çöpü Boşalt</button>
+          <span><strong>Papelera</strong> (${items.length} elementos): Los archivos eliminados se guardan aquí.</span>
+          <button class="btn-pkg" id="btn-empty-trash-action" style="background:#ef4444;border:none;color:#fff;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:11.5px;font-weight:600;">Vaciar papelera</button>
         `;
         banner.querySelector('#btn-empty-trash-action').addEventListener('click', () => this.emptyTrash());
         grid.appendChild(banner);
@@ -1329,8 +1329,8 @@
           emptyNotice.className = 'files-empty-state';
           emptyNotice.innerHTML = `
             <div style="opacity: 0.45; margin-bottom: 10px;"><svg class="glyph" style="width:32px;height:32px;" aria-hidden="true"><use href="#ico-trash"></use></svg></div>
-            <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Çöp Kutusu Boş</div>
-            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Silinen dosyalarınız burada güvenle saklanır.</div>
+            <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">La papelera está vacía</div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Tus archivos eliminados se guardan aquí de forma segura.</div>
           `;
           grid.appendChild(emptyNotice);
           return;
@@ -1350,8 +1350,8 @@
           card.innerHTML = safeHtml`
             <div class="files-item-icon">${trustedHtml(icon)}</div>
             <div class="files-item-name">${item.name}</div>
-            <div class="files-item-size">${item.size_str || (item.is_dir ? 'Klasör' : '-')}</div>
-            <button class="btn-restore-item" style="margin-top:6px;font-size:10.5px;padding:3px 8px;background:rgba(37,99,235,0.2);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);border-radius:4px;cursor:pointer;">Geri Yükle</button>
+            <div class="files-item-size">${item.size_str || (item.is_dir ? 'Carpeta' : '-')}</div>
+            <button class="btn-restore-item" style="margin-top:6px;font-size:10.5px;padding:3px 8px;background:rgba(37,99,235,0.2);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);border-radius:4px;cursor:pointer;">Restaurar</button>
           `;
 
           card.querySelector('.btn-restore-item').addEventListener('click', (e) => {
@@ -1365,7 +1365,7 @@
             card.classList.add('selected');
             this.selectedItem = item;
             if (statusSelected) {
-              statusSelected.textContent = `${item.name} (${item.is_dir ? 'Klasör' : item.size_str})`;
+              statusSelected.textContent = `${item.name} (${item.is_dir ? 'Carpeta' : item.size_str})`;
             }
           });
 
@@ -1380,23 +1380,23 @@
         grid.appendChild(frag);
 
       } catch (err) {
-        Terminal.log(`[ÇÖP KUTUSU HATASI] ${err}`, 'error');
+        Terminal.log(`[ERROR DE PAPELERA] ${err}`, 'error');
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Çöp kutusu listelenemedi: ' + err, 'error');
+          ReportManager.showToast('No se pudo listar la papelera: ' + err, 'error');
         }
       }
     },
 
     async emptyTrash() {
-      if (!confirm('Çöp kutusundaki tüm dosyaları kalıcı olarak silmek istediğinizden emin misiniz?')) return;
+      if (!confirm('¿Estás seguro de que quieres eliminar permanentemente todos los archivos de la papelera?')) return;
       try {
         const res = await TauriBridge.invoke('empty_trash');
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(res || 'Çöp kutusu boşaltıldı.');
+          ReportManager.showToast(res || 'Papelera vaciada.');
         }
         this.loadTrash();
       } catch (e) {
-        alert('Çöp kutusu boşaltılamadı: ' + e);
+        alert('No se pudo vaciar la papelera: ' + e);
       }
     },
 
@@ -1404,11 +1404,11 @@
       try {
         const res = await TauriBridge.invoke('restore_trash_item', { fileName });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(res || 'Dosya geri yüklendi.');
+          ReportManager.showToast(res || 'Archivo restaurado.');
         }
         this.loadTrash();
       } catch (e) {
-        alert('Geri yüklenemedi: ' + e);
+        alert('No se pudo restaurar: ' + e);
       }
     },
 
@@ -1416,11 +1416,11 @@
       try {
         await TauriBridge.invoke('move_to_trash', { path: filePath });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Öge çöp kutusuna taşındı.');
+          ReportManager.showToast('Elemento movido a la papelera.');
         }
         this.refresh();
       } catch (e) {
-        alert('Çöpe taşınamadı: ' + e);
+        alert('No se pudo mover a la papelera: ' + e);
       }
     },
 
@@ -1428,66 +1428,66 @@
       try {
         await TauriBridge.invoke('move_path', { sourcePath: srcPath, destPath: destDir });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Öge taşındı.');
+          ReportManager.showToast('Elemento movido.');
         }
         this.refresh();
       } catch (e) {
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast('Taşınamadı: ' + e, 'error');
+          ReportManager.showToast('No se pudo mover: ' + e, 'error');
         }
       }
     },
 
     async extractArchive(archivePath) {
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast('Arşiv çıkartılıyor...');
+        ReportManager.showToast('Extrayendo archivo...');
       }
       try {
         const res = await TauriBridge.invoke('extract_archive', { archivePath });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(res || 'Arşiv çıkarıldı.');
+          ReportManager.showToast(res || 'Archivo extraído.');
         }
         this.refresh();
       } catch (e) {
-        alert('Arşiv çıkartılamadı: ' + e);
+        alert('No se pudo extraer el archivo: ' + e);
       }
     },
 
     async createArchive(sourcePath, type = 'zip') {
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast('Arşiv oluşturuluyor...');
+        ReportManager.showToast('Creando archivo comprimido...');
       }
       try {
         const res = await TauriBridge.invoke('create_archive', { sourcePath, archiveType: type });
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(res || 'Arşiv oluşturuldu.');
+          ReportManager.showToast(res || 'Archivo comprimido creado.');
         }
         this.refresh();
       } catch (e) {
-        alert('Arşiv oluşturulamadı: ' + e);
+        alert('No se pudo crear el archivo comprimido: ' + e);
       }
     },
 
     promptNetworkShare() {
       const uri = prompt(
-        'Ağ Paylaşımına Bağlan (SMB / SFTP / FTP / NFS):\nÖrnek:\n  smb://192.168.1.100/paylasim\n  sftp://kullanici@sunucu/var/www\n\nAdres:',
+        'Conectar a recurso compartido de red (SMB / SFTP / FTP / NFS):\nEjemplo:\n  smb://192.168.1.100/compartido\n  sftp://usuario@servidor/var/www\n\nDirección:',
         'smb://192.168.1.'
       );
       if (!uri || !uri.trim()) return;
       const cleanUri = uri.trim();
-      Terminal.log(`[AĞ BAĞLANTISI] ${cleanUri} bağlanılıyor...`, 'cmd');
+      Terminal.log(`[CONEXIÓN DE RED] Conectando a ${cleanUri}...`, 'cmd');
       if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-        ReportManager.showToast(`Ağ paylaşımına bağlanılıyor: ${cleanUri}`);
+        ReportManager.showToast(`Conectando al recurso de red: ${cleanUri}`);
       }
       TauriBridge.invoke('open_path', { path: cleanUri })
         .then(() => {
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast('Ağ bağlantısı açıldı.');
+            ReportManager.showToast('Conexión de red abierta.');
           }
         })
         .catch(err => {
-          Terminal.log(`[AĞ HATASI] ${err}`, 'error');
-          alert('Ağ paylaşımına bağlanılamadı: ' + err);
+          Terminal.log(`[ERROR DE RED] ${err}`, 'error');
+          alert('No se pudo conectar al recurso de red: ' + err);
         });
     },
 
@@ -1511,115 +1511,115 @@
         menuHtml = `
           <div class="ctx-item" data-action="restore">
             <svg class="glyph"><use href="#ico-refresh"></use></svg>
-            <span>Ögeyi Geri Yükle</span>
+            <span>Restaurar elemento</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item ctx-danger" data-action="permanent-delete">
             <svg class="glyph"><use href="#ico-x"></use></svg>
-            <span>Kalıcı Olarak Sil</span>
+            <span>Eliminar permanentemente</span>
           </div>
         `;
       } else {
         menuHtml = `
           <div class="ctx-item" data-action="open">
             <svg class="glyph"><use href="#ico-folder-open"></use></svg>
-            <span>${item.is_dir ? 'Aç' : 'Aç (Varsayılan Uygulama)'}</span>
+            <span>${item.is_dir ? 'Abrir' : 'Abrir (Aplicación predeterminada)'}</span>
           </div>
           ${!item.is_dir ? `
           <div class="ctx-item" data-action="open-with">
             <svg class="glyph"><use href="#ico-settings"></use></svg>
-            <span>Birlikte Aç...</span>
+            <span>Abrir con...</span>
           </div>
           ` : ''}
           ${isDesktopEntry ? `
           <div class="ctx-item" data-action="set-default-app">
             <svg class="glyph"><use href="#ico-package"></use></svg>
-            <span>Varsayılan Uygulama Olarak Ata</span>
+            <span>Establecer como aplicación predeterminada</span>
           </div>
           ` : ''}
           ${isImage ? `
           <div class="ctx-item" data-action="set-wallpaper">
             <svg class="glyph"><use href="#ico-image"></use></svg>
-            <span>Masaüstü Arka Planı Yap</span>
+            <span>Establecer como fondo de escritorio</span>
           </div>
           ` : ''}
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-action="cut">
             <svg class="glyph"><use href="#ico-x"></use></svg>
-            <span>Kes</span>
+            <span>Cortar</span>
           </div>
           <div class="ctx-item" data-action="fps-copy">
             <svg class="glyph"><use href="#ico-copy"></use></svg>
-            <span>Kopyala</span>
+            <span>Copiar</span>
           </div>
           <div class="ctx-item" data-action="copy-to">
             <svg class="glyph"><use href="#ico-inbox"></use></svg>
-            <span>Şuraya Kopyala...</span>
+            <span>Copiar a...</span>
           </div>
           <div class="ctx-item" data-action="shortcut">
             <svg class="glyph"><use href="#ico-zap"></use></svg>
-            <span>Kısayol Oluştur</span>
+            <span>Crear acceso directo</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-action="rename">
             <svg class="glyph"><use href="#ico-edit"></use></svg>
-            <span>Yeniden Adlandır</span>
+            <span>Renombrar</span>
           </div>
           ${isArchive ? `
           <div class="ctx-item" data-action="extract">
             <svg class="glyph"><use href="#ico-archive"></use></svg>
-            <span>Arşivi Buraya Çıkar</span>
+            <span>Extraer archivo aquí</span>
           </div>
           ` : ''}
           <div class="ctx-item" data-action="archive-zip">
             <svg class="glyph"><use href="#ico-archive"></use></svg>
-            <span>Arşiv Oluştur (ZIP)</span>
+            <span>Crear archivo (ZIP)</span>
           </div>
           <div class="ctx-item" data-action="archive-tar">
             <svg class="glyph"><use href="#ico-archive"></use></svg>
-            <span>Arşiv Oluştur (TAR.GZ)</span>
+            <span>Crear archivo (TAR.GZ)</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item ctx-danger" data-action="trash">
             <svg class="glyph"><use href="#ico-trash"></use></svg>
-            <span>Çöp Kutusuna Taşı</span>
+            <span>Mover a la papelera</span>
           </div>
           <div class="ctx-item ctx-danger" data-action="permanent-delete">
             <svg class="glyph"><use href="#ico-x"></use></svg>
-            <span>Tamamen Sil</span>
+            <span>Eliminar permanentemente</span>
           </div>
           ${!item.is_dir ? `
           <div class="ctx-item" data-action="print">
             <svg class="glyph"><use href="#ico-file-text"></use></svg>
-            <span>Dosyayı Yazdır</span>
+            <span>Imprimir archivo</span>
           </div>
           <div class="ctx-item" data-action="email">
             <svg class="glyph"><use href="#ico-inbox"></use></svg>
-            <span>E-posta Gönder</span>
+            <span>Enviar por correo</span>
           </div>
           ` : `
           <div class="ctx-item" data-action="email">
             <svg class="glyph"><use href="#ico-inbox"></use></svg>
-            <span>E-posta Gönder</span>
+            <span>Enviar por correo</span>
           </div>
           <div class="ctx-item" data-action="open-term-here-inside">
             <svg class="glyph"><use href="#ico-terminal"></use></svg>
-            <span>Burada Terminal Aç</span>
+            <span>Abrir terminal aquí</span>
           </div>
           `}
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-action="open-term-here">
             <svg class="glyph"><use href="#ico-terminal"></use></svg>
-            <span>Burada Uçbirim Aç</span>
+            <span>Abrir terminal aquí</span>
           </div>
           <div class="ctx-item" data-action="copy-path">
             <svg class="glyph"><use href="#ico-copy"></use></svg>
-            <span>Dosya Yolunu Kopyala</span>
+            <span>Copiar ruta del archivo</span>
           </div>
           <div class="ctx-divider"></div>
           <div class="ctx-item" data-action="properties">
             <svg class="glyph"><use href="#ico-settings"></use></svg>
-            <span>Özellikler</span>
+            <span>Propiedades</span>
           </div>
         `;
       }
@@ -1647,8 +1647,8 @@
             case 'open-with': this.promptOpenWith(item); break;
             case 'set-default-app':
               TauriBridge.invoke('set_as_default_app', { appPath: item.path })
-                .then(msg => ReportManager?.showToast(msg || 'Varsayılan uygulama atandı.'))
-                .catch(err => ReportManager?.showToast(`Atanamadı: ${err.message || err}`, 'error'));
+                .then(msg => ReportManager?.showToast(msg || 'Aplicación predeterminada asignada.'))
+                .catch(err => ReportManager?.showToast(`No se pudo asignar: ${err.message || err}`, 'error'));
               break;
             case 'set-wallpaper':
               TauriBridge.invoke('set_desktop_wallpaper', { filePath: item.path })
@@ -1656,9 +1656,9 @@
                   if (typeof ThemeManager !== 'undefined' && ThemeManager.setCustomWallpaper) {
                     ThemeManager.setCustomWallpaper(item.path);
                   }
-                  ReportManager?.showToast(msg || 'Duvar kağıdı güncellendi.');
+                  ReportManager?.showToast(msg || 'Fondo de pantalla actualizado.');
                 })
-                .catch(err => ReportManager?.showToast(`Hata: ${err.message || err}`, 'error'));
+                .catch(err => ReportManager?.showToast(`Error: ${err.message || err}`, 'error'));
               break;
             case 'cut':
               this.selectedItem = item;
@@ -1685,20 +1685,20 @@
             case 'archive-tar': this.createArchive(item.path, 'tar.gz'); break;
             case 'copy-path':
               navigator.clipboard.writeText(item.path).then(() => {
-                ReportManager?.showToast('Dosya yolu panoya kopyalandı.');
+                ReportManager?.showToast('Ruta del archivo copiada al portapapeles.');
               });
               break;
             case 'trash': this.moveToTrash(item.path); break;
             case 'permanent-delete': this.permanentDelete(item); break;
             case 'print':
               TauriBridge.invoke('print_file', { path: item.path })
-                .then(msg => ReportManager?.showToast(msg || 'Yazdırılıyor...'))
-                .catch(err => ReportManager?.showToast(`Yazdırılamadı: ${err.message || err}`, 'error'));
+                .then(msg => ReportManager?.showToast(msg || 'Imprimiendo...'))
+                .catch(err => ReportManager?.showToast(`No se pudo imprimir: ${err.message || err}`, 'error'));
               break;
             case 'email':
               TauriBridge.invoke('email_file', { path: item.path })
-                .then(msg => ReportManager?.showToast(msg || 'E-posta uygulaması açıldı.'))
-                .catch(err => ReportManager?.showToast(`E-posta açılamadı: ${err.message || err}`, 'error'));
+                .then(msg => ReportManager?.showToast(msg || 'Aplicación de correo abierta.'))
+                .catch(err => ReportManager?.showToast(`No se pudo abrir el correo: ${err.message || err}`, 'error'));
               break;
             case 'properties': this.promptProperties(item); break;
           }
@@ -1709,7 +1709,7 @@
     // Yeniden adlandır: masaüstü dosyalarındaki move_path yolu kullanılır.
     async promptRename(item) {
       if (!item) return;
-      const name = prompt('Yeni ad:', item.name);
+      const name = prompt('Nuevo nombre:', item.name);
       if (!name || !name.trim() || name.trim() === item.name) return;
       const clean = name.trim().replace(/[\\/:*?"<>|\0]/g, '-');
       const dir = item.path.substring(0, item.path.lastIndexOf('/')) || '/';
@@ -1720,7 +1720,7 @@
         this.refresh();
         DesktopFiles?.refresh?.();
       } catch (e) {
-        ReportManager?.showToast(`Yeniden adlandırılamadı: ${e.message || e}`, 'error');
+        ReportManager?.showToast(`No se pudo renombrar: ${e.message || e}`, 'error');
       }
     },
 
@@ -1735,13 +1735,13 @@
       overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:99990;';
       overlay.innerHTML = safeHtml`
         <div style="background:var(--bg-panel,#16181d);border:1px solid rgba(255,255,255,0.12);border-radius:12px;min-width:440px;max-width:560px;max-height:70vh;display:flex;flex-direction:column;overflow:hidden;">
-          <div style="padding:14px 16px 8px;font-weight:700;font-size:14px;">Şuraya Kopyala — ${item.name}</div>
+          <div style="padding:14px 16px 8px;font-weight:700;font-size:14px;">Copiar a — ${item.name}</div>
           <div id="copyto-quick" style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px;"></div>
           <div id="copyto-crumb" style="padding:0 16px 8px;font-size:12px;color:var(--text-secondary,#9aa3b2);"></div>
           <div id="copyto-list" style="flex:1;overflow-y:auto;padding:4px 8px;"></div>
           <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid rgba(255,255,255,0.08);">
-            <button id="copyto-cancel" style="padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:inherit;cursor:pointer;">İptal</button>
-            <button id="copyto-ok" style="padding:6px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Buraya Kopyala</button>
+            <button id="copyto-cancel" style="padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:inherit;cursor:pointer;">Cancelar</button>
+            <button id="copyto-ok" style="padding:6px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Copiar aquí</button>
           </div>
         </div>
       `;
@@ -1757,12 +1757,12 @@
       const quickEl = overlay.querySelector('#copyto-quick');
       const quickTargets = [];
       const xdg = this.xdgDirs || {};
-      [['Masaüstü', xdg.desktop], ['Belgeler', xdg.documents], ['Resimler', xdg.pictures], ['İndirilenler', xdg.download]]
+      [['Escritorio', xdg.desktop], ['Documentos', xdg.documents], ['Imágenes', xdg.pictures], ['Descargas', xdg.download]]
         .forEach(([label, dir]) => { if (dir) quickTargets.push([label, dir]); });
       try {
         const drives = await TauriBridge.invoke('get_removable_drives');
         (drives || []).forEach(d => {
-          if (d.mountpoint) quickTargets.push([d.label || d.name || 'Disk', d.mountpoint]);
+          if (d.mountpoint) quickTargets.push([d.label || d.name || 'Disco', d.mountpoint]);
         });
       } catch (e) {}
       quickTargets.forEach(([label, dir]) => {
@@ -1780,18 +1780,18 @@
         clearEl(listEl);
         const loadingDiv = document.createElement('div');
         loadingDiv.style.cssText = 'padding:10px;color:var(--text-muted);font-size:12px;';
-        loadingDiv.textContent = 'Yükleniyor...';
+        loadingDiv.textContent = 'Cargando...';
         listEl.appendChild(loadingDiv);
         try {
           const res = await TauriBridge.invoke('list_directory', { path: dir });
           clearEl(listEl);
-          const dirs = (res.items || []).filter(it => it.is_dir && !it.is_hidden).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+          const dirs = (res.items || []).filter(it => it.is_dir && !it.is_hidden).sort((a, b) => a.name.localeCompare(b.name, 'es-CL'));
           if (dir !== '/') {
             const up = document.createElement('div');
             up.className = 'copyto-row';
             const upSpan = document.createElement('span');
             upSpan.style.cssText = 'padding:6px 8px;font-size:12.5px;cursor:pointer;';
-            upSpan.textContent = '↩ Üst Dizin';
+            upSpan.textContent = '↩ Directorio superior';
             up.appendChild(upSpan);
             up.addEventListener('click', () => browse(dir.split('/').slice(0, -1).join('/') || '/'));
             listEl.appendChild(up);
@@ -1806,14 +1806,14 @@
           if (!dirs.length && dir === '/') {
             const noSub = document.createElement('div');
             noSub.style.cssText = 'padding:10px;color:var(--text-muted);font-size:12px;';
-            noSub.textContent = 'Alt klasör yok.';
+            noSub.textContent = 'No hay subcarpetas.';
             listEl.appendChild(noSub);
           }
         } catch (err) {
           clearEl(listEl);
           const errDiv = document.createElement('div');
           errDiv.style.cssText = 'padding:10px;color:#f87171;font-size:12px;';
-          errDiv.textContent = `Klasör okunamadı: ${String(err.message || err)}`;
+          errDiv.textContent = `No se pudo leer la carpeta: ${String(err.message || err)}`;
           listEl.appendChild(errDiv);
         }
       };
@@ -1824,10 +1824,10 @@
         close();
         try {
           await TauriBridge.invoke('copy_path_c', { sourcePath: item.path, destPath: currentDir, moveOp: false });
-          ReportManager?.showToast(`'${item.name}' kopyalandı: ${currentDir}`);
+          ReportManager?.showToast(`'${item.name}' copiado a: ${currentDir}`);
           this.refresh();
         } catch (err) {
-          ReportManager?.showToast(`Kopyalanamadı: ${err.message || err}`, 'error');
+          ReportManager?.showToast(`No se pudo copiar: ${err.message || err}`, 'error');
         }
       });
       browse(currentDir);
@@ -1845,17 +1845,17 @@
       overlay.innerHTML = safeHtml`
         <div style="background:var(--bg-panel,#16181d);border:1px solid rgba(255,255,255,0.12);border-radius:12px;width:520px;max-height:76vh;display:flex;flex-direction:column;overflow:hidden;">
           <div style="padding:14px 16px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;">
-            <svg class="glyph"><use href="#ico-file"></use></svg><span>Özellikler: ${item.name}</span>
+            <svg class="glyph"><use href="#ico-file"></use></svg><span>Propiedades: ${item.name}</span>
           </div>
           <div class="props-tabs" style="display:flex;gap:4px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
-            <button class="props-tab active" data-tab="general" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid #2563eb;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;">Genel</button>
-            <button class="props-tab" data-tab="icon" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);font-size:12.5px;cursor:pointer;">Simge</button>
-            <button class="props-tab" data-tab="perms" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);font-size:12.5px;cursor:pointer;">İzinler</button>
+            <button class="props-tab active" data-tab="general" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid #2563eb;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;">General</button>
+            <button class="props-tab" data-tab="icon" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);font-size:12.5px;cursor:pointer;">Ícono</button>
+            <button class="props-tab" data-tab="perms" style="padding:8px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);font-size:12.5px;cursor:pointer;">Permisos</button>
           </div>
-          <div id="props-body" style="flex:1;overflow-y:auto;padding:14px 16px;font-size:12.5px;line-height:1.7;">Yükleniyor...</div>
+          <div id="props-body" style="flex:1;overflow-y:auto;padding:14px 16px;font-size:12.5px;line-height:1.7;">Cargando...</div>
           <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid rgba(255,255,255,0.08);">
-            <button id="props-cancel" style="padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:inherit;cursor:pointer;">Kapat</button>
-            <button id="props-save" style="padding:6px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Kaydet</button>
+            <button id="props-cancel" style="padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:inherit;cursor:pointer;">Cerrar</button>
+            <button id="props-save" style="padding:6px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Guardar</button>
           </div>
         </div>
       `;
@@ -1883,7 +1883,7 @@
         clearEl(bodyEl);
         const errDiv = document.createElement('div');
         errDiv.style.color = '#f87171';
-        errDiv.textContent = `Öge bilgisi okunamadı: ${String(e.message || e)}`;
+        errDiv.textContent = `No se pudo leer la información del elemento: ${String(e.message || e)}`;
         bodyEl.appendChild(errDiv);
         return;
       }
@@ -1916,11 +1916,11 @@
             }
           }
           const results = await Promise.all(promises);
-          results.forEach(r => ReportManager?.showToast(r || 'Güncellendi.'));
+          results.forEach(r => ReportManager?.showToast(r || 'Actualizado.'));
           close();
           this.refresh();
         } catch (e) {
-          ReportManager?.showToast(`Kaydedilemedi: ${e.message || e}`, 'error');
+          ReportManager?.showToast(`No se pudo guardar: ${e.message || e}`, 'error');
         }
       });
       this.renderPropsTab('general', overlay, item);
@@ -1933,21 +1933,21 @@
       const bodyEl = overlay.querySelector('#props-body');
       if (tab === 'general') {
         const rows = [
-          ['Ad', stat.name || item.name],
-          ['Tür', stat.is_dir ? (stat.child_count ? `Klasör (${stat.child_count} nesne)` : 'Klasör') : (stat.kind || 'Dosya')],
-          ['Konum', (item.path || '').substring(0, item.path.lastIndexOf('/')) || '/'],
-          ['Oluşturulma Tarihi', this.formatTimestamp(stat.ctime)],
-          ['Değiştirilme Tarihi', this.formatTimestamp(stat.mtime)],
-          ['Dosya Boyutu', `${this.formatBytes(stat.size)} (${stat.size} bayt)`],
+          ['Nombre', stat.name || item.name],
+          ['Tipo', stat.is_dir ? (stat.child_count ? `Carpeta (${stat.child_count} elementos)` : 'Carpeta') : (stat.kind || 'Archivo')],
+          ['Ubicación', (item.path || '').substring(0, item.path.lastIndexOf('/')) || '/'],
+          ['Fecha de creación', this.formatTimestamp(stat.ctime)],
+          ['Fecha de modificación', this.formatTimestamp(stat.mtime)],
+          ['Tamaño de archivo', `${this.formatBytes(stat.size)} (${stat.size} bytes)`],
         ];
         if (!item.is_dir) {
-          rows.push(['İçerik', `1 dosya`]);
+          rows.push(['Contenido', `1 archivo`]);
         }
         const rowParts = rows.map(([k, v]) => safeHtml`<tr><td style="padding:4px 10px 4px 0;color:var(--text-secondary);white-space:nowrap;width:150px;">${k}</td><td style="padding:4px 0;word-break:break-all;">${String(v ?? '-')}</td></tr>`);
         const fsSection = (item.is_dir || !item.path || item.path === '/')
           ? safeHtml`<div style="margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.05);border-radius:8px;">
-            <div style="font-weight:600;margin-bottom:4px;">Bağlı Olduğu Disk</div>
-            <div id="props-fs" style="color:var(--text-secondary);">Okunuyor...</div>
+            <div style="font-weight:600;margin-bottom:4px;">Disco donde reside</div>
+            <div id="props-fs" style="color:var(--text-secondary);">Leyendo...</div>
           </div>`
           : '';
         bodyEl.innerHTML = safeHtml`<table style="width:100%;border-collapse:collapse;">${rowParts}</table>${fsSection}`;
@@ -1955,13 +1955,13 @@
           TauriBridge.invoke('path_fs_usage', { path: item.path })
             .then(u => {
               const el = document.getElementById('props-fs');
-              if (el) el.innerHTML = safeHtml`Kapasite: <b>${this.formatBytes(u.total)}</b> — Kullanım: <b>${this.formatBytes(u.used)} dolu</b>, <b>${this.formatBytes(u.free)} boş</b>`;
+              if (el) el.innerHTML = safeHtml`Capacidad: <b>${this.formatBytes(u.total)}</b> — Uso: <b>${this.formatBytes(u.used)} usado</b>, <b>${this.formatBytes(u.free)} libre</b>`;
             })
             .catch(() => {});
         }
       } else if (tab === 'icon') {
         bodyEl.innerHTML = `
-          <div style="margin-bottom:8px;">Bu öge için özel simge seçin (dosya yöneticisinde geçerlidir):</div>
+          <div style="margin-bottom:8px;">Elige un ícono personalizado para este elemento (válido en el gestor de archivos):</div>
           <div id="props-icon-grid" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
         `;
         const choices = ['ico-folder', 'ico-file', 'ico-file-text', 'ico-image', 'ico-music', 'ico-film', 'ico-archive', 'ico-package', 'ico-trash', 'ico-terminal'];
@@ -1976,20 +1976,20 @@
             const store = JSON.parse(SafeStorage.getItem(iconStoreKey) || '{}');
             store[item.path] = c;
             SafeStorage.setItem(iconStoreKey, JSON.stringify(store));
-            ReportManager?.showToast('Simge güncellendi.');
+            ReportManager?.showToast('Ícono actualizado.');
             this.refresh();
             close_prop();
           });
           grid.appendChild(b);
         });
         const clearBtn = document.createElement('button');
-        clearBtn.textContent = 'Varsayılana Dön';
+        clearBtn.textContent = 'Restablecer predeterminado';
         clearBtn.style.cssText = 'margin-top:10px;padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:inherit;cursor:pointer;';
         clearBtn.addEventListener('click', () => {
           const store = JSON.parse(SafeStorage.getItem(iconStoreKey) || '{}');
           delete store[item.path];
           SafeStorage.setItem(iconStoreKey, JSON.stringify(store));
-          ReportManager?.showToast('Simge sıfırlandı.');
+          ReportManager?.showToast('Ícono restablecido.');
           this.refresh();
           close_prop();
         });
@@ -2000,7 +2000,7 @@
         const exec = !!stat.executable;
         const modeMap = { '0': 'none', '4': 'read', '2': 'write', '6': 'rw' };
         const curAccess = modeMap[ownerPerms] || 'rw';
-        const accessRadios = [['none', 'Hiçbiri'], ['read', 'Yalnızca Okuma'], ['write', 'Yalnızca Yazma'], ['rw', 'Okuma & Yazma']]
+        const accessRadios = [['none', 'Ninguno'], ['read', 'Solo lectura'], ['write', 'Solo escritura'], ['rw', 'Lectura y escritura']]
           .map(([v, lbl]) => safeHtml`
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
               <input type="radio" name="props-access" value="${v}" ${trustedHtml(curAccess === v ? 'checked' : '')}>
@@ -2010,12 +2010,12 @@
         const execBlock = !item.is_dir ? safeHtml`
           <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;">
             <input type="checkbox" id="props-executable" ${trustedHtml(exec ? 'checked' : '')}>
-            <span>Bu dosyanın program olarak çalışmasına izin ver</span>
+            <span>Permitir que este archivo se ejecute como programa</span>
           </label>
         ` : '';
         bodyEl.innerHTML = safeHtml`
-          <div style="margin-bottom:8px;"><span style="color:var(--text-secondary);">Sahibi:</span> <b>${stat.owner || '-'}</b></div>
-          <div style="margin-bottom:6px;font-weight:600;">Erişim</div>
+          <div style="margin-bottom:8px;"><span style="color:var(--text-secondary);">Propietario:</span> <b>${stat.owner || '-'}</b></div>
+          <div style="margin-bottom:6px;font-weight:600;">Acceso</div>
           <div id="props-perms-group" style="display:flex;flex-direction:column;gap:6px;">
             ${accessRadios}
           </div>
@@ -2036,8 +2036,8 @@
 
       if (!modal || !listEl) return;
 
-      if (titleEl) titleEl.textContent = `Birlikte Aç — ${item.name}`;
-      if (subEl) subEl.textContent = `'${item.name}' dosyasını açmak için bir uygulama seçin:`;
+      if (titleEl) titleEl.textContent = `Abrir con — ${item.name}`;
+      if (subEl) subEl.textContent = `Selecciona una aplicación para abrir '${item.name}':`;
       if (inputCustom) inputCustom.value = '';
 
       modal.style.display = 'flex';
@@ -2055,14 +2055,14 @@
         msgEl.textContent = msg;
         listEl.appendChild(msgEl);
       };
-      showOpenWithMsg('Uygulamalar taranıyor...');
+      showOpenWithMsg('Buscando aplicaciones...');
 
       try {
         const apps = await TauriBridge.invoke('get_open_with_apps', { filePath: item.path });
         clearEl(listEl);
 
         if (!Array.isArray(apps) || apps.length === 0) {
-          showOpenWithMsg('Bu dosya türü için ilişkili uygulama bulunamadı. Aşağıdan özel bir komut yazabilirsiniz.');
+          showOpenWithMsg('No se encontraron aplicaciones asociadas para este tipo de archivo. Puedes escribir un comando personalizado abajo.');
         } else {
           apps.forEach(app => {
             const row = document.createElement('div');
@@ -2074,21 +2074,21 @@
             if (app.is_default) {
               const badge = document.createElement('span');
               badge.className = 'open-with-app-badge';
-              badge.textContent = 'Varsayılan';
+              badge.textContent = 'Predeterminada';
               row.appendChild(badge);
             }
             row.addEventListener('click', () => {
               closeModal();
               const cmd = `${app.exec} "${item.path}"`;
               TauriBridge.invoke('launch_application', { exec: cmd })
-                .then(() => ReportManager?.showToast(`${app.name} ile açıldı.`))
-                .catch(err => ReportManager?.showToast(`Açılamadı: ${err.message || err}`, 'error'));
+                .then(() => ReportManager?.showToast(`Abierto con ${app.name}.`))
+                .catch(err => ReportManager?.showToast(`No se pudo abrir: ${err.message || err}`, 'error'));
             });
             listEl.appendChild(row);
           });
         }
       } catch (err) {
-        showOpenWithMsg('Uygulama listesi alınamadı.');
+        showOpenWithMsg('No se pudo obtener la lista de aplicaciones.');
       }
 
       if (btnCustom && inputCustom) {
@@ -2098,8 +2098,8 @@
           closeModal();
           const cmd = val.includes('%f') ? val.replace('%f', `"${item.path}"`) : `${val} "${item.path}"`;
           TauriBridge.invoke('launch_application', { exec: cmd })
-            .then(() => ReportManager?.showToast('Özel komutla başlatıldı.'))
-            .catch(err => ReportManager?.showToast(`Başlatılamadı: ${err.message || err}`, 'error'));
+            .then(() => ReportManager?.showToast('Iniciado con comando personalizado.'))
+            .catch(err => ReportManager?.showToast(`No se pudo iniciar: ${err.message || err}`, 'error'));
         };
       }
     }
@@ -2158,7 +2158,7 @@
           if (winOffice && typeof WindowManager !== 'undefined') {
             WindowManager.close(winOffice);
           }
-          Terminal.log('[OFFICE] Belge ve pencere kapatıldı, WebKit bellek tamponu boşaltıldı.', 'cmd');
+          Terminal.log('[OFICINA] Documento y ventana cerrados, búfer de memoria WebKit liberado.', 'cmd');
         });
       }
 
@@ -2175,7 +2175,7 @@
         this.textFrame.textContent = '';
         this.textFrame.style.display = 'none';
       }
-      if (this.metaFilename) this.metaFilename.textContent = 'Belge Kapatıldı';
+      if (this.metaFilename) this.metaFilename.textContent = 'Documento cerrado';
       if (this.metaFilesize) this.metaFilesize.textContent = '0 KB';
     },
 
@@ -2211,7 +2211,7 @@
         file_name: 'kiosk-ayarlari.md',
         file_type: 'text',
         file_size: 1420,
-        content: `# Ankora Linux 5.0 Sistem Yapılandırma Raporu\n\n- Sistem: Ankora Linux 5.0 "Bora" (SysVinit)\n- Çekirdek: Linux 6.12 LTS\n- Pencere Motoru: Tauri 2 + WebKitGTK 4.1\n- Masaüstü: Ayaz DE / KDE Plasma / Xfce\n- Donanım Parlaklığı: xrandr donanım kontrolü\n- Bellek: ZRAM + Disk Swap Hiyerarşisi\n\nBu belge, Ankora Office yerel belge işleyicisi tarafından doğrudan sistemden açılır.`
+        content: `# Reporte de Configuración del Sistema Aura Desktop 5.0\n\n- Sistema: Aura Desktop 5.0 "Bora" (SysVinit)\n- Kernel: Linux 6.12 LTS\n- Motor de ventanas: Tauri 2 + WebKitGTK 4.1\n- Escritorio: Aura Desktop / KDE Plasma / Xfce\n- Brillo de hardware: control de hardware xrandr\n- Memoria: Jerarquía ZRAM + Swap en disco\n\nEste documento se abre directamente desde el sistema mediante el visor local Aura Office.`
       };
       this.renderDocument(doc);
     },
@@ -2284,7 +2284,7 @@
           file_name: name,
           file_type: 'text',
           file_size: 4096,
-          content: `# Ankora Linux 5.0 - Sürüm Notları (Bora)\n\n- Dağıtım: Ankora Linux 5.0 "Bora"\n- İnit Sistemi: SysVinit (systemd-free)\n- Masaüstü: Ayaz DE, KDE Plasma ve Xfce desteği\n- Çekirdek: Linux 6.12 LTS\n\nSistem durumu ve kaynak kullanımı Ayarlar > Hakkında ekranından izlenir.`
+          content: `# Aura Desktop 5.0 - Notas de la versión (Bora)\n\n- Distribución: Aura Desktop 5.0 "Bora"\n- Sistema Init: SysVinit (sin systemd)\n- Escritorio: Soporte para Aura Desktop, KDE Plasma y Xfce\n- Kernel: Linux 6.12 LTS\n\nEl estado del sistema y el uso de recursos se supervisan desde Ajustes > Acerca de.`
         });
       }
     }
@@ -2317,18 +2317,18 @@
 
       const fn = filePath.split('/').pop() || 'paket';
       if (nameEl) nameEl.textContent = fn;
-      if (verEl) verEl.textContent = 'Paket inceleniyor...';
+      if (verEl) verEl.textContent = 'Inspeccionando paquete...';
       if (sizeEl) sizeEl.textContent = '';
       if (dependsEl) dependsEl.textContent = '';
       if (errBox) {
         errBox.hidden = true;
         errBox.textContent = '';
       }
-      if (descEl) descEl.textContent = 'Paket yapısı ve bağımlılıklar okunuyor, lütfen bekleyin...';
+      if (descEl) descEl.textContent = 'Leyendo estructura y dependencias del paquete, por favor espera...';
       if (progWrap) progWrap.style.display = 'none';
       if (btnAction) {
         btnAction.disabled = true;
-        btnAction.textContent = 'Hazırlanıyor...';
+        btnAction.textContent = 'Preparando...';
       }
 
       try {
@@ -2336,29 +2336,29 @@
         this.currentMeta = meta;
 
         if (nameEl) nameEl.textContent = meta.name || fn;
-        if (verEl) verEl.textContent = `Sürüm: ${meta.version} · Mimari: ${meta.arch}`;
-        if (sizeEl) sizeEl.textContent = `Dosya Boyutu: ${meta.size_human}`;
+        if (verEl) verEl.textContent = `Versión: ${meta.version} · Arquitectura: ${meta.arch}`;
+        if (sizeEl) sizeEl.textContent = `Tamaño del archivo: ${meta.size_human}`;
         if (dependsEl) {
-          dependsEl.textContent = meta.depends ? `Bağımlılık: ${meta.depends}` : '';
+          dependsEl.textContent = meta.depends ? `Dependencias: ${meta.depends}` : '';
           dependsEl.title = meta.depends || '';
           dependsEl.hidden = !meta.depends;
         }
-        if (descEl) descEl.textContent = meta.description || 'Açıklama bulunamadı.';
+        if (descEl) descEl.textContent = meta.description || 'Sin descripción disponible.';
 
         if (btnAction) {
           btnAction.disabled = false;
           if (meta.pkg_type === 'appimage') {
-            btnAction.textContent = 'Kur ve Menüye Ekle';
+            btnAction.textContent = 'Instalar y agregar al menú';
           } else {
-            btnAction.textContent = 'Paketi Kur';
+            btnAction.textContent = 'Instalar paquete';
           }
         }
       } catch (err) {
-        if (verEl) verEl.textContent = 'Paket okunamadı';
-        if (descEl) descEl.textContent = `Paket bilgileri alınamadı: ${err.message || err}`;
+        if (verEl) verEl.textContent = 'No se pudo leer el paquete';
+        if (descEl) descEl.textContent = `No se pudo obtener la información del paquete: ${err.message || err}`;
         if (btnAction) {
           btnAction.disabled = true;
-          btnAction.textContent = 'Geçersiz Paket';
+          btnAction.textContent = 'Paquete inválido';
         }
       }
 
@@ -2390,13 +2390,13 @@
           try {
             await TauriBridge.invoke('open_path', { path: this.currentPath });
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast('AppImage uygulaması başlatıldı.', 'success');
+              ReportManager.showToast('Aplicación AppImage iniciada.', 'success');
             }
             WindowManager.close('win-pkg-installer');
           } catch (e) {
             this.showError(e);
             if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-              ReportManager.showToast(`Çalıştırılamadı: ${e.message || e}`, 'error');
+              ReportManager.showToast(`No se pudo ejecutar: ${e.message || e}`, 'error');
             }
           }
           return;
@@ -2405,40 +2405,40 @@
         if (errBox) errBox.hidden = true;
         if (btnAction) {
           btnAction.disabled = true;
-          btnAction.textContent = 'Kuruluyor...';
+          btnAction.textContent = 'Instalando...';
         }
         if (btnCancel) btnCancel.disabled = true;
         if (progWrap) progWrap.style.display = 'flex';
-        if (progLabel) progLabel.textContent = 'AppImage ~/.local/bin içine kopyalanıyor...';
-        if (progPct) progPct.textContent = 'Uygulama menüsü hazırlanıyor';
+        if (progLabel) progLabel.textContent = 'Copiando AppImage en ~/.local/bin...';
+        if (progPct) progPct.textContent = 'Preparando menú de aplicaciones';
 
         try {
           const msg = await TauriBridge.invoke('install_appimage', { filePath: this.currentPath });
           this.appimageInstalled = true;
-          if (progLabel) progLabel.textContent = 'Kurulum tamamlandı!';
-          if (progPct) progPct.textContent = 'Menüye eklendi';
+          if (progLabel) progLabel.textContent = '¡Instalación completada!';
+          if (progPct) progPct.textContent = 'Agregado al menú';
           if (btnAction) {
             btnAction.disabled = false;
-            btnAction.textContent = 'Uygulamayı Başlat';
+            btnAction.textContent = 'Iniciar aplicación';
           }
           if (btnCancel) btnCancel.disabled = false;
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast(msg || 'AppImage kuruldu.', 'success');
+            ReportManager.showToast(msg || 'AppImage instalado.', 'success');
           }
           if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.rescanXdgApps) {
             XdgDesktopEngine.rescanXdgApps(false);
           }
         } catch (err) {
-          if (progLabel) progLabel.textContent = 'Kurulum başarısız oldu.';
-          if (progPct) progPct.textContent = 'Hata';
+          if (progLabel) progLabel.textContent = 'La instalación falló.';
+          if (progPct) progPct.textContent = 'Error';
           if (btnAction) {
             btnAction.disabled = false;
-            btnAction.textContent = 'Tekrar Dene';
+            btnAction.textContent = 'Reintentar';
           }
           if (btnCancel) btnCancel.disabled = false;
           this.showError(err);
           if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-            ReportManager.showToast('AppImage kurulumu başarısız.', 'error');
+            ReportManager.showToast('Falló la instalación de AppImage.', 'error');
           }
         }
         return;
@@ -2448,20 +2448,20 @@
       if (errBox) errBox.hidden = true;
       if (btnAction) {
         btnAction.disabled = true;
-        btnAction.textContent = 'Kuruluyor...';
+        btnAction.textContent = 'Instalando...';
       }
       if (btnCancel) btnCancel.disabled = true;
       if (progWrap) progWrap.style.display = 'flex';
-      if (progLabel) progLabel.textContent = 'Sistem paket yöneticisi çalışıyor...';
-      if (progPct) progPct.textContent = 'Bağımlılıklar yapılandırılıyor';
+      if (progLabel) progLabel.textContent = 'Ejecutando gestor de paquetes del sistema...';
+      if (progPct) progPct.textContent = 'Configurando dependencias';
 
       try {
         await TauriBridge.invoke('install_local_deb_package', { filePath: this.currentPath });
-        if (progLabel) progLabel.textContent = 'Kurulum tamamlandı!';
-        if (progPct) progPct.textContent = 'Hazır';
+        if (progLabel) progLabel.textContent = '¡Instalación completada!';
+        if (progPct) progPct.textContent = 'Listo';
 
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(`${this.currentMeta.name} başarıyla kuruldu!`, 'success');
+          ReportManager.showToast(`¡${this.currentMeta.name} instalado correctamente!`, 'success');
         }
         if (typeof XdgDesktopEngine !== 'undefined' && XdgDesktopEngine.scanApplications) {
           XdgDesktopEngine.scanApplications();
@@ -2473,16 +2473,16 @@
           if (btnAction) btnAction.disabled = false;
         }, 1200);
       } catch (err) {
-        if (progLabel) progLabel.textContent = 'Kurulum başarısız oldu.';
-        if (progPct) progPct.textContent = 'Hata';
+        if (progLabel) progLabel.textContent = 'La instalación falló.';
+        if (progPct) progPct.textContent = 'Error';
         if (btnAction) {
           btnAction.disabled = false;
-          btnAction.textContent = 'Tekrar Dene';
+          btnAction.textContent = 'Reintentar';
         }
         if (btnCancel) btnCancel.disabled = false;
         this.showError(err);
         if (typeof ReportManager !== 'undefined' && ReportManager.showToast) {
-          ReportManager.showToast(`Kurulum hatası: ${err.message || err}`, 'error');
+          ReportManager.showToast(`Error de instalación: ${err.message || err}`, 'error');
         }
       }
     }

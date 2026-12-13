@@ -1,6 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod ai;
 mod common;
 mod files;
 mod installer;
@@ -63,7 +62,6 @@ fn main() {
             store::inspect_package_file,
             store::install_local_deb_package,
             store::install_appimage,
-            store::install_ollama,
             store::install_meb_certificate,
             store::remove_meb_certificate,
             files::get_xdg_user_dirs,
@@ -73,11 +71,6 @@ fn main() {
             files::read_document_file,
             files::read_theme_file,
             files::list_available_documents,
-            ai::query_local_ai,
-            ai::execute_agent_confirmed_action,
-            security::save_ai_credential,
-            security::has_ai_credential,
-            security::delete_ai_credential,
             security::is_lock_configured,
             security::is_session_locked,
             security::engage_session_lock,

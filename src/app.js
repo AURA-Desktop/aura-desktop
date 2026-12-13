@@ -83,13 +83,6 @@
       TouchHelpers.markTouchCapable();
       TouchHelpers.initLongPress();
     });
-    if (!isStandalone || standaloneWin === 'win-ai' || standaloneWin === 'win-welcome') {
-      safeInit('AIAgent', () => {
-        AIAgent.init();
-        LinksManager.init();
-        LinksManager.cleanupSecrets();
-      });
-    }
     if (!isStandalone || standaloneWin === 'win-welcome') {
       safeInit('WelcomeManager', () => WelcomeManager.init());
       safeInit('OobeWizard', () => typeof OobeWizard !== 'undefined' && OobeWizard.init());
@@ -224,7 +217,6 @@
       InstallerWizard,
       UpdaterManager,
       TaskManager,
-      AIAgent,
       Terminal,
       ClipboardManager,
       UsbDriveWatcher,
