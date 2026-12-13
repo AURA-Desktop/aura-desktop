@@ -267,6 +267,8 @@ apt-get install -y --no-install-recommends \
     libmtp-runtime \
     pipewire \
     pipewire-pulse \
+    pipewire-alsa \
+    pipewire-jack \
     wireplumber \
     libspa-0.2-bluetooth \
     network-manager \
@@ -1048,6 +1050,33 @@ if [ -f /usr/lib/udev/rules.d/90-alsa-restore.rules ] \
    && ! grep -q 'LABEL="alsa_restore_std"' /usr/lib/udev/rules.d/90-alsa-restore.rules; then
     echo 'LABEL="alsa_restore_std"' >> /usr/lib/udev/rules.d/90-alsa-restore.rules
 fi
+
+# Purgar PulseAudio por completo y afinar PipeWire + WirePlumber como audio por defecto
+DEBIAN_FRONTEND=noninteractive apt-get purge -y 'pulseaudio*' 2>/dev/null || true
+rm -f /etc/init.d/pulseaudio* /etc/xdg/autostart/pulseaudio* /etc/xdg/autostart/start-pulseaudio-x11.desktop 2>/dev/null || true
+mkdir -p /etc/pipewire/pipewire.conf.d /etc/pipewire/pipewire-pulse.conf.d /etc/alsa/conf.d
+cat << 'PWCONF' > /etc/pipewire/pipewire.conf.d/10-aura-audio.conf
+context.properties = {
+    default.clock.rate          = 48000
+    default.clock.allowed-rates = [ 44100 48000 96000 ]
+    default.clock.quantum       = 1024
+    default.clock.min-quantum   = 256
+    default.clock.max-quantum   = 2048
+}
+PWCONF
+cat << 'PWPCONF' > /etc/pipewire/pipewire-pulse.conf.d/10-aura-pulse.conf
+pulse.properties = {
+    pulse.min.req     = 256/48000
+    pulse.default.req = 1024/48000
+    pulse.min.quantum = 256/48000
+}
+PWPCONF
+for _alsa_pw in 50-pipewire.conf 99-pipewire-default.conf; do
+    if [ -f "/usr/share/alsa/alsa.conf.d/${_alsa_pw}" ] && [ ! -e "/etc/alsa/conf.d/${_alsa_pw}" ]; then
+        ln -sf "/usr/share/alsa/alsa.conf.d/${_alsa_pw}" "/etc/alsa/conf.d/${_alsa_pw}"
+    fi
+done
+unset _alsa_pw
 
 # -----------------------------------------------------------------------
 # ZRAM: Sıkıştırılmış RAM Takas Alanı (SysVinit Servisi & Optimizasyon)

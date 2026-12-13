@@ -569,6 +569,7 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         [ -d "$_off/icons" ] && cp -rf "$_off/icons/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
         [ -d "$_off/cursors" ] && cp -rf "$_off/cursors/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
         [ -d "$_off/wallpapers" ] && cp -rf "$_off/wallpapers/"* "$CHROOT_DIR/usr/share/wallpapers/" 2>/dev/null || true
+        [ -d "$_off/gtk" ] && cp -rf "$_off/gtk/"* "$CHROOT_DIR/usr/share/themes/" 2>/dev/null || true
         for _lic in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
             [ -f "$_gg_tmp/tahoe/$_lic" ] && cp -f "$_gg_tmp/tahoe/$_lic" "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde/" 2>/dev/null || true
         done
@@ -588,7 +589,7 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         "$CHROOT_DIR/etc/skel/.cache/openbox" 2>/dev/null || true
 
     for _cfg_root in "$CHROOT_DIR/etc/skel/.config" "$CHROOT_DIR/home/ankora/.config"; do
-        mkdir -p "$_cfg_root/Kvantum"
+        mkdir -p "$_cfg_root/Kvantum" "$_cfg_root/gtk-3.0" "$_cfg_root/gtk-4.0"
         for _kde_rc in kdeglobals plasmarc kwinrc; do
             if [ -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" ]; then
                 cp -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" "$_cfg_root/${_kde_rc}"
@@ -598,7 +599,26 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         printf '[Mouse]\ncursorTheme=MacTahoeLiquidKde-Dark\n' > "$_cfg_root/kcminputrc"
         printf '[Basic Settings]\nIndexing-Enabled=false\n' > "$_cfg_root/baloofilerc"
         printf '[Plugins]\nbalooEnabled=false\n' > "$_cfg_root/krunnerrc"
+        cat << 'GTKINI' > "$_cfg_root/gtk-3.0/settings.ini"
+[Settings]
+gtk-theme-name=MacTahoeLiquidKde-Dark
+gtk-icon-theme-name=MacTahoeLiquidKde-Icons-dark
+gtk-cursor-theme-name=MacTahoeLiquidKde-Dark
+gtk-font-name=Inter 10
+gtk-application-prefer-dark-theme=1
+gtk-decoration-layout=close,minimize,maximize:
+GTKINI
+        cp -f "$_cfg_root/gtk-3.0/settings.ini" "$_cfg_root/gtk-4.0/settings.ini"
     done
+    for _home_root in "$CHROOT_DIR/etc/skel" "$CHROOT_DIR/home/ankora"; do
+        cat << 'GTK2RC' > "$_home_root/.gtkrc-2.0"
+gtk-theme-name="MacTahoeLiquidKde-Dark"
+gtk-icon-theme-name="MacTahoeLiquidKde-Icons-dark"
+gtk-cursor-theme-name="MacTahoeLiquidKde-Dark"
+gtk-font-name="Inter 10"
+GTK2RC
+    done
+    unset _home_root
     unset _kde_rc
     mkdir -p "$CHROOT_DIR/etc/ankora" "$CHROOT_DIR/usr/share/ayaz" "$CHROOT_DIR/usr/share/plasma/plasmoids"
     cp -f "$ROOT_DIR/scripts/ankora-kde/kde-widgets.conf" "$CHROOT_DIR/etc/ankora/kde-widgets.conf"
