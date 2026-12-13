@@ -553,16 +553,15 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         mkdir -p \
             "$CHROOT_DIR/usr/share/aurorae/themes" \
             "$CHROOT_DIR/usr/share/color-schemes" \
-            "$CHROOT_DIR/usr/share/Kvantum" \
             "$CHROOT_DIR/usr/share/plasma/look-and-feel" \
             "$CHROOT_DIR/usr/share/plasma/desktoptheme" \
             "$CHROOT_DIR/usr/share/plasma/plasmoids" \
             "$CHROOT_DIR/usr/share/icons" \
             "$CHROOT_DIR/usr/share/wallpapers" \
+            "$CHROOT_DIR/usr/share/themes" \
             "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde"
         [ -d "$_off/aurorae" ] && cp -rf "$_off/aurorae/"* "$CHROOT_DIR/usr/share/aurorae/themes/" 2>/dev/null || true
         [ -d "$_off/color-schemes" ] && cp -rf "$_off/color-schemes/"* "$CHROOT_DIR/usr/share/color-schemes/" 2>/dev/null || true
-        [ -d "$_off/kvantum" ] && cp -rf "$_off/kvantum/"* "$CHROOT_DIR/usr/share/Kvantum/" 2>/dev/null || true
         [ -d "$_off/look-and-feel" ] && cp -rf "$_off/look-and-feel/"* "$CHROOT_DIR/usr/share/plasma/look-and-feel/" 2>/dev/null || true
         [ -d "$_off/plasma-theme" ] && cp -rf "$_off/plasma-theme/"* "$CHROOT_DIR/usr/share/plasma/desktoptheme/" 2>/dev/null || true
         [ -d "$_off/plasmoids" ] && cp -rf "$_off/plasmoids/"* "$CHROOT_DIR/usr/share/plasma/plasmoids/" 2>/dev/null || true
@@ -589,13 +588,12 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         "$CHROOT_DIR/etc/skel/.cache/openbox" 2>/dev/null || true
 
     for _cfg_root in "$CHROOT_DIR/etc/skel/.config" "$CHROOT_DIR/home/ankora/.config"; do
-        mkdir -p "$_cfg_root/Kvantum" "$_cfg_root/gtk-3.0" "$_cfg_root/gtk-4.0"
+        mkdir -p "$_cfg_root/gtk-3.0" "$_cfg_root/gtk-4.0"
         for _kde_rc in kdeglobals plasmarc kwinrc; do
             if [ -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" ]; then
                 cp -f "$ROOT_DIR/scripts/ankora-kde/${_kde_rc}" "$_cfg_root/${_kde_rc}"
             fi
         done
-        printf '[General]\ntheme=mac-tahoe-liquid-kdeDark\n' > "$_cfg_root/Kvantum/kvantum.kvconfig"
         printf '[Mouse]\ncursorTheme=MacTahoeLiquidKde-Dark\n' > "$_cfg_root/kcminputrc"
         printf '[Basic Settings]\nIndexing-Enabled=false\n' > "$_cfg_root/baloofilerc"
         printf '[Plugins]\nbalooEnabled=false\n' > "$_cfg_root/krunnerrc"

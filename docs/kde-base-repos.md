@@ -16,13 +16,12 @@ Todos los componentes centrales de escritorio y tema están reflejados en la org
 | `libkf6config-bin` | `AURA-Desktop/kconfig` | Configuración unificada (`kdeglobals`, `kwinrc`, `plasmarc`) |
 | `qml6-module-org-kde-kirigami` | `AURA-Desktop/kirigami` | Componentes QML modernos |
 
-## Tema, motor Qt y marcos unificados
+## Tema y marcos unificados
 | Repositorio en `AURA-Desktop` | Rol en la UI |
 |---|---|
 | `AURA-Desktop/macos-golden-gate-liquid-kde` | Preset visual Golden Gate por defecto |
-| `AURA-Desktop/macos-tahoe-liquid-kde` | Assets Aurorae, Plasma, Kvantum, GTK3/4, iconos y cursores (`MacTahoeLiquidKde-Dark`) |
-| `AURA-Desktop/Kvantum` | Motor SVG Qt6 (`kvantum-dark`) |
+| `AURA-Desktop/macos-tahoe-liquid-kde` | Assets Aurorae, Plasma, GTK3/4, iconos y cursores (`MacTahoeLiquidKde-Dark`) |
 
 ## Alineación de UI y Audio
-- **Marcos unificados:** KDE usa Aurorae `__aurorae__svg__MacTahoeLiquidKde-Dark` (`ButtonsOnLeft=XIA`) y GTK3/GTK4 usa `MacTahoeLiquidKde-Dark` con `gtk-decoration-layout=close,minimize,maximize:`. Breeze/Brisa fue removido de la configuración y assets por defecto.
+- **Marcos unificados:** KDE usa Aurorae `__aurorae__svg__MacTahoeLiquidKde-Dark` (`ButtonsOnLeft=XIA`) y estilo Qt `Fusion` con paleta `MacTahoeLiquidKdeDark`; GTK3/GTK4 usa `MacTahoeLiquidKde-Dark` con `gtk-decoration-layout=close,minimize,maximize:`. Breeze/Brisa y Kvantum fueron removidos.
 - **Audio:** PulseAudio fue purgado por completo; PipeWire + `pipewire-pulse` + `pipewire-alsa` + `pipewire-jack` + `wireplumber` corren con perfil afinado (`48000 Hz`, quantum `1024`, min `256`, max `2048`).

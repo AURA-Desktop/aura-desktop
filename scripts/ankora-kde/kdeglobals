@@ -15,4 +15,4 @@ Theme=MacTahoeLiquidKde-Icons-dark
 LookAndFeelPackage=org.kde.mac-tahoe-liquid-kde.dark
 SingleClick=false
 AnimationDurationFactor=0.75
-widgetStyle=kvantum-dark
+widgetStyle=Fusion

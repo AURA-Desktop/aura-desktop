@@ -49,7 +49,6 @@
         - dolphin
         - ark
         - systemsettings
-        - qt6-style-kvantum
         - qdbus-qt6
         - libkf6config-bin
         - qml6-module-qtquick-layouts

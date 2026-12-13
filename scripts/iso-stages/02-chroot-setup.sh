@@ -572,8 +572,7 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
         xdg-desktop-portal-kde \
         dolphin \
         ark \
-        systemsettings \
-        qt6-style-kvantum
+        systemsettings
     for _kde_opt in qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
         if apt-cache show "$_kde_opt" >/dev/null 2>&1; then
             apt-get install -y --no-install-recommends "$_kde_opt" || true
