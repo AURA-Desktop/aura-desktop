@@ -571,34 +571,31 @@ if [ "${ANKORA_DE:-ayaz}" = "xfce" ] || [ "${ANKORA_DE:-ayaz}" = "all" ]; then
     rm -rf /var/lib/apt/lists/*
 fi
 
-if [ "${ANKORA_DE:-ayaz}" = "kde" ] || [ "${ANKORA_DE:-ayaz}" = "all" ]; then
-    echo "[DE] KDE Plasma 6 (X11 / SysVinit) kuruluyor (SDDM hariç, yalnızca LightDM)..."
+if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
+    echo "[DE] KDE Plasma 6 mínimo (Wayland / SysVinit) instalándose..."
     apt_update_retry
-    KDE_EXTRA_APPS=""
-    if [ "${ANKORA_DE:-ayaz}" = "kde" ]; then
-        # Yalnızca saf KDE profilinde ayrıca kurulur; hibrit (all) modda
-        # çift terminal/resim görüntüleyici oluşmaması için ortak Xfce araçları kullanılır.
-        KDE_EXTRA_APPS="konsole gwenview"
-    fi
     apt-get install -y --no-install-recommends \
-        kde-plasma-desktop \
+        plasma-desktop \
         plasma-workspace \
-        kwin-x11 \
+        kwin-wayland \
         plasma-nm \
         plasma-pa \
         xdg-desktop-portal-kde \
         dolphin \
         ark \
         systemsettings \
-        breeze-gtk-theme \
-        $KDE_EXTRA_APPS
-    unset KDE_EXTRA_APPS
-    for _kde_opt in breeze-icon-theme qt6-style-kvantum qt5-style-kvantum qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
+        breeze-gtk-theme
+    for _kde_opt in breeze-icon-theme qt6-style-kvantum qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
         if apt-cache show "$_kde_opt" >/dev/null 2>&1; then
             apt-get install -y --no-install-recommends "$_kde_opt" || true
         fi
     done
     unset _kde_opt
+    # Desactivar indexador Baloo para ahorrar RAM/CPU al arranque
+    mkdir -p /etc/skel/.config /home/ankora/.config
+    printf '[Basic Settings]\nIndexing-Enabled=false\n' > /etc/skel/.config/baloofilerc
+    cp /etc/skel/.config/baloofilerc /home/ankora/.config/baloofilerc
+    chown 1000:1000 /home/ankora/.config/baloofilerc 2>/dev/null || true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
@@ -652,10 +649,12 @@ fi
 
 # Gerçek .desktop oturum adını /usr/share/xsessions içinden doğrula
 DEFAULT_XSESS="ayaz"
-if [ "${ANKORA_DE:-ayaz}" = "xfce" ]; then
+if [ "${ANKORA_DE:-kde}" = "xfce" ]; then
     DEFAULT_XSESS="xfce"
-elif [ "${ANKORA_DE:-ayaz}" = "kde" ]; then
-    if [ -f /usr/share/xsessions/plasmax11.desktop ]; then
+elif [ "${ANKORA_DE:-kde}" = "kde" ]; then
+    if [ -f /usr/share/wayland-sessions/plasma.desktop ]; then
+        DEFAULT_XSESS="plasma"
+    elif [ -f /usr/share/xsessions/plasmax11.desktop ]; then
         DEFAULT_XSESS="plasmax11"
     else
         DEFAULT_XSESS="plasma"

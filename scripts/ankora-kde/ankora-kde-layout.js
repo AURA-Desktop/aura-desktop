@@ -10,7 +10,7 @@
 
 var enableClockWidget = (typeof ANKORA_ENABLE_CLOCK !== "undefined") ? !!ANKORA_ENABLE_CLOCK : true;
 var enableMediaWidget = (typeof ANKORA_ENABLE_MEDIA !== "undefined") ? !!ANKORA_ENABLE_MEDIA : true;
-var terminalDesktop = (typeof ANKORA_TERM_SVC !== "undefined" && ANKORA_TERM_SVC) ? ANKORA_TERM_SVC : "org.kde.konsole.desktop";
+var terminalDesktop = (typeof ANKORA_TERM_SVC !== "undefined" && ANKORA_TERM_SVC) ? ANKORA_TERM_SVC : "terax.desktop";
 var wallpaperPath = "/usr/share/backgrounds/ankora/wallpaper-kde-dark.png";
 
 function safeReload(obj) {
@@ -25,12 +25,9 @@ function configureKickoff(w) {
     w.writeConfig("useCustomButtonImage", true);
     w.writeConfig("customButtonImage", "/usr/share/pixmaps/ankora.png");
     w.writeConfig("favorites", [
-        "brave-browser.desktop",
         "org.kde.dolphin.desktop",
         terminalDesktop,
-        "ankora-store.desktop",
         "ankora-taskmgr.desktop",
-        "ankora-ai.desktop",
         "ankora-settings.desktop",
         "systemsettings.desktop"
     ]);
@@ -71,21 +68,18 @@ if (!targetPanel) {
 
 targetPanel.location = "bottom";
 targetPanel.alignment = "center";
-targetPanel.lengthMode = "fill";
-targetPanel.floating = false;
-targetPanel.height = 38;
+targetPanel.lengthMode = "fit";
+targetPanel.floating = true;
+targetPanel.height = 44;
 targetPanel.hiding = "none";
 try {
     targetPanel.opacity = "translucent";
 } catch (e) {}
 
 var defaultPins = [
-    "applications:brave-browser.desktop",
     "applications:org.kde.dolphin.desktop",
     "applications:" + terminalDesktop,
-    "applications:ankora-store.desktop",
     "applications:ankora-taskmgr.desktop",
-    "applications:ankora-ai.desktop",
     "applications:ankora-settings.desktop"
 ];
 
@@ -115,13 +109,6 @@ if (tk) {
 }
 
 targetPanel.addWidget("org.kde.plasma.panelspacer");
-
-var aiw = targetPanel.addWidget("org.kde.plasma.icon");
-if (aiw) {
-    aiw.currentConfigGroup = ["General"];
-    aiw.writeConfig("url", "file:///usr/share/applications/ankora-ai-bubble.desktop");
-    safeReload(aiw);
-}
 
 var tray = targetPanel.addWidget("org.kde.plasma.systemtray");
 if (tray) {

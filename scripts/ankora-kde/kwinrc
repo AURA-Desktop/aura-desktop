@@ -1,5 +1,5 @@
 [Effect-blur]
-BlurStrength=10
+BlurStrength=11
 NoiseStrength=2
 
 [Effect-translucency]
@@ -20,7 +20,7 @@ Placement=Centered
 [org.kde.kdecoration2]
 BorderSize=None
 BorderSizeAuto=false
-ButtonsOnLeft=M
-ButtonsOnRight=IAX
+ButtonsOnLeft=XIA
+ButtonsOnRight=
 library=org.kde.breeze
 theme=Breeze

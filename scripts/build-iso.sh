@@ -21,7 +21,7 @@ CHROOT_DIR="$WORK_DIR/chroot"
 IMAGE_DIR="$WORK_DIR/image"
 DEVUAN_MIRROR="${DEVUAN_SNAPSHOT_URL:-${DEVUAN_MIRROR:-https://pkgmaster.devuan.org/merged}}"
 DEVUAN_SUITE="excalibur"
-ANKORA_DE="${ANKORA_DE:-ayaz}"
+ANKORA_DE="${ANKORA_DE:-kde}"
 ANKORA_WORKSHOP="${ANKORA_WORKSHOP:-0}"
 
 # Tek sürüm kaynağı: src-tauri/tauri.conf.json (devrik: VERSION).

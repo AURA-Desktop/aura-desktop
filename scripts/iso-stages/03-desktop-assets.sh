@@ -209,10 +209,6 @@ cp "$ROOT_DIR/scripts/ankora-doctor.sh" "$CHROOT_DIR/usr/local/bin/ankora-doctor
 chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-doctor" || true
 chown root:root "$CHROOT_DIR/usr/local/bin/ankora-doctor" 2>/dev/null || true
 
-cp "$ROOT_DIR/scripts/ankora-ollama-install.sh" "$CHROOT_DIR/usr/local/bin/ankora-ollama-install" || true
-chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-ollama-install" || true
-chown root:root "$CHROOT_DIR/usr/local/bin/ankora-ollama-install" 2>/dev/null || true
-
 cp "$ROOT_DIR/scripts/ankora-export-xfce.sh" "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" || true
 chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" || true
 chown root:root "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" 2>/dev/null || true
@@ -220,10 +216,6 @@ chown root:root "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" 2>/dev/null || tr
 cp "$ROOT_DIR/scripts/ankora-export-kde.sh" "$CHROOT_DIR/usr/local/bin/ankora-export-kde" || true
 chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-export-kde" || true
 chown root:root "$CHROOT_DIR/usr/local/bin/ankora-export-kde" 2>/dev/null || true
-
-cp "$ROOT_DIR/scripts/ankora-ai-toggle" "$CHROOT_DIR/usr/local/bin/ankora-ai-toggle" || true
-chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-ai-toggle" || true
-chown root:root "$CHROOT_DIR/usr/local/bin/ankora-ai-toggle" 2>/dev/null || true
 
 mkdir -p "$CHROOT_DIR/usr/share/backgrounds/ankora"
 cp "$ROOT_DIR/assets/wallpaper-mountain.jpg" "$CHROOT_DIR/usr/share/backgrounds/ankora/wallpaper-mountain.jpg" 2>/dev/null || true

@@ -741,7 +741,7 @@ fn execute_system_installation_blocking(
                  /usr/local/bin/ayaz-pkg-helper sync-ntp, \
                  /usr/local/bin/ayaz-pkg-helper drop-caches, \
                  /usr/local/bin/ayaz-pkg-helper suspend, \
-                 /usr/local/bin/ankora-doctor, /usr/local/bin/ankora-ollama-install, \
+                 /usr/local/bin/ankora-doctor, \
                  /sbin/poweroff, /usr/sbin/poweroff, /sbin/reboot, /usr/sbin/reboot, /sbin/shutdown, /usr/sbin/shutdown\n\
                  %sudo ALL=(root) NOPASSWD: /usr/local/bin/ayaz-update-helper --fetch-and-install https\\://github.com/Ankora-Linux/Ankora/releases/download/*, \
                  /usr/local/bin/ayaz-update-helper --fetch-and-install https\\://github.com/Ankora-linux/Ankora/releases/download/*, \
@@ -756,7 +756,7 @@ fn execute_system_installation_blocking(
                  /usr/local/bin/ayaz-pkg-helper sync-ntp, \
                  /usr/local/bin/ayaz-pkg-helper drop-caches, \
                  /usr/local/bin/ayaz-pkg-helper suspend, \
-                 /usr/local/bin/ankora-doctor, /usr/local/bin/ankora-ollama-install, \
+                 /usr/local/bin/ankora-doctor, \
                  /sbin/poweroff, /usr/sbin/poweroff, /sbin/reboot, /usr/sbin/reboot, /sbin/shutdown, /usr/sbin/shutdown\n",
                 username
             );

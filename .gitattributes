@@ -9,7 +9,6 @@ scripts/ayaz-session    text eol=lf
 scripts/xinitrc         text eol=lf
 scripts/ayaz-ctl        text eol=lf
 scripts/eta-touchdrv    text eol=lf
-scripts/ankora-ai-toggle text eol=lf
 
 # Windows tarafi CRLF kalsin (cmd ve PowerShell'in bekledigi format).
 *.ps1   text eol=crlf

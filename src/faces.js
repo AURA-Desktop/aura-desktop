@@ -77,34 +77,7 @@
       // yüz paletini CSS'ten alır, tıklandığında mini sohbet penceresini açar.
       if (!document.getElementById('face-ai-bubble')) {
         const bubble = document.createElement('button');
-        bubble.id = 'face-ai-bubble';
-        bubble.type = 'button';
-        bubble.className = 'face-ai-bubble';
-        bubble.title = 'Burbuja de Aura AI';
-        bubble.setAttribute('aria-label', 'Abrir burbuja de Aura AI');
-        bubble.setAttribute('aria-expanded', 'false');
-        bubble.setAttribute('aria-controls', 'ai-mini-popover');
-        const aiLogo = document.createElement('img');
-        aiLogo.className = 'face-ai-logo';
-        aiLogo.src = 'logo.svg';
-        aiLogo.width = 16;
-        aiLogo.height = 16;
-        aiLogo.alt = '';
-        aiLogo.setAttribute('aria-hidden', 'true');
-        const aiText = document.createElement('span');
-        aiText.className = 'face-ai-text';
-        aiText.textContent = 'Aura AI';
-        bubble.append(aiLogo, aiText);
-        bubble.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (typeof window.toggleAiMiniChat === 'function') {
-            window.toggleAiMiniChat();
-          } else if (typeof WindowManager !== 'undefined' && WindowManager.open) {
-            WindowManager.open('win-ai');
-          }
-        });
-        document.body.appendChild(bubble);
-      }
+      // Burbuja de IA eliminada (Aura Desktop es un sistema operativo sin agente IA integrado)
     },
 
     setFace(faceId, persist = true, syncTheme = true, forceThemeSync = false) {
@@ -526,9 +499,6 @@
         <button type="button" class="bostan-tray-btn bostan-tray-audio" title="Audio y Brillo" aria-label="Audio y Brillo">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
         </button>
-        <button type="button" class="bostan-tray-btn bostan-tray-ai" title="Aura AI" aria-label="Aura AI">
-          <img src="logo.svg" width="14" height="14" alt="" aria-hidden="true">
-        </button>
       `;
       tray.querySelector('.bostan-tray-search').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -543,11 +513,6 @@
         e.stopPropagation();
         const el = document.getElementById('tray-volume-btn') || document.getElementById('tray-status-island');
         if (el) el.click();
-      });
-      tray.querySelector('.bostan-tray-ai').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (typeof window.toggleAiMiniChat === 'function') window.toggleAiMiniChat();
-        else this.openApp('win-ai');
       });
       topPanel.appendChild(tray);
 

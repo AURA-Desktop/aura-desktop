@@ -96,10 +96,8 @@ install -m 0755 "$ROOT_DIR/scripts/eta-touchdrv" "$STAGE_ROOT/usr/bin/eta-touchd
 install -m 0755 "$ROOT_DIR/scripts/ayaz-update-helper.sh" "$STAGE_ROOT/usr/local/bin/ayaz-update-helper"
 install -m 0755 "$ROOT_DIR/scripts/ayaz-pkg-helper.sh" "$STAGE_ROOT/usr/local/bin/ayaz-pkg-helper"
 install -m 0755 "$ROOT_DIR/scripts/ankora-doctor.sh" "$STAGE_ROOT/usr/local/bin/ankora-doctor"
-install -m 0755 "$ROOT_DIR/scripts/ankora-ollama-install.sh" "$STAGE_ROOT/usr/local/bin/ankora-ollama-install"
 install -m 0755 "$ROOT_DIR/scripts/ankora-export-xfce.sh" "$STAGE_ROOT/usr/local/bin/ankora-export-xfce"
 install -m 0755 "$ROOT_DIR/scripts/ankora-export-kde.sh" "$STAGE_ROOT/usr/local/bin/ankora-export-kde"
-install -m 0755 "$ROOT_DIR/scripts/ankora-ai-toggle" "$STAGE_ROOT/usr/local/bin/ankora-ai-toggle"
 
 install -m 0440 "$ROOT_DIR/scripts/ankora-updater-sudoers" "$STAGE_ROOT/etc/sudoers.d/ankora-updater"
 install -m 0644 "$ROOT_DIR/scripts/49-ankora-admin.rules" "$STAGE_ROOT/etc/polkit-1/rules.d/49-ankora-admin.rules"
