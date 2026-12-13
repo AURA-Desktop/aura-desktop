@@ -259,25 +259,25 @@ set menu_color_highlight="white/blue"
 # Usar menú gfxterm limpio sin theme.txt para evitar grub_video_bitmap_create_scaled en BIOS/QEMU
 set timeout=3
 
-menuentry "Aura Desktop 1.0 - Escritorio en Vivo" {
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap splash quiet loglevel=3
+menuentry "AuraOS 1.0 (Patagonia) - Escritorio en Vivo" {
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=auraos-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap splash quiet loglevel=3
     initrd /live/initrd
 }
 
-menuentry "Aura Desktop 1.0 - Escritorio en Vivo (Carga en RAM / Ventoy)" {
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap toram splash quiet loglevel=3
+menuentry "AuraOS 1.0 (Patagonia) - Escritorio en Vivo (Carga en RAM / Ventoy)" {
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay overlay-size=75% components live-config.nox11autologin username=ankora hostname=auraos-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap toram splash quiet loglevel=3
     initrd /live/initrd
 }
 
-menuentry "Aura Desktop 1.0 - Modo Seguro (Failsafe)" {
+menuentry "AuraOS 1.0 (Patagonia) - Modo Seguro (Failsafe)" {
     set gfxpayload="text"
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago noeject noswap nomodeset noapic noacpi
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=auraos-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago noeject noswap nomodeset noapic noacpi
     initrd /live/initrd
 }
 
-menuentry "Aura Desktop 1.0 - Diagnóstico de Hardware (Verbose)" {
+menuentry "AuraOS 1.0 (Patagonia) - Diagnóstico de Hardware (Verbose)" {
     set gfxpayload="text"
-    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=aura-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap verbose loglevel=7
+    linux /live/vmlinuz boot=live live-media-path=/live union=overlay components username=ankora hostname=auraos-live locales=es_CL.UTF-8 keyboard-layouts=latam timezone=America/Santiago utc=yes noeject noswap verbose loglevel=7
     initrd /live/initrd
 }
 

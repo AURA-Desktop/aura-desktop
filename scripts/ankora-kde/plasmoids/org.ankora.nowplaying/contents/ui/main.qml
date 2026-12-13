@@ -79,7 +79,7 @@ PlasmoidItem {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.hasMedia ? root.trackTitle : "Aura Media · Listo"
+                        text: root.hasMedia ? root.trackTitle : "AuraOS Media · Listo"
                         elide: Text.ElideRight
                         font.family: "Inter"
                         font.pixelSize: 13

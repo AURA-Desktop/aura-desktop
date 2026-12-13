@@ -14,7 +14,7 @@ terminal-font: "unicode"
     left = 0
     width = 100%
     align = "center"
-    text = "ANKORA LINUX"
+    text = "AURAOS"
     color = "#f5f6fa"
     font = "unicode"
 }
@@ -24,7 +24,7 @@ terminal-font: "unicode"
     left = 0
     width = 100%
     align = "center"
-    text = "Ankora Linux 5.0.2  •  Bora  •  Ayaz DE / KDE / Xfce"
+    text = "AuraOS 1.0  •  Patagonia  •  Austrions OS"
     color = "#64748b"
     font = "unicode"
 }
