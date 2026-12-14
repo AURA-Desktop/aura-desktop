@@ -1131,12 +1131,7 @@ vm.dirty_ratio = 10
 vm.min_free_kbytes = 32768
 SYSCTL_ZRAM
 
-# -----------------------------------------------------------------------
-# X11 Otomatik Kiosk Başlatıcı (yalnız Ayaz-only modunda tty1->startx; LightDM varsa LightDM açar)
-# -----------------------------------------------------------------------
-install -m 0755 /.ankora-xinitrc /home/ankora/.xinitrc
-chmod +x /home/ankora/.xinitrc
-cp /home/ankora/.xinitrc /etc/skel/.xinitrc
+# Inicio Wayland directo en tty1 (sin .xinitrc ni Xorg)
 
 if [ ! -x /usr/sbin/lightdm ]; then
     # SysVinit Otomatik Giriş (Getty inittab — yalnızca LightDM yoksa tty1->startx)
