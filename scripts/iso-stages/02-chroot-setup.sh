@@ -503,10 +503,14 @@ if [ "${ANKORA_DE:-ayaz}" = "xfce" ] || [ "${ANKORA_DE:-ayaz}" = "all" ]; then
     fi
     echo "[OK] Xfce panel menü ve SVG/Garcon bağımlılıkları doğrulandı."
 
-    # Purgar paquetes KDE/X11 sin uso que hayan entrado como dependencias o restos
+    # Purgar solo apps/paquetes KDE opcionales sin romper plasma-desktop/plasma-workspace (oxygen-sounds es dep de plasma-workspace)
     DEBIAN_FRONTEND=noninteractive apt-get purge -y \
-        'plasma-discover*' 'sddm*' 'oxygen*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter drkonqi kdeconnect 'akonadi*' 2>/dev/null || true
+        'plasma-discover*' 'sddm*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
     apt-get autoremove --purge -y || true
+    if ! command -v startplasma-wayland >/dev/null 2>&1 || ! command -v kwin_wayland >/dev/null 2>&1; then
+        echo "[ERROR] startplasma-wayland o kwin_wayland fue eliminado accidentalmente." >&2
+        exit 1
+    fi
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
@@ -541,10 +545,14 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
             echo 'Hidden=true' >> /etc/xdg/autostart/baloo_file.desktop
         fi
     fi
-    # Purgar paquetes KDE/X11 sin uso que hayan entrado como dependencias o restos
+    # Purgar solo apps/paquetes KDE opcionales sin romper plasma-desktop/plasma-workspace (oxygen-sounds es dep de plasma-workspace)
     DEBIAN_FRONTEND=noninteractive apt-get purge -y \
-        'plasma-discover*' 'sddm*' 'oxygen*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter drkonqi kdeconnect 'akonadi*' 2>/dev/null || true
+        'plasma-discover*' 'sddm*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
     apt-get autoremove --purge -y || true
+    if ! command -v startplasma-wayland >/dev/null 2>&1 || ! command -v kwin_wayland >/dev/null 2>&1; then
+        echo "[ERROR] startplasma-wayland o kwin_wayland fue eliminado accidentalmente." >&2
+        exit 1
+    fi
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 fi
