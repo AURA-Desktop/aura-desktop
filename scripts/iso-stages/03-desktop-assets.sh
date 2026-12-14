@@ -547,8 +547,14 @@ fi
 if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
     echo "[DE] Instalando tema Golden Gate Liquid KDE (AURA-Desktop/macos-golden-gate-liquid-kde) y eliminando Brisa..."
     _gg_tmp="$(mktemp -d)"
-    if curl -fsSL --retry 3 --max-time 120 "https://github.com/AURA-Desktop/macos-tahoe-liquid-kde/archive/refs/heads/main.tar.gz" | tar -xz -C "$_gg_tmp" && [ -d "$_gg_tmp/macos-tahoe-liquid-kde-main/src/offline" ]; then
-        _tahoe_dir="$_gg_tmp/macos-tahoe-liquid-kde-main"
+    _tahoe_dir=""
+    if curl -fsSL --retry 3 --max-time 120 "https://github.com/AURA-Desktop/macos-golden-gate-liquid-kde/archive/HEAD.tar.gz" | tar -xz -C "$_gg_tmp"; then
+        _gg_repo_dir="$(find "$_gg_tmp" -maxdepth 1 -type d -name 'macos-golden-gate-liquid-kde-*' | head -n 1)"
+        if [ -n "$_gg_repo_dir" ]; then
+            _tahoe_dir="$(cd "$_gg_repo_dir" && HOME="$_gg_tmp" XDG_CACHE_HOME="$_gg_tmp/cache" python3 ./install --prepare 2>/dev/null | tail -n 1 || true)"
+        fi
+    fi
+    if [ -n "$_tahoe_dir" ] && [ -d "$_tahoe_dir/src/offline" ]; then
         _off="$_tahoe_dir/src/offline"
         mkdir -p \
             "$CHROOT_DIR/usr/share/aurorae/themes" \
@@ -573,10 +579,10 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
             [ -f "$_tahoe_dir/$_lic" ] && cp -f "$_tahoe_dir/$_lic" "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde/" 2>/dev/null || true
         done
     else
-        echo "[ADVERTENCIA] No se pudo descargar macos-tahoe-liquid-kde; usando configuración base." >&2
+        echo "[ADVERTENCIA] No se pudo preparar macos-golden-gate-liquid-kde; usando configuración base." >&2
     fi
     rm -rf "$_gg_tmp"
-    unset _gg_tmp _tahoe_dir _off _lic
+    unset _gg_tmp _gg_repo_dir _tahoe_dir _off _lic
 
     # Eliminar temas Breeze / Brisa residuales para dejar solo Golden Gate
     rm -rf \
