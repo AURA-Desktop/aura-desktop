@@ -27,11 +27,10 @@ ANKORA_WORKSHOP="${ANKORA_WORKSHOP:-0}"
 # Tek sürüm kaynağı: src-tauri/tauri.conf.json (devrik: VERSION).
 # ISO adı ve GRUB menü başlıkları bu sürümden türetilir; sabit sürüm
 # yazmıyoruz ki yeni sürümde workflow kırılmasın.
-AYAZ_VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT_DIR/src-tauri/tauri.conf.json" | head -n 1)
-if [ -z "$AYAZ_VERSION" ] && [ -f "$ROOT_DIR/VERSION" ]; then
+if [ -z "${AYAZ_VERSION:-}" ] && [ -f "$ROOT_DIR/VERSION" ]; then
     AYAZ_VERSION=$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")
 fi
-[ -z "$AYAZ_VERSION" ] && AYAZ_VERSION="5.0.5"
+[ -z "${AYAZ_VERSION:-}" ] && AYAZ_VERSION="1.0.0"
 
 if [ "$ANKORA_WORKSHOP" = "1" ]; then
     ISO_NAME="aura-desktop-${AYAZ_VERSION}-${ANKORA_DE}-workshop-amd64.iso"
