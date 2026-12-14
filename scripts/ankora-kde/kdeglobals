@@ -12,7 +12,7 @@ smallestReadableFont=Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 Theme=MacTahoeLiquidKde-Icons-dark
 
 [KDE]
-LookAndFeelPackage=org.kde.mac-tahoe-liquid-kde.dark
+LookAndFeelPackage=MacTahoeLiquidKde-Dark
 SingleClick=false
 AnimationDurationFactor=0.75
 widgetStyle=Fusion

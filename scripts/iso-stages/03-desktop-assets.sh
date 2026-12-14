@@ -165,7 +165,7 @@ if [ -f "$ROOT_DIR/third_party/fairywren/FairyWren-2617.tar.xz" ]; then
                 # 16/22/24/32px panel ve menu ikonlarinin FairyWren tam renkli SVG'lerini kullanmasi icin MinSize=16
                 sed -i 's/^MinSize=33$/MinSize=16/' "$_fw_dir/index.theme" 2>/dev/null || true
                 if [ "$(basename "$_fw_dir")" = "FairyWren_Dark" ]; then
-                    sed -i 's/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,Adwaita,hicolor/' "$_fw_dir/index.theme" 2>/dev/null || true
+                    sed -i 's/^Inherits=.*/Inherits=Adwaita,hicolor/' "$_fw_dir/index.theme" 2>/dev/null || true
                 fi
             fi
             chmod -R a+rX "$_fw_dir" 2>/dev/null || true
@@ -567,12 +567,38 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
             "$CHROOT_DIR/usr/share/themes" \
             "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde"
         [ -d "$_off/aurorae" ] && cp -rf "$_off/aurorae/"* "$CHROOT_DIR/usr/share/aurorae/themes/" 2>/dev/null || true
+        if [ -d "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark" ]; then
+            for _ameta in metadata.desktop metadata.json; do
+                [ -f "$_off/aurorae/$_ameta" ] && [ ! -f "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark/$_ameta" ] && \
+                    cp -f "$_off/aurorae/$_ameta" "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark/$_ameta" 2>/dev/null || true
+            done
+            unset _ameta
+        fi
         [ -d "$_off/color-schemes" ] && cp -rf "$_off/color-schemes/"* "$CHROOT_DIR/usr/share/color-schemes/" 2>/dev/null || true
         [ -d "$_off/look-and-feel" ] && cp -rf "$_off/look-and-feel/"* "$CHROOT_DIR/usr/share/plasma/look-and-feel/" 2>/dev/null || true
         [ -d "$_off/plasma-theme" ] && cp -rf "$_off/plasma-theme/"* "$CHROOT_DIR/usr/share/plasma/desktoptheme/" 2>/dev/null || true
         [ -d "$_off/plasmoids" ] && cp -rf "$_off/plasmoids/"* "$CHROOT_DIR/usr/share/plasma/plasmoids/" 2>/dev/null || true
-        [ -d "$_off/icons" ] && cp -rf "$_off/icons/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
-        [ -d "$_off/cursors" ] && cp -rf "$_off/cursors/"* "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true
+        if [ -d "$_off/icons" ]; then
+            for _iar in "$_off/icons/"*.tar.*; do
+                [ -f "$_iar" ] || continue
+                case "$_iar" in
+                    *.tar.zst) chroot "$CHROOT_DIR" sh -c 'zstd -d | tar -x -C /usr/share/icons' < "$_iar" || true ;;
+                    *) tar -xf "$_iar" -C "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true ;;
+                esac
+            done
+            unset _iar
+        fi
+        if [ -d "$_off/cursors" ]; then
+            for _car in "$_off/cursors/"*.tar.*; do
+                [ -f "$_car" ] || continue
+                case "$_car" in
+                    *.tar.zst) chroot "$CHROOT_DIR" sh -c 'zstd -d | tar -x -C /usr/share/icons' < "$_car" || true ;;
+                    *) tar -xf "$_car" -C "$CHROOT_DIR/usr/share/icons/" 2>/dev/null || true ;;
+                esac
+            done
+            unset _car
+        fi
+        rm -f "$CHROOT_DIR/usr/share/icons/"*.tar.* 2>/dev/null || true
         [ -d "$_off/wallpapers" ] && cp -rf "$_off/wallpapers/"* "$CHROOT_DIR/usr/share/wallpapers/" 2>/dev/null || true
         [ -d "$_off/gtk" ] && cp -rf "$_off/gtk/"* "$CHROOT_DIR/usr/share/themes/" 2>/dev/null || true
         for _lic in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
@@ -603,6 +629,7 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         printf '[Mouse]\ncursorTheme=MacTahoeLiquidKde-Dark\n' > "$_cfg_root/kcminputrc"
         printf '[Basic Settings]\nIndexing-Enabled=false\n' > "$_cfg_root/baloofilerc"
         printf '[Plugins]\nbalooEnabled=false\n' > "$_cfg_root/krunnerrc"
+        printf '[KSplash]\nEngine=none\nTheme=None\n' > "$_cfg_root/ksplashrc"
         cat << 'ABOUTDISTRO' > "$_cfg_root/kcm-about-distrorc"
 [General]
 LogoPath=/usr/share/pixmaps/ankora-logo.png

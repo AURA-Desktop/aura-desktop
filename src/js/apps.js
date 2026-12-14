@@ -490,7 +490,7 @@
         tr.style.cursor = 'pointer';
 
         const statusColor = p.status === 'Zombi' ? '#ef4444'
-          : (p.status === 'Çalışıyor' ? '#10b981' : '#94a3b8');
+          : (p.status === 'Ejecutando' ? '#10b981' : '#94a3b8');
         const memMb = typeof p.mem_mb === 'number' ? p.mem_mb : 0;
 
         tr.innerHTML = safeHtml`

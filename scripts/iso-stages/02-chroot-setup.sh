@@ -140,24 +140,11 @@ echo "[ALAN RAPORU] Çekirdek kurulumundan sonra:"
 df -h / || true
 
 # -----------------------------------------------------------------------
-# FARZ 2: Xorg (Tam Ekran Kartı Sürücü Paketi & Hızlandırma)
+# FARZ 2: Mesa / DRM / Vulkan / VAAPI (Wayland puro sin Xorg/X11)
 # -----------------------------------------------------------------------
 apt-get install -y --no-install-recommends \
-    xserver-xorg-core \
-    xserver-xorg-video-all \
-    xserver-xorg-video-intel \
     intel-media-va-driver \
-    xserver-xorg-video-amdgpu \
-    xserver-xorg-video-ati \
-    xserver-xorg-video-nouveau \
-    xserver-xorg-video-vesa \
-    xserver-xorg-video-fbdev \
-    xserver-xorg-video-vmware \
-    xserver-xorg-video-qxl \
-    xserver-xorg-input-all \
-    xserver-xorg-legacy \
     libgl1-mesa-dri \
-    libglx-mesa0 \
     mesa-vulkan-drivers \
     mesa-va-drivers \
     va-driver-all \
@@ -317,8 +304,7 @@ apt-get install -y --no-install-recommends \
     fzf \
     jq \
     btop \
-    flameshot \
-    xwayland
+    flameshot
 
 # Terminal por defecto: Terax v0.9.0
 echo "[AURA] Descargando e instalando Terax v0.9.0..."
@@ -534,10 +520,12 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
         fi
     done
     unset _kde_opt
-    # Desactivar indexador Baloo para ahorrar RAM/CPU al arranque (se hereda vía /etc/skel al crear usuario)
+    # Desactivar indexador Baloo y su activación D-Bus para ahorrar ~130 MB RAM
     mkdir -p /etc/skel/.config
     printf '[Basic Settings]\nIndexing-Enabled=false\n' > /etc/skel/.config/baloofilerc
     printf '[Plugins]\nbalooEnabled=false\n' > /etc/skel/.config/krunnerrc
+    printf '[KSplash]\nEngine=none\nTheme=None\n' > /etc/skel/.config/ksplashrc
+    rm -f /usr/share/dbus-1/services/org.kde.runners.baloo.service /usr/share/krunner/dbusplugins/plasma-runner-baloo* 2>/dev/null || true
     if [ -f /etc/xdg/autostart/baloo_file.desktop ]; then
         if grep -q '^Hidden=' /etc/xdg/autostart/baloo_file.desktop 2>/dev/null; then
             sed -i 's|^Hidden=.*|Hidden=true|' /etc/xdg/autostart/baloo_file.desktop
@@ -547,7 +535,7 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
     fi
     # Purgar solo apps/paquetes KDE opcionales sin romper plasma-desktop/plasma-workspace (oxygen-sounds es dep de plasma-workspace)
     DEBIAN_FRONTEND=noninteractive apt-get purge -y \
-        'plasma-discover*' 'sddm*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
+        'plasma-discover*' 'sddm*' kwin-x11 xwayland 'xserver-xorg*' konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
     apt-get autoremove --purge -y || true
     if ! command -v startplasma-wayland >/dev/null 2>&1 || ! command -v kwin_wayland >/dev/null 2>&1; then
         echo "[ERROR] startplasma-wayland o kwin_wayland fue eliminado accidentalmente." >&2

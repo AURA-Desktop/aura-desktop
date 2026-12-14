@@ -1158,13 +1158,13 @@ fn read_processes() -> Result<Vec<ProcessInfo>, String> {
                 return None;
             }
             let status = match f[4].chars().next().unwrap_or('S') {
-                'R' => "Çalışıyor",
-                'S' => "Uyuyor",
-                'D' => "Beklemede",
+                'R' => "Ejecutando",
+                'S' => "En reposo",
+                'D' => "En espera",
                 'Z' => "Zombi",
-                'T' | 't' => "Durduruldu",
-                'I' => "Boşta",
-                _ => "Bilinmiyor",
+                'T' | 't' => "Detenido",
+                'I' => "Inactivo",
+                _ => "Desconocido",
             };
             Some(ProcessInfo {
                 pid: f[0].parse::<i32>().ok()?,
