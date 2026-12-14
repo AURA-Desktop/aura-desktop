@@ -226,18 +226,10 @@ df -h / || true
 # FARZ 3: WebKitGTK, ses ve kiosk bileşenleri + Kurulum Araçları + Brave
 # -----------------------------------------------------------------------
 apt-get install -y --no-install-recommends \
-    libwebkit2gtk-4.1-0 \
-    libjavascriptcoregtk-4.1-0 \
     libgtk-3-0 \
-    libayatana-appindicator3-1 \
     python3 \
     python3-gi \
-    python3-gi-cairo \
-    python3-cairo \
-    gir1.2-webkit2-4.1 \
     gir1.2-gtk-3.0 \
-    bubblewrap \
-    xdg-dbus-proxy \
     alsa-utils \
     libmtp-runtime \
     pipewire \
@@ -533,9 +525,9 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
             echo 'Hidden=true' >> /etc/xdg/autostart/baloo_file.desktop
         fi
     fi
-    # Purgar solo apps/paquetes KDE opcionales sin romper plasma-desktop/plasma-workspace/kwin-wayland (kwin-wayland depende de xwayland)
+    # Purgar solo apps/paquetes KDE opcionales y seatd (elogind gestiona los asientos) sin romper plasma-desktop/plasma-workspace/kwin-wayland
     DEBIAN_FRONTEND=noninteractive apt-get purge -y \
-        'plasma-discover*' 'sddm*' kwin-x11 konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
+        'plasma-discover*' 'sddm*' seatd kwin-x11 konsole kwrite kate okular gwenview khelpcenter 'akonadi*' 2>/dev/null || true
     apt-get autoremove --purge -y || true
     if ! command -v startplasma-wayland >/dev/null 2>&1 || ! command -v kwin_wayland >/dev/null 2>&1; then
         echo "[ERROR] startplasma-wayland o kwin_wayland fue eliminado accidentalmente." >&2
@@ -997,6 +989,34 @@ fi
 if [ -f /etc/init.d/bluetooth ]; then
     update-rc.d -f bluetooth disable 2>/dev/null || update-rc.d -f bluetooth remove 2>/dev/null || true
 fi
+
+# Servicio de arranque y regla udev On-Plugin para detección de hardware y ocultación de KCMs ausentes
+cat << 'HWINIT' > /etc/init.d/aura-hardware
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          aura-hardware
+# Required-Start:    $local_fs udev
+# Required-Stop:
+# Default-Start:     2 3 4 5
+# Default-Stop:
+# Short-Description: AuraOS Hardware & On-Plugin Probe
+### END INIT INFO
+case "$1" in
+  start)
+    [ -x /usr/local/bin/aura-hw-probe ] && /usr/local/bin/aura-hw-probe || true
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+exit 0
+HWINIT
+chmod +x /etc/init.d/aura-hardware
+update-rc.d aura-hardware defaults 20 80 2>/dev/null || true
+mkdir -p /etc/udev/rules.d
+cat << 'HWUDEV' > /etc/udev/rules.d/99-aura-onplugin.rules
+ACTION=="add|remove", SUBSYSTEM=="input|bluetooth|net|power_supply|usb", RUN+="/usr/local/bin/aura-hw-probe"
+HWUDEV
 # Corregir regla udev de ALSA si falta LABEL="alsa_restore_std"
 if [ -f /usr/lib/udev/rules.d/90-alsa-restore.rules ] \
    && grep -q 'GOTO="alsa_restore_std"' /usr/lib/udev/rules.d/90-alsa-restore.rules \

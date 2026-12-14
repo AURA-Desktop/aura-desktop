@@ -27,7 +27,6 @@ function configureKickoff(w) {
     w.writeConfig("favorites", [
         "org.kde.dolphin.desktop",
         terminalDesktop,
-        "ankora-taskmgr.desktop",
         "systemsettings.desktop"
     ]);
     w.writeConfig("favoritesPortedToKAstats", true);
@@ -94,7 +93,6 @@ try { dock.opacity = "translucent"; } catch (e) {}
 var defaultPins = [
     "applications:org.kde.dolphin.desktop",
     "applications:" + terminalDesktop,
-    "applications:ankora-taskmgr.desktop",
     "applications:systemsettings.desktop"
 ];
 

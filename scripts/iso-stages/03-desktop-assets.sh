@@ -4,49 +4,37 @@
 # (scripts/build-iso.sh tarafından source edilir)
 # ==============================================================================
 
-# 7. Ayaz DE Paketinin Sisteme Enjekte Edilmesi
-echo "[4/8] Ayaz DE ikili dosyası ve sistem bileşenleri sisteme kopyalanıyor..."
-# Eğer dist altında deb yoksa ve host ortamında cargo/npm mevcutsa otomatik derle
-if [ ! -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/aura-de" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
-    echo "[INFO] Paquete Aura DE no encontrado, iniciando compilación en el host..."
-    if command -v cargo &>/dev/null; then
-        bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[ADVERTENCIA] Empaquetado incompleto, continuando con archivos disponibles..."
+if [ "${ANKORA_DE:-kde}" != "kde" ]; then
+    echo "[4/8] Ayaz DE ikili dosyası ve sistem bileşenleri sisteme kopyalanıyor..."
+    if [ ! -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/aura-de" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
+        echo "[INFO] Paquete Aura DE no encontrado, iniciando compilación en el host..."
+        if command -v cargo &>/dev/null; then
+            bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[ADVERTENCIA] Empaquetado incompleto, continuando con archivos disponibles..."
+        fi
     fi
-fi
-
-# Arayüz web bileşenlerini her zaman /usr/share/ayaz altına aktar
-mkdir -p "$CHROOT_DIR/usr/share/ayaz"
-cp -r "$ROOT_DIR/src/"* "$CHROOT_DIR/usr/share/ayaz/"
-
-# .deb varsa kur (güncelleyici paket kimliği + ayaz-de ikilisi için)
-if [ -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ]; then
-    DEB_PATH="$ROOT_DIR/dist/ayaz-de-latest-amd64.deb"
-    if find "$ROOT_DIR/src" "$ROOT_DIR/src-tauri/src" "$ROOT_DIR/src-tauri/tauri.conf.json" "$ROOT_DIR/scripts" -newer "$DEB_PATH" -print -quit 2>/dev/null | grep -q .; then
-        echo "[UYARI] dist/ayaz-de-latest-amd64.deb kaynaktan eski; yeniden derleniyor..."
-        bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[UYARI] Yeniden derleme basarisiz, mevcut .deb ile devam ediliyor..."
+    mkdir -p "$CHROOT_DIR/usr/share/ayaz"
+    cp -r "$ROOT_DIR/src/"* "$CHROOT_DIR/usr/share/ayaz/"
+    if [ -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ]; then
+        cp "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" "$CHROOT_DIR/tmp/ayaz.deb"
+        chroot "$CHROOT_DIR" bash -c "dpkg -i /tmp/ayaz.deb || apt-get install -f -y; rm -f /tmp/ayaz.deb"
     fi
-    echo "[BİLGİ] Önceden derlenmiş Ayaz DE .deb paketi kuruluyor..."
-    cp "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" "$CHROOT_DIR/tmp/ayaz.deb"
-    chroot "$CHROOT_DIR" bash -c "dpkg -i /tmp/ayaz.deb || apt-get install -f -y; rm -f /tmp/ayaz.deb"
+    if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/aura-de" ]; then
+        install -m 0755 "$ROOT_DIR/src-tauri/target/release/aura-de" "$CHROOT_DIR/usr/bin/ayaz-de"
+    elif [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
+        install -m 0755 "$ROOT_DIR/src-tauri/target/release/ayaz-de" "$CHROOT_DIR/usr/bin/ayaz-de"
+    fi
+    ln -sf /usr/bin/ayaz-de "$CHROOT_DIR/usr/bin/ayaz"
+    mkdir -p "$CHROOT_DIR/etc/xdg/openbox" "$CHROOT_DIR/etc/skel/.config/openbox" "$CHROOT_DIR/home/ankora/.config/openbox"
+    cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/etc/xdg/openbox/rc.xml" || true
+else
+    echo "[4/8] Modo AuraOS Wayland puro (sin ayaz-de/WebKitGTK); instalando aura-hw-probe..."
 fi
-# Tek Masaüstü İkilisi (P0 #1 / P2): Tüm oturum /usr/bin/ayaz-de (Tauri 2) üzerinden çalışır.
-if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/aura-de" ]; then
-    install -m 0755 "$ROOT_DIR/src-tauri/target/release/aura-de" "$CHROOT_DIR/usr/bin/ayaz-de"
-elif [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
-    install -m 0755 "$ROOT_DIR/src-tauri/target/release/ayaz-de" "$CHROOT_DIR/usr/bin/ayaz-de"
+if [ -x "$ROOT_DIR/tools/aura-hw-probe/aura-hw-probe" ]; then
+    install -m 0755 "$ROOT_DIR/tools/aura-hw-probe/aura-hw-probe" "$CHROOT_DIR/usr/local/bin/aura-hw-probe"
 fi
-if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ]; then
-    echo "[HATA] /usr/bin/ayaz-de ikilisi chroot içinde bulunamadı! Önce package-deb.sh ile derleyin." >&2
-    exit 2
-fi
-ln -sf /usr/bin/ayaz-de "$CHROOT_DIR/usr/bin/ayaz"
-mkdir -p "$CHROOT_DIR/etc/ankora"
+mkdir -p "$CHROOT_DIR/etc/ankora" "$CHROOT_DIR/usr/share/ayaz"
 printf '%s\n' "$AYAZ_VERSION" > "$CHROOT_DIR/etc/ankora/version"
 chmod 0644 "$CHROOT_DIR/etc/ankora/version"
-
-# XDG ve Desktop Entegrasyonu
-mkdir -p "$CHROOT_DIR/etc/xdg/openbox" "$CHROOT_DIR/usr/share/ayaz" "$CHROOT_DIR/etc/skel/.config/openbox" "$CHROOT_DIR/home/ankora/.config/openbox"
-cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/etc/xdg/openbox/rc.xml" || true
 # Ankora önyükleyici ve açılış temaları (canlı sistem + kurulum hedefi için
 # /usr/share/ayaz altında; ayrıca Calamares bootloader aşaması grubcfg'den
 # hemen sonra çalıştığı için /boot/grub/themes/ankora ve /etc/default/grub
@@ -276,7 +264,7 @@ if [ -f "$ROOT_DIR/src/icons/linux/taskmgr.svg" ]; then
     cp "$ROOT_DIR/src/icons/linux/taskmgr.svg" "$CHROOT_DIR/usr/share/pixmaps/ankora-taskmgr.svg" 2>/dev/null || true
     cp "$ROOT_DIR/src/icons/linux/taskmgr.svg" "$CHROOT_DIR/usr/share/icons/hicolor/scalable/apps/ankora-taskmgr.svg" 2>/dev/null || true
 fi
-if [ ! -f "$CHROOT_DIR/usr/share/applications/ankora-taskmgr.desktop" ]; then
+if [ "${ANKORA_DE:-kde}" != "kde" ] && [ ! -f "$CHROOT_DIR/usr/share/applications/ankora-taskmgr.desktop" ]; then
     cat << 'TASKMGRD' > "$CHROOT_DIR/usr/share/applications/ankora-taskmgr.desktop"
 [Desktop Entry]
 Name=Monitor del Sistema Aura
@@ -568,11 +556,28 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
             "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde"
         [ -d "$_off/aurorae" ] && cp -rf "$_off/aurorae/"* "$CHROOT_DIR/usr/share/aurorae/themes/" 2>/dev/null || true
         if [ -d "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark" ]; then
-            for _ameta in metadata.desktop metadata.json; do
-                [ -f "$_off/aurorae/$_ameta" ] && [ ! -f "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark/$_ameta" ] && \
-                    cp -f "$_off/aurorae/$_ameta" "$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark/$_ameta" 2>/dev/null || true
-            done
-            unset _ameta
+            _aur_d="$CHROOT_DIR/usr/share/aurorae/themes/MacTahoeLiquidKde-Dark"
+            [ -f "$_off/aurorae/MacTahoeLiquidKde-Darkrc" ] && cp -f "$_off/aurorae/MacTahoeLiquidKde-Darkrc" "$_aur_d/MacTahoeLiquidKde-Darkrc" 2>/dev/null || true
+            [ -d "$_off/aurorae/icons-Dark" ] && cp -rf "$_off/aurorae/icons-Dark/"* "$_aur_d/" 2>/dev/null || true
+            cat << 'AURMETA' > "$_aur_d/metadata.desktop"
+[Desktop Entry]
+Name=MacTahoeLiquidKde-Dark
+Comment=Golden Gate / macOS Dark Window Decoration
+X-KDE-PluginInfo-Author=AuraOS
+X-KDE-PluginInfo-Name=MacTahoeLiquidKde-Dark
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL-3.0
+AURMETA
+            cat << 'AURJSON' > "$_aur_d/metadata.json"
+{
+  "KPlugin": {
+    "Id": "MacTahoeLiquidKde-Dark",
+    "Name": "MacTahoeLiquidKde-Dark",
+    "License": "GPL-3.0"
+  }
+}
+AURJSON
+            unset _aur_d
         fi
         [ -d "$_off/color-schemes" ] && cp -rf "$_off/color-schemes/"* "$CHROOT_DIR/usr/share/color-schemes/" 2>/dev/null || true
         [ -d "$_off/look-and-feel" ] && cp -rf "$_off/look-and-feel/"* "$CHROOT_DIR/usr/share/plasma/look-and-feel/" 2>/dev/null || true
