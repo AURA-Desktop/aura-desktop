@@ -505,7 +505,9 @@ if [ "${ANKORA_DE:-kde}" = "kde" ] || [ "${ANKORA_DE:-kde}" = "all" ]; then
         xdg-desktop-portal-kde \
         dolphin \
         ark \
-        systemsettings
+        systemsettings \
+        plasma-systemmonitor \
+        kio-extras
     for _kde_opt in qdbus-qt6 libkf6config-bin libglib2.0-bin qml6-module-qtquick-layouts qml6-module-org-kde-kirigami; do
         if apt-cache show "$_kde_opt" >/dev/null 2>&1; then
             apt-get install -y --no-install-recommends "$_kde_opt" || true
@@ -1309,13 +1311,8 @@ du -sh / 2>/dev/null || true
 EOF
 
 chmod +x "$CHROOT_DIR/chroot-setup.sh"
-# .xinitrc ve ayaz.desktop chroot içine ön-konumlandırılır ki LightDM oturum doğrulaması geçsin.
-cp -f "$ROOT_DIR/scripts/xinitrc" "$CHROOT_DIR/.ankora-xinitrc"
-mkdir -p "$CHROOT_DIR/usr/share/xsessions"
-cp -f "$ROOT_DIR/scripts/ayaz-session.desktop" "$CHROOT_DIR/usr/share/xsessions/ayaz.desktop"
-chmod 0644 "$CHROOT_DIR/usr/share/xsessions/ayaz.desktop"
 chroot "$CHROOT_DIR" env ANKORA_DE="$ANKORA_DE" ANKORA_WORKSHOP="$ANKORA_WORKSHOP" /chroot-setup.sh
-rm -f "$CHROOT_DIR/chroot-setup.sh" "$CHROOT_DIR/.ankora-xinitrc"
+rm -f "$CHROOT_DIR/chroot-setup.sh"
 
 # 6.b Documentos de ejemplo en español en /home/ankora/Documentos
 BDIR="$CHROOT_DIR/home/ankora/Documentos"

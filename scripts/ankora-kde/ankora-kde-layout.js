@@ -39,6 +39,7 @@ function configureKickoff(w) {
     w.writeConfig("favorites", [
         "org.kde.dolphin.desktop",
         terminalDesktop,
+        "org.kde.plasma-systemmonitor.desktop",
         "systemsettings.desktop"
     ]);
     w.writeConfig("favoritesPortedToKAstats", true);
@@ -133,6 +134,7 @@ addIfKnown(dock, "org.kde.mac-tahoe-liquid-kde.launcher");
 var defaultPins = [
     "applications:org.kde.dolphin.desktop",
     "applications:" + terminalDesktop,
+    "applications:org.kde.plasma-systemmonitor.desktop",
     "applications:systemsettings.desktop"
 ];
 

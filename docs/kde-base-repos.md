@@ -12,6 +12,9 @@ Todos los componentes centrales de escritorio y tema están reflejados en la org
 | `plasma-pa` | `AURA-Desktop/plasma-pa` | Control de volumen sobre PipeWire (`pipewire-pulse`) |
 | `xdg-desktop-portal-kde` | `AURA-Desktop/xdg-desktop-portal-kde` | Portales Wayland para apps GTK/Tauri/Terax |
 | `dolphin` | `AURA-Desktop/dolphin` | Gestor de archivos |
+| `plasma-systemmonitor` | `AURA-Desktop/plasma-systemmonitor` | Monitor del sistema nativo (reemplaza al antiguo Tauri) |
+| `ark` | `AURA-Desktop/ark` | Gestor de archivos comprimidos |
+| `kio-extras` | `AURA-Desktop/kio-extras` | Miniaturas e integración KIO |
 | `systemsettings` | `AURA-Desktop/systemsettings` | Centro de preferencias KDE |
 | `libkf6config-bin` | `AURA-Desktop/kconfig` | Configuración unificada (`kdeglobals`, `kwinrc`, `plasmarc`) |
 | `qml6-module-org-kde-kirigami` | `AURA-Desktop/kirigami` | Componentes QML modernos |

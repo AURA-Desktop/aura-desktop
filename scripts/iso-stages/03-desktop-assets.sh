@@ -5,27 +5,7 @@
 # ==============================================================================
 
 if [ "${ANKORA_DE:-kde}" != "kde" ]; then
-    echo "[4/8] Ayaz DE ikili dosyası ve sistem bileşenleri sisteme kopyalanıyor..."
-    if [ ! -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/aura-de" ] && [ ! -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
-        echo "[INFO] Paquete Aura DE no encontrado, iniciando compilación en el host..."
-        if command -v cargo &>/dev/null; then
-            bash "$ROOT_DIR/scripts/package-deb.sh" || echo "[ADVERTENCIA] Empaquetado incompleto, continuando con archivos disponibles..."
-        fi
-    fi
-    mkdir -p "$CHROOT_DIR/usr/share/ayaz"
-    cp -r "$ROOT_DIR/src/"* "$CHROOT_DIR/usr/share/ayaz/"
-    if [ -f "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" ]; then
-        cp "$ROOT_DIR/dist/ayaz-de-latest-amd64.deb" "$CHROOT_DIR/tmp/ayaz.deb"
-        chroot "$CHROOT_DIR" bash -c "dpkg -i /tmp/ayaz.deb || apt-get install -f -y; rm -f /tmp/ayaz.deb"
-    fi
-    if [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/aura-de" ]; then
-        install -m 0755 "$ROOT_DIR/src-tauri/target/release/aura-de" "$CHROOT_DIR/usr/bin/ayaz-de"
-    elif [ ! -x "$CHROOT_DIR/usr/bin/ayaz-de" ] && [ -x "$ROOT_DIR/src-tauri/target/release/ayaz-de" ]; then
-        install -m 0755 "$ROOT_DIR/src-tauri/target/release/ayaz-de" "$CHROOT_DIR/usr/bin/ayaz-de"
-    fi
-    ln -sf /usr/bin/ayaz-de "$CHROOT_DIR/usr/bin/ayaz"
-    mkdir -p "$CHROOT_DIR/etc/xdg/openbox" "$CHROOT_DIR/etc/skel/.config/openbox" "$CHROOT_DIR/home/ankora/.config/openbox"
-    cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/etc/xdg/openbox/rc.xml" || true
+    echo "[4/8] Modo alternativo..."
 else
     echo "[4/8] Modo AuraOS Wayland puro (sin ayaz-de/WebKitGTK); instalando aura-hw-probe..."
 fi
@@ -172,36 +152,9 @@ if [ "${AURA_SMARTBOARD:-0}" = "1" ] && [ -d "$ROOT_DIR/third_party/fatih-kalem"
 fi
 
 mkdir -p "$CHROOT_DIR/lib/udev/rules.d"
-cp "$ROOT_DIR/scripts/99-faz-touch.rules" "$CHROOT_DIR/lib/udev/rules.d/99-faz-touch.rules" || true
-mkdir -p "$CHROOT_DIR/usr/share/X11/xorg.conf.d" "$CHROOT_DIR/etc/X11/xorg.conf.d"
-cp "$ROOT_DIR/scripts/99-faz-touch.conf" "$CHROOT_DIR/usr/share/X11/xorg.conf.d/99-faz-touch.conf" || true
-cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/usr/share/ayaz/openbox-rc.xml" || true
-cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/etc/skel/.config/openbox/rc.xml" || true
-cp "$ROOT_DIR/scripts/openbox-rc.xml" "$CHROOT_DIR/home/ankora/.config/openbox/rc.xml" || true
-chown -R 1000:1000 "$CHROOT_DIR/home/ankora/.config" 2>/dev/null || true
-
-cp "$ROOT_DIR/scripts/ayaz-ctl" "$CHROOT_DIR/usr/bin/ayaz-ctl" || true
-chmod +x "$CHROOT_DIR/usr/bin/ayaz-ctl" || true
-cp "$ROOT_DIR/scripts/ayaz-session" "$CHROOT_DIR/usr/bin/ayaz-session" || true
-chmod +x "$CHROOT_DIR/usr/bin/ayaz-session" || true
-
-cp "$ROOT_DIR/scripts/ayaz.desktop" "$CHROOT_DIR/usr/share/applications/ayaz.desktop" || true
-cp "$ROOT_DIR/scripts/ayaz-session.desktop" "$CHROOT_DIR/usr/share/xsessions/ayaz.desktop" || true
-cp "$ROOT_DIR/scripts/ayaz-update-helper.sh" "$CHROOT_DIR/usr/local/bin/ayaz-update-helper" || true
-chmod 0755 "$CHROOT_DIR/usr/local/bin/ayaz-update-helper" || true
-chown root:root "$CHROOT_DIR/usr/local/bin/ayaz-update-helper" 2>/dev/null || true
-
-cp "$ROOT_DIR/scripts/ayaz-pkg-helper.sh" "$CHROOT_DIR/usr/local/bin/ayaz-pkg-helper" || true
-chmod 0755 "$CHROOT_DIR/usr/local/bin/ayaz-pkg-helper" || true
-chown root:root "$CHROOT_DIR/usr/local/bin/ayaz-pkg-helper" 2>/dev/null || true
-
 cp "$ROOT_DIR/scripts/ankora-doctor.sh" "$CHROOT_DIR/usr/local/bin/ankora-doctor" || true
 chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-doctor" || true
 chown root:root "$CHROOT_DIR/usr/local/bin/ankora-doctor" 2>/dev/null || true
-
-cp "$ROOT_DIR/scripts/ankora-export-xfce.sh" "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" || true
-chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" || true
-chown root:root "$CHROOT_DIR/usr/local/bin/ankora-export-xfce" 2>/dev/null || true
 
 cp "$ROOT_DIR/scripts/ankora-export-kde.sh" "$CHROOT_DIR/usr/local/bin/ankora-export-kde" || true
 chmod 0755 "$CHROOT_DIR/usr/local/bin/ankora-export-kde" || true
