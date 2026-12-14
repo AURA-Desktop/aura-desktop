@@ -398,7 +398,6 @@ KDEMETA_DUAL
         _ank_set_desktop_kv "$CHROOT_DIR/usr/share/applications/org.kde.dolphin.desktop" "OnlyShowIn" "KDE;"
     fi
     unset _dup_df _xf_df
-    unset -f _ank_set_desktop_kv
 fi
 
 # -----------------------------------------------------------------------
@@ -548,8 +547,9 @@ fi
 if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
     echo "[DE] Instalando tema Golden Gate Liquid KDE (AURA-Desktop/macos-golden-gate-liquid-kde) y eliminando Brisa..."
     _gg_tmp="$(mktemp -d)"
-    if git clone --depth 1 https://github.com/AURA-Desktop/macos-tahoe-liquid-kde.git "$_gg_tmp/tahoe" 2>/dev/null; then
-        _off="$_gg_tmp/tahoe/src/offline"
+    if curl -fsSL --retry 3 --max-time 120 "https://github.com/AURA-Desktop/macos-tahoe-liquid-kde/archive/refs/heads/main.tar.gz" | tar -xz -C "$_gg_tmp" && [ -d "$_gg_tmp/macos-tahoe-liquid-kde-main/src/offline" ]; then
+        _tahoe_dir="$_gg_tmp/macos-tahoe-liquid-kde-main"
+        _off="$_tahoe_dir/src/offline"
         mkdir -p \
             "$CHROOT_DIR/usr/share/aurorae/themes" \
             "$CHROOT_DIR/usr/share/color-schemes" \
@@ -570,13 +570,13 @@ if [ -d "$ROOT_DIR/scripts/ankora-kde" ]; then
         [ -d "$_off/wallpapers" ] && cp -rf "$_off/wallpapers/"* "$CHROOT_DIR/usr/share/wallpapers/" 2>/dev/null || true
         [ -d "$_off/gtk" ] && cp -rf "$_off/gtk/"* "$CHROOT_DIR/usr/share/themes/" 2>/dev/null || true
         for _lic in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
-            [ -f "$_gg_tmp/tahoe/$_lic" ] && cp -f "$_gg_tmp/tahoe/$_lic" "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde/" 2>/dev/null || true
+            [ -f "$_tahoe_dir/$_lic" ] && cp -f "$_tahoe_dir/$_lic" "$CHROOT_DIR/usr/share/licenses/macos-golden-gate-liquid-kde/" 2>/dev/null || true
         done
     else
-        echo "[ADVERTENCIA] No se pudo clonar macos-tahoe-liquid-kde; usando configuración base." >&2
+        echo "[ADVERTENCIA] No se pudo descargar macos-tahoe-liquid-kde; usando configuración base." >&2
     fi
     rm -rf "$_gg_tmp"
-    unset _gg_tmp _off _lic
+    unset _gg_tmp _tahoe_dir _off _lic
 
     # Eliminar temas Breeze / Brisa residuales para dejar solo Golden Gate
     rm -rf \
